@@ -1047,6 +1047,10 @@
       "mlops-security",
       "supply-chain-integrity"
     ],
+    "AML.T0147": [
+      "ai-attack-surface",
+      "mlops-security"
+    ],
     "AML.T0010": [
       "attack-surface-pentest",
       "cloud-security",
@@ -1066,6 +1070,10 @@
     "AML.T0024": [
       "dlp-gap-analysis",
       "incident-response-playbook"
+    ],
+    "AML.T0148": [
+      "mlops-security",
+      "supply-chain-integrity"
     ]
   },
   "attack_refs": {

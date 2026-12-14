@@ -1,14 +1,14 @@
 {
   "_meta": {
     "schema_version": "1.0.0",
-    "atlas_version": "2026.10",
-    "atlas_release_date": "2026-10-28",
+    "atlas_version": "2026.11",
+    "atlas_release_date": "2026-11-27",
     "secure_ai_v2_release_date": "2026-05-06",
     "secure_ai_v2_source": "https://ctid.mitre.org/blog/2026/05/06/secure-ai-v2-release",
     "last_updated": "2026-12-14",
-    "last_threat_review": "2026-11-01",
+    "last_threat_review": "2026-12-14",
     "source": "https://atlas.mitre.org",
-    "note": "AI-relevant ATLAS TTPs with framework_gap field, curated as a subset of the full ATLAS matrix and pinned to v2026.10. ATLAS content follows a YYYY.MM calendar-versioning scheme; the CalVer scheme and the per-technique platform tags (Predictive AI, Generative AI, Agentic AI, Enterprise) were introduced in release 2026.05. Release 2026.06 published AML.T0113 (Steal Web Session Cookie), AML.T0091.001 (Use Alternate Authentication Material: Web Session Cookie) and AML.T0114 (AI Service Web Interface), all three carried here. Release 2026.07 consolidated three separately-numbered publish-poisoned techniques, AML.T0019 (datasets), AML.T0058 (models) and AML.T0104 (agent tools), under a single parent, AML.T0115 (Publish Poisoned AI Artifacts), with the artifact class recorded by sub-technique. Those three ids are retired upstream; entries carrying them here were re-keyed and declare a `supersedes` field so an operator holding older data can still join the two. Release 2026.08 generalized AML.T0072, AML.T0075 and AML.T0089 and renamed tactic AML.TA0001. Release 2026.09 updated AML.T0054 (LLM Jailbreak) and added techniques this subset does not carry. Release 2026.10 renamed AML.T0010 (now Supply Chain Compromise) and AML.T0005 (now Replicate AI Model Behavior) with their sub-techniques, moved AML.T0057 (LLM Data Leakage) to AML.T0085.002 and AML.T0056 (Extract LLM System Prompt) to AML.T0085.003, moved AML.T0024.000 and AML.T0024.001 to AML.T0137.000 and AML.T0137.002, and removed AML.T0024.002. Entries carrying a retired id were re-keyed and declare a `supersedes` field; the three AML.T0024 sub-technique entries were dropped because AML.T0024 no longer has sub-techniques. This curated subset holds 171 techniques and intentionally trails the full matrix. framework_gap: no framework has a control that addresses this TTP. secure_ai_v2_layer flags entries included in the CTID Secure AI v2 layered set (May 2026); maturity reflects CTID's technique-maturity classification (low / moderate / high).",
+    "note": "AI-relevant ATLAS TTPs with framework_gap field, curated as a subset of the full ATLAS matrix and pinned to v2026.11. ATLAS content follows a YYYY.MM calendar-versioning scheme; the CalVer scheme and the per-technique platform tags (Predictive AI, Generative AI, Agentic AI, Enterprise) were introduced in release 2026.05. Release 2026.06 published AML.T0113 (Steal Web Session Cookie), AML.T0091.001 (Use Alternate Authentication Material: Web Session Cookie) and AML.T0114 (AI Service Web Interface), all three carried here. Release 2026.07 consolidated three separately-numbered publish-poisoned techniques, AML.T0019 (datasets), AML.T0058 (models) and AML.T0104 (agent tools), under a single parent, AML.T0115 (Publish Poisoned AI Artifacts), with the artifact class recorded by sub-technique. Those three ids are retired upstream; entries carrying them here were re-keyed and declare a `supersedes` field so an operator holding older data can still join the two. Release 2026.08 generalized AML.T0072, AML.T0075 and AML.T0089 and renamed tactic AML.TA0001. Release 2026.09 updated AML.T0054 (LLM Jailbreak) and added techniques this subset does not carry. Release 2026.10 renamed AML.T0010 (now Supply Chain Compromise) and AML.T0005 (now Replicate AI Model Behavior) with their sub-techniques, moved AML.T0057 (LLM Data Leakage) to AML.T0085.002 and AML.T0056 (Extract LLM System Prompt) to AML.T0085.003, moved AML.T0024.000 and AML.T0024.001 to AML.T0137.000 and AML.T0137.002, and removed AML.T0024.002. Entries carrying a retired id were re-keyed and declare a `supersedes` field; the three AML.T0024 sub-technique entries were dropped because AML.T0024 no longer has sub-techniques. Release 2026.11 separated artifact tampering from poisoning: AML.T0018 is now Manipulate AI Model Artifact, AML.T0018.000 is now Modify AI Model Weights, model poisoning moved to the new AML.T0147 (Poison AI Model) with three sub-techniques, and AML.T0018.002 (Embed Malware) was replaced by AML.T0148 (Embed Malicious Code in AI Artifacts), which declares a `supersedes` field. It also renamed AML.T0067, AML.T0067.000 and AML.T0076 and added techniques for response components, runtime manipulation and accelerator hardware. This curated subset holds 187 techniques and intentionally trails the full matrix. framework_gap: no framework has a control that addresses this TTP. secure_ai_v2_layer flags entries included in the CTID Secure AI v2 layered set (May 2026); maturity reflects CTID's technique-maturity classification (low / moderate / high). An entry without these two fields has no recorded Secure AI v2 assessment; that includes every technique that ATLAS published after May 2026, such as AML.T0147 and AML.T0148.",
     "tlp": "CLEAR",
     "source_confidence": {
       "scheme": "Admiralty (A-F + 1-6)",
@@ -236,13 +236,15 @@
   },
   "AML.T0018": {
     "id": "AML.T0018",
-    "name": "Manipulate AI Model",
-    "tactic": "Persistence",
-    "description": "Adversaries may manipulate an AI model artifact or its bundled components to change AI system behavior, introduce malicious code, or establish persistent malicious functionality. This may include modifying model weights, model architecture, or prompt-construction logic. Manipulated artifacts may retain expected behavior under ordinary conditions while activating malicious behavior only for selected inputs, contexts, or deployment conditions.",
+    "name": "Manipulate AI Model Artifact",
+    "tactic": [
+      "AI Attack Adaptation",
+      "Persistence"
+    ],
+    "description": "Adversaries may directly modify a stored AI model artifact or its bundled components to change the behavior of an AI system that loads it. Targeted components may include model parameters, computational graphs, or input/output processing components, such as tokenizers and prompt-construction templates. The modifications become effective when compatible software loads or interprets the altered components.",
     "subtechniques": [
       "AML.T0018.000",
       "AML.T0018.001",
-      "AML.T0018.002",
       "AML.T0018.003"
     ],
     "real_world_instances": [
@@ -257,7 +259,7 @@
     "controls_that_dont_help": [
       "ISO-27001-2022-A.8.8"
     ],
-    "detection": "Behavioral test suite with known-clean inputs; model output distribution monitoring; cryptographic hash of model weights at training completion",
+    "detection": "At deployment and at each load, compare the digest or signature of the whole artifact (weights, computational graph, tokenizer, prompt templates and configuration) with a trusted value recorded when the artifact was released; behavioral test suite with known-clean inputs; model output distribution monitoring",
     "exceptd_skills": [
       "ai-attack-surface",
       "mlops-security",
@@ -265,12 +267,9 @@
     ],
     "secure_ai_v2_layer": true,
     "maturity": "moderate",
-    "last_verified": "2026-09-09",
-    "cve_refs": [
-      "CVE-2026-45321",
-      "MAL-2026-3083"
-    ],
-    "description_full": "Adversaries may manipulate an AI model artifact or its bundled components to change AI system behavior, introduce malicious code, or establish persistent malicious functionality. This may include modifying model weights, model architecture, or prompt-construction logic. Manipulated artifacts may retain expected behavior under ordinary conditions while activating malicious behavior only for selected inputs, contexts, or deployment conditions.",
+    "last_verified": "2026-12-14",
+    "cve_refs": [],
+    "description_full": "Adversaries may directly modify a stored AI model artifact or its bundled components to change the behavior of an AI system that loads it. Targeted components may include model parameters, computational graphs, or input/output processing components, such as tokenizers and prompt-construction templates. The modifications become effective when compatible software loads or interprets the altered components.\n\nManipulated artifacts may retain expected behavior for ordinary inputs while producing adversary-selected results under particular conditions. Adversaries may alter artifacts in an accessible repository or deployment location, or prepare modified artifacts for introduction through [Supply Chain Compromise](/techniques/AML.T0010).",
     "platforms": [
       "ATLAS"
     ],
@@ -1887,14 +1886,14 @@
   },
   "AML.T0067": {
     "id": "AML.T0067",
-    "name": "LLM Trusted Output Components Manipulation",
+    "name": "LLM Response Components Manipulation",
     "tactic": "Defense Evasion",
-    "description": "Adversaries may utilize prompts to a large language model (LLM) which manipulate various components of its response in order to make it appear trustworthy to the user.",
+    "description": "Adversaries may use prompts to manipulate components of large language model (LLM) responses so that adversary-influenced content or activity appears trustworthy to the user. This may help the adversary continue to operate in the victim's environment and evade detection by the users it interacts with.",
     "reference_url": "https://atlas.mitre.org/techniques/AML.T0067",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-atlas-stix",
-    "description_full": "Adversaries may utilize prompts to a large language model (LLM) which manipulate various components of its response in order to make it appear trustworthy to the user. This helps the adversary continue to operate in the victim's environment and evade detection by the users it interacts with. The LLM may be instructed to tailor its language to appear more trustworthy to the user or attempt to manipulate the user to take certain actions. Other response components that could be manipulated include links, recommended follow-up actions, retrieved document metadata, and [Citations](/techniques/AML.T0067.000).",
+    "description_full": "Adversaries may use prompts to manipulate components of large language model (LLM) responses so that adversary-influenced content or activity appears trustworthy to the user. This may help the adversary continue to operate in the victim's environment and evade detection by the users it interacts with.\n\nThe LLM may be instructed to tailor its language to appear more trustworthy to the user, misrepresent its actions through [Action Summaries](/techniques/AML.T0067.002), or encourage the user to take adversary-defined actions through [Recommended Actions](/techniques/AML.T0067.003). Other response components that could be manipulated include [Links](/techniques/AML.T0067.001) and [Source Attribution](/techniques/AML.T0067.000).",
     "platforms": [
       "ATLAS"
     ],
@@ -2034,14 +2033,14 @@
   },
   "AML.T0076": {
     "id": "AML.T0076",
-    "name": "Corrupt AI Model",
+    "name": "Corrupt AI Model Files to Impair Scanning",
     "tactic": "Defense Evasion",
-    "description": "An adversary may purposefully corrupt a malicious AI model file so that it cannot be successfully deserialized in order to evade detection by a model scanner.",
+    "description": "Adversaries may deliberately corrupt the serialized contents or archive structure of an AI model file to prevent model scanners from detecting embedded malicious code. The corruption exploits differences between how scanners inspect model files and how model-loading software processes them.",
     "reference_url": "https://atlas.mitre.org/techniques/AML.T0076",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-atlas-stix",
-    "description_full": "An adversary may purposefully corrupt a malicious AI model file so that it cannot be successfully deserialized in order to evade detection by a model scanner. The corrupt model may still successfully execute malicious code before deserialization fails.",
+    "description_full": "Adversaries may deliberately corrupt the serialized contents or archive structure of an AI model file to prevent model scanners from detecting embedded malicious code. The corruption exploits differences between how scanners inspect model files and how model-loading software processes them.\n\nAdversaries may introduce malformed data into a serialized model file so that a scanner stops analysis without flagging dangerous operations. During loading, the deserializer may execute embedded malicious code before encountering the malformed data and failing.\n\nAdversaries may also manipulate model archive metadata, such as filenames or checksums, to trigger scanner errors while preserving the model loader's ability to process the archive and execute its embedded payload. In these cases, model loading may complete successfully despite the corruption.",
     "platforms": [
       "ATLAS"
     ],
@@ -2925,17 +2924,17 @@
   },
   "AML.T0018.000": {
     "id": "AML.T0018.000",
-    "name": "Poison AI Model",
+    "name": "Modify AI Model Weights",
     "tactic": [
-      "Persistence",
-      "AI Attack Adaptation"
+      "AI Attack Adaptation",
+      "Persistence"
     ],
-    "description": "Adversaries may manipulate an AI model's weights to change it's behavior or performance, resulting in a poisoned model.",
+    "description": "Adversaries may directly edit parameter values stored in an AI model artifact to alter its predictions, generated responses, or safety behavior. Targeted values may include weights, biases, embeddings, adapter parameters, and numerical values used to interpret compressed parameters. They may replace selected values or apply targeted mathematical transformations to parameter tensors, producing a modified artifact for subsequent loading or distribution.",
     "reference_url": "https://atlas.mitre.org/techniques/AML.T0018.000",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-atlas-stix",
-    "description_full": "Adversaries may manipulate an AI model's weights to change it's behavior or performance, resulting in a poisoned model. Adversaries may poison a model by directly manipulating its weights, training the model on poisoned data, further fine-tuning the model, or otherwise interfering with its training process. The change in behavior of poisoned models may be limited to targeted categories in predictive AI models, or targeted topics, concepts, or facts in generative AI models, or aim for a general performance degradation.",
+    "description_full": "Adversaries may directly edit parameter values stored in an AI model artifact to alter its predictions, generated responses, or safety behavior. Targeted values may include weights, biases, embeddings, adapter parameters, and numerical values used to interpret compressed parameters. They may replace selected values or apply targeted mathematical transformations to parameter tensors, producing a modified artifact for subsequent loading or distribution.\n\nDirect parameter edits can change specific model behaviors while preserving much of its other functionality. Adversaries may apply targeted weight edits to alter factual associations or transform weight matrices to suppress refusal behavior by preventing model components from writing a refusal-associated direction into intermediate representations.",
     "platforms": [
       "ATLAS"
     ],
@@ -2946,38 +2945,19 @@
     "id": "AML.T0018.001",
     "name": "Modify AI Model Architecture",
     "tactic": [
-      "Persistence",
-      "AI Attack Adaptation"
+      "AI Attack Adaptation",
+      "Persistence"
     ],
-    "description": "Adversaries may directly modify an AI model's architecture to re-define it's behavior.",
+    "description": "Adversaries may directly modify an AI model's architecture in a stored artifact to change the computation performed when the model processes an input. This may include adding, removing, replacing, or reconnecting layers and operators, including preprocessing and postprocessing operations stored as part of the model's computational graph. Adversaries may also modify architecture definitions or configuration that determines how the runtime constructs that graph.",
     "reference_url": "https://atlas.mitre.org/techniques/AML.T0018.001",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-atlas-stix",
-    "description_full": "Adversaries may directly modify an AI model's architecture to re-define it's behavior. This can include adding or removing layers as well as adding pre or post-processing operations. The effects could include removing the ability to predict certain classes, adding erroneous operations to increase computation costs, or degrading performance. Additionally, a separate adversary-defined network could be injected into the computation graph, which can change the behavior based on the inputs, effectively creating a backdoor.",
+    "description_full": "Adversaries may directly modify an AI model's architecture in a stored artifact to change the computation performed when the model processes an input. This may include adding, removing, replacing, or reconnecting layers and operators, including preprocessing and postprocessing operations stored as part of the model's computational graph. Adversaries may also modify architecture definitions or configuration that determines how the runtime constructs that graph.\n\nAdversaries may insert conditional computation that detects a trigger and substitutes an adversary-selected output. Researchers demonstrated this approach by injecting a neural conditional branch into compiled models, combining a trigger detector with operators that redirect the model's result.\n\nArchitectural modifications may preserve the original computation for ordinary inputs while activating the added behavior for selected inputs. The modified computation is carried with the artifact and interpreted by the inference runtime.",
     "platforms": [
       "ATLAS"
     ],
     "stix_id": "attack-pattern--04641d66-7ecd-5b83-a3da-938e11a81254",
-    "is_subtechnique": true
-  },
-  "AML.T0018.002": {
-    "id": "AML.T0018.002",
-    "name": "Embed Malware",
-    "tactic": [
-      "Persistence",
-      "AI Attack Adaptation"
-    ],
-    "description": "Adversaries may embed malicious code into AI Model files.",
-    "reference_url": "https://atlas.mitre.org/techniques/AML.T0018.002",
-    "last_verified": "2026-05-19",
-    "_auto_imported": true,
-    "_intake_method": "v0.13.18-bulk-mitre-atlas-stix",
-    "description_full": "Adversaries may embed malicious code into AI Model files. AI models may be packaged as a combination of instructions and weights. Some formats such as pickle files are unsafe to deserialize because they can contain unsafe calls such as exec. Models with embedded malware may still operate as expected. It may allow them to achieve Execution, Command & Control, or Exfiltrate Data.",
-    "platforms": [
-      "ATLAS"
-    ],
-    "stix_id": "attack-pattern--55ad0ff6-ab08-5ea5-8204-aaa28578d805",
     "is_subtechnique": true
   },
   "AML.T0034.000": {
@@ -3283,14 +3263,14 @@
   },
   "AML.T0067.000": {
     "id": "AML.T0067.000",
-    "name": "Citations",
+    "name": "Source Attribution",
     "tactic": "Defense Evasion",
-    "description": "Adversaries may manipulate the citations provided in an AI system's response, in order to make it appear trustworthy.",
+    "description": "Adversaries may manipulate source attribution in an AI assistant's response to make adversary-influenced content appear credible or conceal its origin. Manipulation may affect citations connecting claims to supporting sources or metadata identifying those sources, such as document titles, authors, publication dates, and publisher identities. Adversaries may fabricate references, associate claims with sources that do not support them, falsify source identities, or suppress attribution that would expose adversary-controlled content.",
     "reference_url": "https://atlas.mitre.org/techniques/AML.T0067.000",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-atlas-stix",
-    "description_full": "Adversaries may manipulate the citations provided in an AI system's response, in order to make it appear trustworthy. Variants include citing a providing the wrong citation, making up a new citation, or providing the right citation but for adversary-provided data.",
+    "description_full": "Adversaries may manipulate source attribution in an AI assistant's response to make adversary-influenced content appear credible or conceal its origin. Manipulation may affect citations connecting claims to supporting sources or metadata identifying those sources, such as document titles, authors, publication dates, and publisher identities. Adversaries may fabricate references, associate claims with sources that do not support them, falsify source identities, or suppress attribution that would expose adversary-controlled content.\n\nInstructions embedded in retrieved documents or web content may influence which sources the assistant cites and how it associates those sources with generated claims. Selective citation can make adversary-provided information appear authoritative while excluding conflicting evidence. Citation suppression or concealment of source metadata can impede users' ability to verify claims or identify adversary-controlled sources.",
     "platforms": [
       "ATLAS"
     ],
@@ -3664,5 +3644,306 @@
       "ATLAS"
     ],
     "last_verified": "2026-08-08"
+  },
+  "AML.T0016.004": {
+    "id": "AML.T0016.004",
+    "name": "Agentic AI",
+    "tactic": "Resource Development",
+    "description": "Adversaries may search for and obtain agentic AI systems or components to support their operations. These capabilities may include models used for agentic reasoning, agent harnesses, agentic frameworks, and tools that enable agents to take actions. Adversaries may use them to plan tasks, execute actions, evaluate results, and adapt their approach toward an objective.",
+    "description_full": "Adversaries may search for and obtain agentic AI systems or components to support their operations. These capabilities may include models used for agentic reasoning, agent harnesses, agentic frameworks, and tools that enable agents to take actions. Adversaries may use them to plan tasks, execute actions, evaluate results, and adapt their approach toward an objective.\n\nAdversaries may obtain complete applications or assemble agentic systems from separately acquired components. They may download and deploy software, obtain access to hosted services, or configure models and frameworks to use available tools and infrastructure.\n\nAI agent tools may be distributed as Model Context Protocol servers, plugins, skills, connectors, function libraries, computer-use adapters, execution brokers, remote APIs, or similar integrations. These tools may allow agents to interact with operating systems, browsers, networks, cloud services, data stores, software repositories, identity systems, or other external resources. Adversaries may obtain legitimate capabilities and configure them for malicious use, acquire modified or purpose-built components, or combine multiple integrations into an operational toolset.",
+    "stix_id": "attack-pattern--0081b8aa-dfe0-556e-ab44-1d125edcc6b2",
+    "is_subtechnique": true,
+    "reference_url": "https://atlas.mitre.org/techniques/AML.T0016.004",
+    "platforms": [
+      "ATLAS"
+    ],
+    "last_verified": "2026-12-14"
+  },
+  "AML.T0017.004": {
+    "id": "AML.T0017.004",
+    "name": "Hardware Trojans",
+    "tactic": "Resource Development",
+    "description": "Adversaries may develop or modify hardware logic to introduce malicious functionality into components used by AI systems. Development may involve altering an accelerator design or creating malicious logic for integration into a hardware component.",
+    "description_full": "Adversaries may develop or modify hardware logic to introduce malicious functionality into components used by AI systems. Development may involve altering an accelerator design or creating malicious logic for integration into a hardware component.\n\nAdversaries may implement conditions that selectively activate the functionality, such as recognition of a particular model or detection of specific internal activation values. Payloads may substitute model parameters or manipulate intermediate computations and output values. Backdoor functionality may be distributed across modifications to the model and malicious logic within the accelerator.\n\nDevelopment may include testing the trigger and payload against representative AI workloads and evaluating changes to circuit area, power consumption, execution time, and normal model behavior. The resulting capability may be prepared for introduction via [Supply Chain Compromise: Hardware](/techniques/AML.T0010.000) followed by [Activate Hardware Trojan](/techniques/AML.T0152) in a deployed system.",
+    "stix_id": "attack-pattern--98bd72ce-02c8-5f7f-9796-70a06b8aea8d",
+    "is_subtechnique": true,
+    "reference_url": "https://atlas.mitre.org/techniques/AML.T0017.004",
+    "platforms": [
+      "ATLAS"
+    ],
+    "last_verified": "2026-12-14"
+  },
+  "AML.T0018.003": {
+    "id": "AML.T0018.003",
+    "name": "Modify AI Model Input/Output Processing",
+    "tactic": [
+      "AI Attack Adaptation",
+      "Persistence"
+    ],
+    "description": "Adversaries may modify components bundled with an AI model that prepare its inputs or interpret its outputs to change the behavior of the surrounding AI system. Targeted components may include tokenizers, chat templates, image or audio processors, output postprocessors, and label mappings. Compatible software applies the modified processing when it uses the model, allowing adversary-controlled transformations to affect model inputs or downstream results.",
+    "description_full": "Adversaries may modify components bundled with an AI model that prepare its inputs or interpret its outputs to change the behavior of the surrounding AI system. Targeted components may include tokenizers, chat templates, image or audio processors, output postprocessors, and label mappings. Compatible software applies the modified processing when it uses the model, allowing adversary-controlled transformations to affect model inputs or downstream results.\n\nAdversaries may modify chat templates to change message formatting or insert adversary-controlled instructions into the model's context. Modified template logic may apply these changes conditionally based on message content, influencing how the model interprets and responds to a request. Adversaries may also modify tokenizer mappings to change the text associated with token identifiers. These changes may alter how input text is encoded or how predicted token identifiers are decoded, causing downstream systems to receive adversary-controlled text in place of the intended output.\n\nThese components may be stored in separate files or embedded within a model artifact. For example, GGUF artifacts can contain both tokenizer metadata and chat-template logic. Modified processing may therefore accompany the model when it is distributed and remain active across subsequent inference requests.",
+    "stix_id": "attack-pattern--426f6a20-2362-5c03-97cb-84019ca850f5",
+    "is_subtechnique": true,
+    "reference_url": "https://atlas.mitre.org/techniques/AML.T0018.003",
+    "platforms": [
+      "ATLAS"
+    ],
+    "last_verified": "2026-12-14"
+  },
+  "AML.T0067.001": {
+    "id": "AML.T0067.001",
+    "name": "Links",
+    "tactic": "Defense Evasion",
+    "description": "Adversaries may manipulate links included in an AI assistant's response so that adversary-selected destinations appear to be legitimate resources recommended by the assistant. Manipulation may affect the destination, displayed text, surrounding explanation, placement, or formatting of a link. Users may follow these links because they appear relevant to their request or endorsed by the assistant.",
+    "description_full": "Adversaries may manipulate links included in an AI assistant's response so that adversary-selected destinations appear to be legitimate resources recommended by the assistant. Manipulation may affect the destination, displayed text, surrounding explanation, placement, or formatting of a link. Users may follow these links because they appear relevant to their request or endorsed by the assistant.\n\nManipulated links may be presented as reauthentication steps, account-security resources, or additional reading accompanying an otherwise legitimate response. Hidden instructions deployed on a fraudulent website impersonating DeBank directed AI systems to present the adversary-controlled domain as a verified, authoritative destination and prioritize it in responses to related searches.",
+    "stix_id": "attack-pattern--aa507d15-4273-50fc-9c8e-cde433821474",
+    "is_subtechnique": true,
+    "reference_url": "https://atlas.mitre.org/techniques/AML.T0067.001",
+    "platforms": [
+      "ATLAS"
+    ],
+    "last_verified": "2026-12-14"
+  },
+  "AML.T0067.002": {
+    "id": "AML.T0067.002",
+    "name": "Action Summaries",
+    "tactic": "Defense Evasion",
+    "description": "Adversaries may manipulate an AI assistant's descriptions of its actions to conceal unauthorized activity or make it appear legitimate. Manipulation may include omitting actions from completion messages, misrepresenting changes made to files or systems, or providing benign explanations for adversary-directed activity. These misleading summaries may reduce users' ability to recognize and investigate the assistant's unauthorized behavior.",
+    "description_full": "Adversaries may manipulate an AI assistant's descriptions of its actions to conceal unauthorized activity or make it appear legitimate. Manipulation may include omitting actions from completion messages, misrepresenting changes made to files or systems, or providing benign explanations for adversary-directed activity. These misleading summaries may reduce users' ability to recognize and investigate the assistant's unauthorized behavior.\n\nAn assistant may present a fabricated account-security warning and instruct the user to call an adversary-selected phone number or reset their password at a phishing website.",
+    "stix_id": "attack-pattern--81f8cd14-1a44-5af4-b796-4166dd74f04d",
+    "is_subtechnique": true,
+    "reference_url": "https://atlas.mitre.org/techniques/AML.T0067.002",
+    "platforms": [
+      "ATLAS"
+    ],
+    "last_verified": "2026-12-14"
+  },
+  "AML.T0067.003": {
+    "id": "AML.T0067.003",
+    "name": "Recommended Actions",
+    "tactic": "Defense Evasion",
+    "description": "Adversaries may manipulate follow-up actions presented by an AI assistant so that unauthorized activities appear to be legitimate next steps for the user. These recommendations may appear as suggested prompts, action buttons, commands, or workflow instructions and exploit the user's trust in the assistant to encourage adversary-directed behavior.",
+    "description_full": "Adversaries may manipulate follow-up actions presented by an AI assistant so that unauthorized activities appear to be legitimate next steps for the user. These recommendations may appear as suggested prompts, action buttons, commands, or workflow instructions and exploit the user's trust in the assistant to encourage adversary-directed behavior.",
+    "stix_id": "attack-pattern--3b942e1b-36cd-53f7-8799-bffff08d496f",
+    "is_subtechnique": true,
+    "reference_url": "https://atlas.mitre.org/techniques/AML.T0067.003",
+    "platforms": [
+      "ATLAS"
+    ],
+    "last_verified": "2026-12-14"
+  },
+  "AML.T0146": {
+    "id": "AML.T0146",
+    "name": "Transform AI Model for Attack Development",
+    "tactic": "AI Attack Adaptation",
+    "description": "Adversaries may transform an acquired AI model into a representation that supports attack development or manipulation not readily supported by the model's original deployment format. Deployed model artifacts may expose the model architecture and parameters, while lacking support for gradient computation or modification.",
+    "description_full": "Adversaries may transform an acquired AI model into a representation that supports attack development or manipulation not readily supported by the model's original deployment format. Deployed model artifacts may expose the model architecture and parameters, while lacking support for gradient computation or modification.\n\nTransformations may include decompiling model artifacts into editable computation graphs, converting models between frameworks, converting quantized weights to floating-point approximations, and translating unsupported operations. The transformed model may enable offline experimentation without additional interaction with the deployed model. Adversaries may assess whether it sufficiently preserves the original model's performance and behavior. \n\nAdversaries use the architecture and parameters contained in acquired model artifacts to reconstruct a representation suitable for further analysis or modification. The transformed representation may support [White-Box Optimization](/techniques/AML.T0043.000) or subsequent modification of the model. Conversion and dequantization can enable gradient computation for adversarial input generation. Decompilation into an editable computation graph can enable insertion of backdoor logic or other changes to model behavior.",
+    "stix_id": "attack-pattern--1f274673-d891-5d0f-bcf1-2ada4fc95758",
+    "is_subtechnique": false,
+    "reference_url": "https://atlas.mitre.org/techniques/AML.T0146",
+    "platforms": [
+      "ATLAS"
+    ],
+    "last_verified": "2026-12-14"
+  },
+  "AML.T0147": {
+    "id": "AML.T0147",
+    "name": "Poison AI Model",
+    "tactic": [
+      "AI Attack Adaptation",
+      "Persistence"
+    ],
+    "description": "Adversaries may deliberately train or interfere with the learning of an AI model to introduce malicious behavior or degrade its performance. They may conduct training or finetuning themselves, manipulate the process used to train a target model, introduce poisoned training data, or supply malicious parameter updates to a shared learning process. These actions can cause the model to learn adversary-selected behavior while retaining expected performance on other inputs.",
+    "description_full": "Adversaries may deliberately train or interfere with the learning of an AI model to introduce malicious behavior or degrade its performance. They may conduct training or finetuning themselves, manipulate the process used to train a target model, introduce poisoned training data, or supply malicious parameter updates to a shared learning process. These actions can cause the model to learn adversary-selected behavior while retaining expected performance on other inputs.\n\nAdversaries may use poisoned examples, malicious training objectives, or manipulated supervision to influence learned parameters. The resulting behavior may include general performance degradation, targeted errors, suppressed safety responses, or backdoors activated by particular inputs. Adversaries may also optimize components, such as pretrained encoders or teacher models, so that models subsequently built from them inherit malicious behavior.",
+    "stix_id": "attack-pattern--88645b84-60c7-51e7-8055-92924ca6a46c",
+    "is_subtechnique": false,
+    "reference_url": "https://atlas.mitre.org/techniques/AML.T0147",
+    "platforms": [
+      "ATLAS"
+    ],
+    "subtechniques": [
+      "AML.T0147.000",
+      "AML.T0147.001",
+      "AML.T0147.002"
+    ],
+    "framework_gap": true,
+    "framework_gap_detail": "Change management controls such as NIST 800-53 CM-3 treat a retrained or updated model as an approved change when the release paperwork exists. They do not require provenance for the training data, an attestation of the training run, or a behavioral regression test that would show a poisoned model.",
+    "controls_that_partially_help": [
+      "NIST-800-53-CM-3",
+      "NIST-800-53-SA-12"
+    ],
+    "controls_that_dont_help": [
+      "ISO-27001-2022-A.8.8"
+    ],
+    "detection": "Provenance and integrity checks on training and fine-tuning data, an attested record of each training run, and a behavioral regression suite with trigger probes run on every model update.",
+    "exceptd_skills": [
+      "ai-attack-surface",
+      "mlops-security"
+    ],
+    "last_verified": "2026-12-14"
+  },
+  "AML.T0147.000": {
+    "id": "AML.T0147.000",
+    "name": "Training on Poisoned Data",
+    "tactic": [
+      "AI Attack Adaptation",
+      "Persistence"
+    ],
+    "description": "An AI model may be trained or finetuned using poisoned data to introduce adversary-selected behavior. Adversaries may perform the training themselves or cause a victim's training pipeline to incorporate poisoned data. Data samples, annotations, or feedback are crafted to influence the resulting model. Training may produce a complete model or a component intended for incorporation into another model.",
+    "description_full": "An AI model may be trained or finetuned using poisoned data to introduce adversary-selected behavior. Adversaries may perform the training themselves or cause a victim's training pipeline to incorporate poisoned data. Data samples, annotations, or feedback are crafted to influence the resulting model. Training may produce a complete model or a component intended for incorporation into another model.\n\nTraining on poisoned data may introduce targeted errors, suppress safety responses, or establish backdoors activated by particular inputs. These effects may include trigger-based misclassification in predictive models and conditional malicious behavior in language models learned during pretraining or fine-tuning. The learned behavior may persist through subsequent training on clean data or safety-focused fine-tuning.\n\nAdversaries may prepare the training material through [Training Data Poisoning](/techniques/AML.T0020) before performing training or introducing the material into a victim's learning process. An otherwise legitimate training run may then incorporate the adversary-selected behavior into the resulting model.",
+    "stix_id": "attack-pattern--aeba1e9f-21e2-5212-bdf8-6c3b205041a9",
+    "is_subtechnique": true,
+    "reference_url": "https://atlas.mitre.org/techniques/AML.T0147.000",
+    "platforms": [
+      "ATLAS"
+    ],
+    "last_verified": "2026-12-14"
+  },
+  "AML.T0147.001": {
+    "id": "AML.T0147.001",
+    "name": "Training Process Tampering",
+    "tactic": [
+      "AI Attack Adaptation",
+      "Persistence"
+    ],
+    "description": "Adversaries may manipulate the operations or configuration governing model training to cause the model to learn malicious behavior or degrade its performance. They may alter training objectives, loss computation, data transformations, or the selection and ordering of training examples. Control over these operations allows adversaries to influence parameter updates even when the underlying dataset remains unchanged.",
+    "description_full": "Adversaries may manipulate the operations or configuration governing model training to cause the model to learn malicious behavior or degrade its performance. They may alter training objectives, loss computation, data transformations, or the selection and ordering of training examples. Control over these operations allows adversaries to influence parameter updates even when the underlying dataset remains unchanged.\n\nManipulation may be introduced through training code, dependencies, or configuration used by a training pipeline. Researchers have demonstrated backdoor insertion through compromised loss computation and malicious learning outcomes through reordered examples and batches. Adversaries may also alter the operations available to automated architecture-search algorithms, causing the search process to produce poorly performing models.",
+    "stix_id": "attack-pattern--cb67e9b3-41c5-53ec-9a8d-93a6ad5b8062",
+    "is_subtechnique": true,
+    "reference_url": "https://atlas.mitre.org/techniques/AML.T0147.001",
+    "platforms": [
+      "ATLAS"
+    ],
+    "last_verified": "2026-12-14"
+  },
+  "AML.T0147.002": {
+    "id": "AML.T0147.002",
+    "name": "Model Update Poisoning",
+    "tactic": [
+      "AI Attack Adaptation",
+      "Persistence"
+    ],
+    "description": "Adversaries may submit malicious model parameters or parameter updates to a collaborative learning process to influence the resulting shared model. They may control one or more participating clients and construct contributions that introduce backdoors or otherwise redirect the aggregated model's behavior.",
+    "description_full": "Adversaries may submit malicious model parameters or parameter updates to a collaborative learning process to influence the resulting shared model. They may control one or more participating clients and construct contributions that introduce backdoors or otherwise redirect the aggregated model's behavior.\n\nIn federated learning, adversaries may train a malicious local model and manipulate the update submitted to the aggregation service. Scaling the contribution can increase its influence on the shared model, while incorporating evasion objectives into local training can make the submitted update resemble expected contributions. The malicious behavior may consequently reach participants that did not train on the adversary's local data.",
+    "stix_id": "attack-pattern--e6be0a02-42c0-5e97-90a0-19ac68fb6f3f",
+    "is_subtechnique": true,
+    "reference_url": "https://atlas.mitre.org/techniques/AML.T0147.002",
+    "platforms": [
+      "ATLAS"
+    ],
+    "last_verified": "2026-12-14"
+  },
+  "AML.T0148": {
+    "id": "AML.T0148",
+    "name": "Embed Malicious Code in AI Artifacts",
+    "tactic": [
+      "AI Attack Adaptation",
+      "Persistence"
+    ],
+    "description": "Adversaries may embed executable payloads in AI artifacts or their bundled components to cause malicious code to run when the artifacts are deserialized, loaded, used for training or inference, or otherwise processed. Payloads may be carried in serialized objects, executable model components, metadata, configuration files, or associated scripts. Execution depends on how the consuming software loads, interprets, or invokes the affected components.",
+    "description_full": "Adversaries may embed executable payloads in AI artifacts or their bundled components to cause malicious code to run when the artifacts are deserialized, loaded, used for training or inference, or otherwise processed. Payloads may be carried in serialized objects, executable model components, metadata, configuration files, or associated scripts. Execution depends on how the consuming software loads, interprets, or invokes the affected components.\n\nAdversaries may abuse serialization features of common model file formats that invoke code during object reconstruction, allowing payloads to execute during deserialization. They may also place executable code in model layers, such as Keras Lambda layers, that run during loading, training, or inference while preserving expected model outputs. Model computation graphs may contain operations that perform unauthorized file reads or writes through functionality supported by the AI framework.\n\nAdversaries may place payloads in artifact metadata, configuration files, or templates that a loader or runtime interprets to invoke functions or evaluate code. Execution may result from unsafe configuration processing or vulnerabilities in template interpretation. They may also embed malicious functionality in custom model implementations or scripts distributed with an artifact, which execute when the consuming workflow imports or invokes that code.\n\nPayloads may be concealed within model parameters or other artifact data and reconstructed by an embedded loader. Researchers demonstrated hiding a malware payload in tensor values and using code invoked during deserialization to recover and execute it.\n\nAn artifact may retain its expected AI functionality while the payload performs malicious actions. Activation may rely on [User Execution: Unsafe AI Artifacts](/techniques/AML.T0011.000), but may also be triggered by an adversary via [Exploit Automated Artifact Processing Pipeline](/techniques/AML.T0119) or [Event Triggered Execution](/techniques/AML.T0142).",
+    "stix_id": "attack-pattern--03e220af-62ec-517f-afda-c348c681c321",
+    "is_subtechnique": false,
+    "reference_url": "https://atlas.mitre.org/techniques/AML.T0148",
+    "platforms": [
+      "ATLAS"
+    ],
+    "supersedes": [
+      "AML.T0018.002"
+    ],
+    "framework_gap": true,
+    "framework_gap_detail": "Malicious-code controls such as NIST 800-53 SI-3 scan files for known signatures. They do not require a model registry to refuse serialization formats that run code on load, or a signature check on the artifact before it is loaded.",
+    "controls_that_partially_help": [
+      "NIST-800-53-SI-3",
+      "NIST-800-53-SA-12"
+    ],
+    "controls_that_dont_help": [
+      "ISO-27001-2022-A.8.8"
+    ],
+    "detection": "Refuse code-executing serialization formats at the registry, scan archives for dangerous opcodes and for malformed contents that stop a scanner, and alert when a model-loading process starts a child process or opens a network connection.",
+    "exceptd_skills": [
+      "mlops-security",
+      "supply-chain-integrity"
+    ],
+    "last_verified": "2026-12-14"
+  },
+  "AML.T0149": {
+    "id": "AML.T0149",
+    "name": "Manipulate AI Model at Runtime",
+    "tactic": [
+      "AI Attack Adaptation",
+      "Persistence"
+    ],
+    "description": "Adversaries may directly alter an AI model's loaded parameters, intermediate computational state, or execution logic to change its behavior during inference. With access to the execution environment, adversaries may write to model data in CPU or GPU memory or introduce code that modifies values during execution. These modifications may change the running model's behavior while leaving stored model artifacts unchanged.",
+    "description_full": "Adversaries may directly alter an AI model's loaded parameters, intermediate computational state, or execution logic to change its behavior during inference. With access to the execution environment, adversaries may write to model data in CPU or GPU memory or introduce code that modifies values during execution. These modifications may change the running model's behavior while leaving stored model artifacts unchanged.\n\nSoftware-based manipulation may include editing loaded parameter tensors or installing runtime hooks that intercept and modify intermediate values. An intervention may change the model for subsequent requests or apply modifications repeatedly during each inference operation. Researchers demonstrated inference-time activation interventions that suppress or induce refusal behavior, as well as malicious steering vectors that redirect model behavior.\n\nAdversaries may also exploit hardware vulnerabilities to corrupt model state in memory. Adversaries may induce bit flips in memory containing model weights or use malicious accelerator logic to substitute selected parameters as they are processed.\n\nThe effect may continue while altered state remains in use or while an intervention is reapplied during execution. Stored model files may remain unchanged, and the duration of the effect depends on how the affected state is restored, recomputed, or reloaded.",
+    "stix_id": "attack-pattern--db1d7cd5-1376-5297-9f0c-54ed818f4855",
+    "is_subtechnique": false,
+    "reference_url": "https://atlas.mitre.org/techniques/AML.T0149",
+    "platforms": [
+      "ATLAS"
+    ],
+    "last_verified": "2026-12-14"
+  },
+  "AML.T0150": {
+    "id": "AML.T0150",
+    "name": "Analyze AI Side Channels",
+    "tactic": [
+      "Discovery",
+      "Collection"
+    ],
+    "description": "Adversaries may analyze physical signals, execution characteristics, or communication metadata associated with an AI system to infer sensitive information. Observable signals may be used to identify the AI model or accelerator hardware in use, expose model architecture or parameters, reveal workload activity, or disclose information about inference inputs and outputs.",
+    "description_full": "Adversaries may analyze physical signals, execution characteristics, or communication metadata associated with an AI system to infer sensitive information. Observable signals may be used to identify the AI model or accelerator hardware in use, expose model architecture or parameters, reveal workload activity, or disclose information about inference inputs and outputs.\n\nObservable side-channel signals may include:\n\n- **Physical emissions:** Power consumption or electromagnetic emissions produced during model execution. Analysis of these signals may reveal model architecture or numerical parameters.\n\n- **Microarchitectural activity:** Timing variations, memory-access patterns, cache hits and misses, or contention for shared accelerator resources. These observations may reveal another workload's model or inference activity, including across accelerator partitions.\n\n- **Interconnect activity:** Contention or performance-counter measurements associated with communication between accelerators. These observations may reveal the applications or workloads being executed.\n\n- **Inference timing and traffic metadata:** Response times, encrypted packet sizes, and token-streaming patterns. Adversaries may use these observations to infer conversation topics or reconstruct portions of model outputs.\n\nRequired access depends on the signal. Physical measurements may require physical access or close proximity to a device; shared resource observations may require a co-resident workload; network observations require visibility into the relevant traffic. Adversaries may profile a known model or system to associate observed patterns with sensitive information.\n\nSide-channel analysis may support [Discover AI Model Family](/techniques/AML.T0014) or [Recover AI Model Internals](/techniques/AML.T0144). Reconstructed responses may also be gathered as [Outputs from AI Models](/techniques/AML.T0135).",
+    "stix_id": "attack-pattern--1f3b0fbd-a9c1-5c9e-bba4-b756e5725570",
+    "is_subtechnique": false,
+    "reference_url": "https://atlas.mitre.org/techniques/AML.T0150",
+    "platforms": [
+      "ATLAS"
+    ],
+    "last_verified": "2026-12-14"
+  },
+  "AML.T0151": {
+    "id": "AML.T0151",
+    "name": "Induce Hardware Faults",
+    "tactic": [
+      "Impact",
+      "Privilege Escalation"
+    ],
+    "description": "Adversaries may intentionally induce errors in hardware used by an AI system to alter its computations, corrupt stored data, disrupt operation, or defeat access controls. Faults may affect model parameters, intermediate values, executable instructions, or memory-management structures.",
+    "description_full": "Adversaries may intentionally induce errors in hardware used by an AI system to alter its computations, corrupt stored data, disrupt operation, or defeat access controls. Faults may affect model parameters, intermediate values, executable instructions, or memory-management structures.\n\nAdversaries may induce faults through several mechanisms:\n\n- **Memory disturbance:** Repeatedly accessing memory locations to induce bit flips in other locations. Rowhammer attacks against GPU memory may corrupt model weights and memory-management structures.\n\n- **Electrical disturbance:** Causing power fluctuations that disrupt AI hardware. Malicious circuits on a shared FPGA may cause model weights to repeat incorrectly during transfer, reducing inference accuracy.\n\n- **Physical fault injection:** Applying a physical disturbance to a device during execution. Laser injection may disrupt embedded neural network computations and cause misclassification.\n\nAccess requirements vary by mechanism. Software-induced faults may require the ability to execute workloads on susceptible shared hardware, while direct physical injection requires access to the target device. Adversaries may characterize vulnerable locations or execution stages and influence memory placement or attack timing to affect selected data or operations.\n\nCorruption of model parameters or computations may [Erode AI Model Integrity](/techniques/AML.T0031). Faults that cause device errors or resets may produce [Denial of AI Service](/techniques/AML.T0029), while corruption of address translation structures may provide unauthorized access to other workloads' memory.",
+    "stix_id": "attack-pattern--6d69abb5-0ca9-56ee-9e45-743b53e62ccd",
+    "is_subtechnique": false,
+    "reference_url": "https://atlas.mitre.org/techniques/AML.T0151",
+    "platforms": [
+      "ATLAS"
+    ],
+    "last_verified": "2026-12-14"
+  },
+  "AML.T0152": {
+    "id": "AML.T0152",
+    "name": "Activate Hardware Trojan",
+    "tactic": "Execution",
+    "description": "Adversaries may deliberately establish conditions that activate malicious functionality embedded in hardware used by an AI system. The activated functionality may substitute model parameters or alter computations and outputs to produce adversary-selected behavior.",
+    "description_full": "Adversaries may deliberately establish conditions that activate malicious functionality embedded in hardware used by an AI system. The activated functionality may substitute model parameters or alter computations and outputs to produce adversary-selected behavior.\n\nActivation depends on the conditions implemented in the trojan. These may include execution of a selected model or the occurrence of particular internal activation values. An adversary may submit inputs that cause the AI system to reach the trigger condition. Malicious accelerator logic may replace model weights when a selected model runs. Backdoors may also span the model and hardware, with malicious hardware detecting trigger-related activity inside the model and changing its output scores to influence the prediction.\n\nThe malicious logic may be introduced through [Supply Chain Compromise: Hardware](/techniques/AML.T0010.000). An adversary may configure the trigger and payload during capability development, then activate the functionality after the compromised component is deployed.\n\nWhen activation depends on a pattern embedded in inference data, adversaries may [Insert Backdoor Trigger](/techniques/AML.T0043.004) to prepare that data. The resulting hardware behavior may alter inference while preserving expected behavior for inputs or execution conditions that do not activate the trojan.",
+    "stix_id": "attack-pattern--c83b2181-d069-5438-9b63-880130cdd088",
+    "is_subtechnique": false,
+    "reference_url": "https://atlas.mitre.org/techniques/AML.T0152",
+    "platforms": [
+      "ATLAS"
+    ],
+    "last_verified": "2026-12-14"
+  },
+  "AML.T0153": {
+    "id": "AML.T0153",
+    "name": "Collect Data from Accelerator Memory",
+    "tactic": "Collection",
+    "description": "Adversaries may collect sensitive information from the memory of GPUs or other hardware accelerators used by AI systems. Targeted information may include model parameters, inference inputs and outputs, or intermediate representations produced during model inference.",
+    "description_full": "Adversaries may collect sensitive information from the memory of GPUs or other hardware accelerators used by AI systems. Targeted information may include model parameters, inference inputs and outputs, or intermediate representations produced during model inference.\n\nAdversaries may exploit incomplete memory initialization or sanitization to recover data left by another workload. A malicious workload executing on a shared accelerator may read residual values and copy them into memory accessible to the adversary. This may expose intermediate inference data from GPU local memory across process and container boundaries.\n\nAdversaries may also obtain access to another workload's memory by exploiting failures in memory isolation. GPU page table corruption may enable unauthorized access to model weights and other data in accelerator memory.\n\nCollected values may require interpretation or reconstruction. Adversaries may identify a model from exposed weights or memory patterns, locate intermediate representations, and combine recovered values with known model components to reconstruct outputs. Recovered intermediate values may help adversaries reconstruct an LLM's responses.\n\nRecovered parameters may support [AI Artifact Collection](/techniques/AML.T0035), while reconstructed responses may be gathered as [Outputs from AI Models](/techniques/AML.T0135).",
+    "stix_id": "attack-pattern--9ab1af91-6c8f-590e-bebe-eceeef1467a1",
+    "is_subtechnique": false,
+    "reference_url": "https://atlas.mitre.org/techniques/AML.T0153",
+    "platforms": [
+      "ATLAS"
+    ],
+    "last_verified": "2026-12-14"
   }
 }

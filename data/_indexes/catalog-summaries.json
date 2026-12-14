@@ -7,7 +7,7 @@
   "catalogs": {
     "atlas-ttps.json": {
       "path": "data/atlas-ttps.json",
-      "purpose": "MITRE ATLAS TTPs (AML.T0xxx) cited by skills, with tactic, name, description. Pinned to ATLAS v2026.10 (October 2026).",
+      "purpose": "MITRE ATLAS TTPs (AML.T0xxx) cited by skills, with tactic, name, description. Pinned to ATLAS v2026.11 (November 2026).",
       "schema_version": "1.0.0",
       "last_updated": "2026-12-14",
       "tlp": "CLEAR",
@@ -18,7 +18,7 @@
         "rebuild_after_days": 365,
         "note": "Per-entry last_verified governs decay. Skills depending on this catalog must check entry freshness before high-stakes use."
       },
-      "entry_count": 171,
+      "entry_count": 187,
       "sample_keys": [
         "AML.T0001",
         "AML.T0040",
@@ -84,7 +84,7 @@
         "rebuild_after_days": 365,
         "note": "Per-entry last_verified governs decay. Skills depending on this catalog must check entry freshness before high-stakes use."
       },
-      "entry_count": 242,
+      "entry_count": 241,
       "sample_keys": [
         "CWE-20",
         "CWE-22",
@@ -95,7 +95,7 @@
     },
     "d3fend-catalog.json": {
       "path": "data/d3fend-catalog.json",
-      "purpose": "MITRE D3FEND countermeasures (D3-xxx) keyed by id, with tactic + name. Pinned to D3FEND v1.3.0 release.",
+      "purpose": "MITRE D3FEND countermeasures (D3-xxx) keyed by id, with tactic + name. Pinned to D3FEND v1.6.0 release.",
       "schema_version": "1.0.0",
       "last_updated": "2026-12-14",
       "tlp": "CLEAR",
@@ -106,7 +106,7 @@
         "rebuild_after_days": 365,
         "note": "Per-entry last_verified governs decay. Skills depending on this catalog must check entry freshness before high-stakes use."
       },
-      "entry_count": 457,
+      "entry_count": 466,
       "sample_keys": [
         "D3-EAL",
         "D3-PSEP",

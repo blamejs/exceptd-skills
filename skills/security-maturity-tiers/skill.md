@@ -43,7 +43,7 @@ forward_watch:
   - Framework updates that change minimum compliance baselines
   - New tooling that makes higher tiers more accessible
   - PQC tooling maturity shifting overkill to practical
-last_threat_review: "2026-11-01"
+last_threat_review: "2026-12-14"
 ---
 
 # Security Maturity Tiers
@@ -472,7 +472,7 @@ The divergences above are surfaced against US, EU, UK, AU and ISO 27001:2022 —
 
 ## TTP Mapping
 
-Per-tier TTP coverage is cumulative: Practical includes MVP's coverage plus additions; Overkill includes both plus additions. Source-of-truth: `data/atlas-ttps.json` (MITRE ATLAS v2026.10) and ATT&CK references in `data/cve-catalog.json`.
+Per-tier TTP coverage is cumulative: Practical includes MVP's coverage plus additions; Overkill includes both plus additions. Source-of-truth: `data/atlas-ttps.json` (MITRE ATLAS v2026.11) and ATT&CK references in `data/cve-catalog.json`.
 
 | Tier | Must cover | TTP | Source | Tier-specific control element |
 |---|---|---|---|---|
@@ -485,7 +485,7 @@ Per-tier TTP coverage is cumulative: Practical includes MVP's coverage plus addi
 | Practical | Poison Training Data | AML.T0020 | atlas-ttps.json | Training-pipeline integrity verification for any in-house ML used in decisions |
 | Practical | Obtain / Develop Capabilities (AI-assisted weaponization) | AML.T0016, AML.T0017 | atlas-ttps.json | RWEP-anchored monitoring; treat KEV+PoC as immediate live-patch trigger; phishing detection updated for AI-generated content; behavioral signals primary |
 | Overkill | AI Service API (C2) | AML.T0096 | atlas-ttps.json | AI-traffic content inspection + SesameOp-pattern detection with behavioral baseline |
-| Overkill | Backdoor ML Model | AML.T0018 | atlas-ttps.json | Model integrity verification (behavioral regression tests, model signing) |
+| Overkill | Manipulate AI Model Artifact | AML.T0018 | atlas-ttps.json | Model integrity verification (behavioral regression tests, model signing) |
 | Overkill | Craft Adversarial Data (RAG/general) | AML.T0043 | atlas-ttps.json | Vector-store access controls + retrieval-anomaly monitoring |
 
 The full canonical truth set is `data/atlas-ttps.json` (all `AML.T*` keys excluding `_meta`) union the `attack_refs` field of every entry in `data/cve-catalog.json`. The tiered selection above is the minimum coverage; orgs in regulated verticals (finance, health, critical infrastructure) typically push Overkill items into Practical based on threat-model output.
@@ -508,7 +508,7 @@ D3FEND references from `data/d3fend-catalog.json`. This skill prescribes a roadm
 | Practical | AML.T0016 (Obtain Capabilities, AI-generated phishing and payloads) | `D3-CSPP` + `D3-MFA` | Client-server Payload Profiling + Multi-factor Authentication (passkey class) | `email-security-anti-phishing` + `identity-assurance` |
 | Practical | Harvest-now-decrypt-later (T1040, T1557) | `D3-MENCR` | Message Encryption (PQC-hybrid KEM per RFC 9954) | `pqc-first` |
 | Overkill | AML.T0096 (AI Service API, C2) | `D3-NTA` + `D3-OTF` | Network Traffic Analysis + Outbound Traffic Filtering | `ai-c2-detection` |
-| Overkill | AML.T0018 (Manipulate AI Model) | `D3-FA` + `D3-FAPA` | File Analysis (model signature verification) + File Access Pattern Analysis | `mlops-security` |
+| Overkill | AML.T0018 (Manipulate AI Model Artifact) | `D3-FA` + `D3-FAPA` | File Analysis (model signature verification) + File Access Pattern Analysis | `mlops-security` |
 | Overkill | AML.T0043 (Craft Adversarial Data — RAG) | `D3-CSPP` + `D3-FAPA` | Client-server Payload Profiling (retrieval queries and results) + File Access Pattern Analysis (vector-store access control) | `rag-pipeline-security` |
 
 **Defense-in-depth posture:** the tiers are the defense-in-depth axis. A tier is complete only when every technique at that tier *and every tier below it* is deployed — this is the cardinal rule of the skill expressed in D3FEND terms. An org running `D3-NTA` for AI-C2 detection while `D3-KBPI` is absent has an Overkill technique guarding a host that a deterministic LPE owns outright, which is precisely the half-implemented-Tier-3 anti-pattern.

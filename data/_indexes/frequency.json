@@ -1634,6 +1634,13 @@
           "supply-chain-integrity"
         ]
       },
+      "AML.T0147": {
+        "count": 2,
+        "skills": [
+          "ai-attack-surface",
+          "mlops-security"
+        ]
+      },
       "AML.T0010": {
         "count": 8,
         "skills": [
@@ -1664,6 +1671,13 @@
         "skills": [
           "dlp-gap-analysis",
           "incident-response-playbook"
+        ]
+      },
+      "AML.T0148": {
+        "count": 2,
+        "skills": [
+          "mlops-security",
+          "supply-chain-integrity"
         ]
       }
     },
@@ -3337,7 +3351,6 @@
       "CWE-1287",
       "CWE-1289",
       "CWE-1299",
-      "CWE-1305",
       "CWE-131",
       "CWE-1321",
       "CWE-1336",
@@ -3541,10 +3554,12 @@
       "AML.T0016.000",
       "AML.T0016.001",
       "AML.T0016.002",
+      "AML.T0016.004",
       "AML.T0017.000",
+      "AML.T0017.004",
       "AML.T0018.000",
       "AML.T0018.001",
-      "AML.T0018.002",
+      "AML.T0018.003",
       "AML.T0021",
       "AML.T0025",
       "AML.T0029",
@@ -3592,6 +3607,9 @@
       "AML.T0066",
       "AML.T0067",
       "AML.T0067.000",
+      "AML.T0067.001",
+      "AML.T0067.002",
+      "AML.T0067.003",
       "AML.T0068",
       "AML.T0069",
       "AML.T0069.000",
@@ -3657,7 +3675,16 @@
       "AML.T0115",
       "AML.T0115.000",
       "AML.T0115.001",
-      "AML.T0115.002"
+      "AML.T0115.002",
+      "AML.T0146",
+      "AML.T0147.000",
+      "AML.T0147.001",
+      "AML.T0147.002",
+      "AML.T0149",
+      "AML.T0150",
+      "AML.T0151",
+      "AML.T0152",
+      "AML.T0153"
     ],
     "d3fend_refs": [
       "D3-AA",
@@ -3684,13 +3711,16 @@
       "D3-BA",
       "D3-BAN",
       "D3-BDI",
+      "D3-BMA",
       "D3-BSE",
+      "D3-CAA",
       "D3-CCSA",
       "D3-CDP",
       "D3-CE",
       "D3-CERO",
       "D3-CF",
       "D3-CFC",
+      "D3-CFI",
       "D3-CH",
       "D3-CHN",
       "D3-CI",
@@ -3737,9 +3767,12 @@
       "D3-EBWSAM",
       "D3-EDL",
       "D3-EF",
+      "D3-EFA",
+      "D3-EHB",
       "D3-EHPV",
       "D3-EI",
       "D3-ELM",
+      "D3-EMH",
       "D3-EPL",
       "D3-ER",
       "D3-ET",
@@ -3845,11 +3878,13 @@
       "D3-RFAM",
       "D3-RFS",
       "D3-RFUM",
+      "D3-RH",
       "D3-RIC",
       "D3-RKD",
       "D3-RN",
       "D3-RNA",
       "D3-RO",
+      "D3-RPA",
       "D3-RRID",
       "D3-RS",
       "D3-RTA",
@@ -3857,6 +3892,7 @@
       "D3-RUAA",
       "D3-SBV",
       "D3-SCH",
+      "D3-SCP",
       "D3-SDA",
       "D3-SDM",
       "D3-SEA",
@@ -3885,6 +3921,7 @@
       "D3-UA",
       "D3-UDTA",
       "D3-UGLPA",
+      "D3-UGPH",
       "D3-ULA",
       "D3-URA",
       "D3-USICA",
@@ -4086,8 +4123,7 @@
       "D3A-VAR",
       "D3A-VOT",
       "D3A-VR",
-      "D3A-WM",
-      "D3F-UGPH"
+      "D3A-WM"
     ],
     "framework_gaps": [
       "ATLAS-AML.T0010",

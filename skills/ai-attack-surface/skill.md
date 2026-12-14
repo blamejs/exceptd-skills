@@ -1,7 +1,7 @@
 ---
 name: ai-attack-surface
 version: "1.0.0"
-description: Comprehensive AI/ML attack surface assessment mapped to MITRE ATLAS v2026.10 with explicit framework gap flags
+description: Comprehensive AI/ML attack surface assessment mapped to MITRE ATLAS v2026.11 with explicit framework gap flags
 triggers:
   - ai attack surface
   - prompt injection
@@ -24,6 +24,7 @@ atlas_refs:
   - AML.T0017
   - AML.T0013
   - AML.T0018
+  - AML.T0147
 attack_refs:
   - T1566
   - T1059
@@ -59,7 +60,7 @@ forward_watch:
   - Pwn2Own Berlin 2026 (disclosed 2026-05-14, embargo ends 2026-08-12) — Chroma vector DB CWE-190 + CWE-362 chain by haehae; impacts RAG vector store integrity; track patch and downstream RAG advisory
   - Pwn2Own Berlin 2026 (disclosed 2026-05-14, embargo ends 2026-08-12) — NVIDIA Megatron Bridge overly permissive allowed list by Satoki Tsuji; AI training-stack supply-chain exposure; track patch and SBOM advisory
   - Pwn2Own Berlin 2026 (disclosed 2026-05-14, embargo ends 2026-08-12) — NVIDIA Megatron Bridge path traversal by haehae; AI training-stack file-system trust boundary; track patch and SBOM advisory
-last_threat_review: "2026-11-20"
+last_threat_review: "2026-12-14"
 ---
 
 # AI Attack Surface Assessment
@@ -158,7 +159,7 @@ FortiGuard Labs observed automated scanning at a worldwide rate of 36,000 scans 
 | SOC 2 | CC6 (Logical and Physical Access) | Access control via IAM, authentication, authorization. Prompt injection is an access control failure that routes around CC6 entirely — the authorized model account takes the action, not the attacker. Audit trails show the model's service account performed the action. |
 | SOC 2 | CC7 (System Operations) | Anomaly detection for system operations. No guidance for AI API baseline, AI C2 detection, or malware that calls an LLM at run time (PROMPTFLUX, PROMPTSTEAL). |
 | PCI DSS 4.0 | 6.4.1 | Web application protection (WAF). WAFs operate on HTTP request/response patterns. They have no semantic understanding of prompt injection embedded in JSON `message` fields. |
-| MITRE ATT&CK | Enterprise | Does not include prompt injection as a technique. AI-as-C2 (SesameOp) is not in ATT&CK as of mid-2026. ATLAS v2026.10 covers these but is not part of SOC detection engineering programs that are ATT&CK-mapped. |
+| MITRE ATT&CK | Enterprise | Does not include prompt injection as a technique. AI-as-C2 (SesameOp) is not in ATT&CK as of mid-2026. ATLAS v2026.11 covers these but is not part of SOC detection engineering programs that are ATT&CK-mapped. |
 | NIST AI RMF | MEASURE 2.5 | Measure AI risks during operation. Provides a framework for thinking about AI risk but no specific controls for prompt injection, MCP supply chain, or AI-as-C2. |
 | EU NIS2 | Art. 21(2)(d) (supply-chain security) + Art. 21(2)(e) (security in acquisition, development and maintenance) | "Appropriate and proportionate" supply-chain language. Member-state transpositions (BSI IT-SiG 2.0, ANSSI) do not enumerate MCP servers or LLM API providers as in-scope supply-chain components. An essential entity can meet NIS2 supplier-management obligations with traditional SaaS vendor reviews while having zero coverage of AI-assistant tool ecosystems. |
 | EU DORA | Art. 8 (ICT asset management) + Art. 28 (ICT third-party register) + Art. 30 (key contractual provisions) | Financial-entity ICT third-party language scoped to traditional ICT providers. LLM API providers acting as data processors for prompt content and developer-environment MCP servers are not enumerated as ICT third-party service providers. ESAs RTS on subcontracting (JC 2024/53) is silent on AI/ML SaaS dependency classes. |
@@ -172,7 +173,7 @@ FortiGuard Labs observed automated scanning at a worldwide rate of 36,000 scans 
 
 ---
 
-## TTP Mapping (MITRE ATLAS v2026.10)
+## TTP Mapping (MITRE ATLAS v2026.11)
 
 | ATLAS ID | Technique | Framework Coverage | Gap Description | Exploitation Example |
 |---|---|---|---|---|
@@ -185,7 +186,8 @@ FortiGuard Labs observed automated scanning at a worldwide rate of 36,000 scans 
 | AML.T0013 | Discover AI Model Ontology | Partial (awareness only) | No framework requires monitoring for adversary mapping of deployed model family, guardrail surface, or system-prompt structure via inference-API probing | Reconnaissance step before an attack on a deployed model; AML-model registry exposure |
 | AML.T0017 | Develop Capabilities | Missing (misuse dimension) | Frameworks don't address adversary AI-assisted exploit development | Copy Fail AI discovery; the 2FA-bypass zero-day exploit that GTIG believes was developed with AI (2026-05-11) |
 | AML.T0016 | Obtain Capabilities | Missing (misuse dimension) | Frameworks don't address adversary use of public AI APIs to craft malware/phishing payloads | PROMPTFLUX, PROMPTSTEAL, phishing generation |
-| AML.T0018 | Manipulate AI Model | Partial (NIST AI RMF) | No technical control requirements for model integrity verification | Training pipeline poisoning |
+| AML.T0018 | Manipulate AI Model Artifact | Partial (NIST AI RMF) | No technical control requirements for model integrity verification | Tampering with a stored model file |
+| AML.T0147 | Poison AI Model | Partial (NIST AI RMF) | No technical control requirements for training-run integrity or for a behavioral comparison before release | Training pipeline poisoning |
 
 ---
 
@@ -314,13 +316,13 @@ The assessment produces a structured AI Attack Surface Assessment report. The sh
 
 ## Defensive Countermeasure Mapping
 
-D3FEND v1.3.0+ references from `data/d3fend-catalog.json`. The AI attack surface enumerated above lands on five primary defensive techniques, with Client-server Payload Profiling placed at two layers. Each entry below identifies which ATLAS TTP class the countermeasure addresses and the defense-in-depth layer it occupies.
+D3FEND v1.6.0+ references from `data/d3fend-catalog.json`. The AI attack surface enumerated above lands on five primary defensive techniques, with Client-server Payload Profiling placed at two layers. Each entry below identifies which ATLAS TTP class the countermeasure addresses and the defense-in-depth layer it occupies.
 
 | D3FEND ID | Name | Layer | Rationale (what it counters here) |
 |---|---|---|---|
 | `D3-CSPP` | Client-server Payload Profiling | SDK / application and LLM / MCP gateway | Profiles prompt and completion payloads against a baseline at two placements. In the SDK it is the foundational control for AML.T0051 (prompt injection) and AML.T0054 (jailbreak); without per-call payload profiling, every detection step below is degraded. At the gateway it inspects tool-call args, prompt/completion bodies and, for AML.T0096 (AI service API as C2), thread messages that malware posts without the SDK. It is the only content-aware control when the AI client (mobile app, browser extension, IDE) cannot host SDK instrumentation in-process. |
 | `D3-EAL` | Executable Allowlisting | Endpoint / managed host | Restricts which AI-tool binaries (IDE assistants, browser extensions, MCP servers) can execute on managed endpoints. Direct counter to AML.T0010 (ML supply-chain compromise) for tooling shipped as native binaries; precondition for managed-endpoint clipboard- and code-completion controls. |
-| `D3-FAPA` | File Access Pattern Analysis | Endpoint / data tier | Detects RAG-corpus and training-data abuse by pattern-matching the file-access shape of AML.T0018 (model poisoning at training time) and AML.T0020 (RAG retrieval abuse). Anchors the data-tier defense against poisoning that prompt-layer controls cannot see. |
+| `D3-FAPA` | File Access Pattern Analysis | Endpoint / data tier | Detects RAG-corpus and training-data abuse by pattern-matching the file-access shape of AML.T0147 (model poisoning at training time) and AML.T0020 (RAG retrieval abuse). Anchors the data-tier defense against poisoning that prompt-layer controls cannot see. |
 | `D3-NTA` | Network Traffic Analysis | Network egress | Per-identity baseline of model-API and MCP-server egress. Catches the AML.T0016 generative-AI misuse pattern (PROMPTFLUX-style periodic code-rewrite queries, PROMPTSTEAL-style command generation) and the AML.T0096 covert-C2 destination shape when SDK instrumentation is partial or missing. |
 
 **Defense-in-depth posture:** `D3-EAL` is the prerequisite endpoint layer (only sanctioned AI clients run); `D3-FAPA` is the data-tier layer (RAG and training corpora); `D3-CSPP` is the content-aware layer, placed in the application SDK and at the gateway; `D3-NTA` is the network-observability backstop. Skills that recommend a single layer alone are flagged as incomplete during Analysis Procedure Step 7.

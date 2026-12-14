@@ -88,17 +88,17 @@
     "cwe": {
       "name": "MITRE CWE — Common Weakness Enumeration",
       "url": "https://cwe.mitre.org",
-      "current_version": "4.20",
-      "version_date": "2026-04-30",
+      "current_version": "5.0",
+      "version_date": "2026-10-28",
       "view_1003": "https://cwe.mitre.org/data/definitions/1003.html",
-      "view_1425": "https://cwe.mitre.org/data/definitions/1425.html",
+      "view_1448": "https://cwe.mitre.org/data/definitions/1448.html",
       "downloads": "https://cwe.mitre.org/data/downloads.html",
       "fields": ["cwe_id", "name", "description", "relationships", "applicable_platforms"],
       "update_frequency": "yearly (minor patch releases between)",
       "applies_to": "data/cve-catalog.json (cwe field), data/atlas-ttps.json cross-reference",
       "views": {
         "1003": "Weaknesses for Simplified Mapping of Published Vulnerabilities — CNA-facing subset for CVE root-cause mapping",
-        "1425": "Weaknesses in AI/ML — relevant for AI-discovered CVE class and prompt-injection-adjacent flaws"
+        "1448": "Weaknesses Related to AI/ML Products: relevant for prompt-injection-adjacent flaws and other weaknesses in AI and ML products"
       }
     },
     "capec": {
@@ -130,8 +130,8 @@
       "url": "https://d3fend.mitre.org",
       "api_sparql": "https://d3fend.mitre.org/api/sparql",
       "ontology": "https://d3fend.mitre.org/ontology/",
-      "current_version": "1.3.0",
-      "version_date": "2025-12-16",
+      "current_version": "1.6.0",
+      "version_date": "2026-08-31",
       "fields": ["d3fend_technique", "digital_artifact", "offensive_technique_cross_reference"],
       "update_frequency": "periodic",
       "applies_to": "data/framework-control-gaps.json (defensive control cross-reference), skill-level control mapping",
@@ -235,8 +235,8 @@
       "url": "https://atlas.mitre.org",
       "techniques_url": "https://atlas.mitre.org/techniques/{TTP_ID}",
       "changelog_url": "https://atlas.mitre.org/resources/changelog",
-      "current_version": "2026.10",
-      "version_date": "2026-10-28",
+      "current_version": "2026.11",
+      "version_date": "2026-11-27",
       "fields": ["atlas_refs", "ttp_name", "ttp_description", "tactic"],
       "update_frequency": "monthly"
     },

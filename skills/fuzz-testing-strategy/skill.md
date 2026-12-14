@@ -45,7 +45,7 @@ d3fend_refs:
   - D3-CSPP
   - D3-PSEP
   - D3-SAOR
-last_threat_review: "2026-11-20"
+last_threat_review: "2026-12-14"
 discovery_mode: "standalone"  # operator-reached via `exceptd brief fuzz-testing-strategy` or `exceptd ask`; not chained into any playbook's direct.skill_chain by design
 ---
 
@@ -88,7 +88,7 @@ By mid-2026 the asymmetry between offensive and defensive fuzzing has flipped. T
 
 ---
 
-## TTP Mapping (MITRE ATLAS v2026.10 + MITRE ATT&CK Enterprise)
+## TTP Mapping (MITRE ATLAS v2026.11 + MITRE ATT&CK Enterprise)
 
 Fuzz is a pre-exploit control: it surfaces weaknesses before they leave the build pipeline. Mapping is via the weakness root cause (CWE) rather than the post-exploit technique.
 

@@ -1,0 +1,17 @@
+{
+  "_comment": "Places where data/cwe-catalog.json and the CWE release it pins differ, or where the catalog keeps an id that MITRE rules out for mapping, and the case is accepted. scripts/check-cwe-catalog-currency.js reports anything not listed here. An entry listed here that no longer applies is reported too, so this file can only get shorter. deprecated_ids: ids the release deprecates and the catalog keeps so that records that cite them resolve. grouping_ids: ids that are CWE groupings, not weaknesses, kept for the same reason.",
+  "pinned_release": "5.0",
+  "recorded_on": "2026-12-14",
+  "names": {},
+  "abstractions": {},
+  "missing_ids": [],
+  "deprecated_ids": [
+    "CWE-377",
+    "CWE-613"
+  ],
+  "grouping_ids": [
+    "CWE-264",
+    "CWE-310",
+    "CWE-399"
+  ]
+}
