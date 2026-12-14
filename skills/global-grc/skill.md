@@ -39,7 +39,7 @@ d3fend_refs:
   - D3-OTF
   - D3-SCA
   - D3-CSPP
-last_threat_review: "2026-11-01"
+last_threat_review: "2026-12-14"
 ---
 
 # Global GRC Assessment
@@ -433,7 +433,7 @@ D3FEND references from `data/d3fend-catalog.json`. This skill produces jurisdict
 |---|---|---|---|---|
 | Prompt injection as access-control failure | AML.T0051 (LLM Prompt Injection) | `D3-CSPP` | Client-server Payload Profiling (SDK and gateway placements) | `ai-attack-surface` |
 | MCP/agent tool trust boundaries | AML.T0010 (Supply Chain Compromise) | `D3-EAL` + `D3-FA` | Executable Allowlisting + File Analysis | `mcp-agent-trust` |
-| AI pipeline integrity (model versioning + behavioral regression) | AML.T0018 (Manipulate AI Model), AML.T0020 (Training Data Poisoning) | `D3-FAPA` + `D3-FIM` | File Access Pattern Analysis + File Integrity Monitoring (model weights and snapshots) | `mlops-security` |
+| AI pipeline integrity (model versioning + behavioral regression) | AML.T0018 (Manipulate AI Model Artifact), AML.T0020 (Training Data Poisoning) | `D3-FAPA` + `D3-FIM` | File Access Pattern Analysis + File Integrity Monitoring (model weights and snapshots) | `mlops-security` |
 | AI-as-C2 detection | AML.T0096 (AI Service API, C2) | `D3-NTA` + `D3-OTF` | Network Traffic Analysis + Outbound Traffic Filtering | `ai-c2-detection` |
 | Live kernel patching as required capability | T1068 (Exploitation for Privilege Escalation) | `D3-KBPI` + `D3-SCA` | Kernel-Based Process Isolation + System Call Analysis | `kernel-lpe-triage` |
 | CISA KEV-indexed patch SLAs | T1190 (Exploit Public-Facing Application) | `D3-NI` | Network Isolation for the unpatched window | `exploit-scoring` + `kernel-lpe-triage` |

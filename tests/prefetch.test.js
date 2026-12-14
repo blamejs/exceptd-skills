@@ -87,26 +87,58 @@ test('prefetch refuses unknown --source values', () => {
   assert.match(r.stderr || '', /unknown source/);
 });
 
-// Regression: every entry in the `pins` registry must resolve to a real
-// GitHub Releases endpoint. Previously `d3fend__d3fend-data__releases`
-// and `mitre__cwe__releases` were 404 on every refresh (their upstream
-// projects don't publish via GitHub Releases), surfacing as "2 error(s)"
-// in the prefetch summary on a clean install. Pin every id we ship to
-// the two MITRE repos that actually have a Releases feed.
-test('prefetch pins source contains only repos that publish GitHub Releases', () => {
+// D3FEND and CWE publish no GitHub Releases, so a releases URL for either
+// answers 404 on every refresh.
+test('prefetch pins source asks GitHub only for the two repos that publish Releases', () => {
   const { SOURCES } = require('../lib/prefetch');
-  const entries = SOURCES.pins.expand();
-  const ids = entries.map((e) => e.id).sort();
-  assert.deepEqual(
-    ids,
-    ['mitre-atlas__atlas-data__releases', 'mitre-attack__attack-stix-data__releases'],
-    `pins registry must contain only repos with a real GitHub Releases feed (D3FEND distributes via d3fend-ontology without tagged releases; CWE ships XML from cwe.mitre.org, not GitHub). Got: ${ids.join(',')}`
-  );
-  // Every URL must target api.github.com/repos/<org>/<repo>/releases —
-  // any other shape means we re-introduced the 404 class of bug.
-  for (const e of entries) {
-    assert.match(e.url, /^https:\/\/api\.github\.com\/repos\/[^/]+\/[^/]+\/releases\?/,
-      `pins entry "${e.id}" must point at a GitHub Releases endpoint; got ${e.url}`);
+  const urls = Object.fromEntries(SOURCES.pins.expand().map((e) => [e.id, e.url]));
+  assert.deepEqual(urls, {
+    'mitre-atlas__atlas-data__releases': 'https://api.github.com/repos/mitre-atlas/atlas-data/releases?per_page=5',
+    'mitre-attack__attack-stix-data__releases': 'https://api.github.com/repos/mitre-attack/attack-stix-data/releases?per_page=5',
+    'd3fend__version': 'https://d3fend.mitre.org/api/version.json',
+    'cwe__list_version': 'https://cwe.mitre.org/data/downloads.html',
+  });
+});
+
+test('a pins prefetch caches all four versions, and the refresh reads each one from that cache', async () => {
+  const { prefetch } = require('../lib/prefetch');
+  const { ALL_SOURCES } = require('../lib/refresh-external');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'prefetch-pins-'));
+  const originalFetch = global.fetch;
+  const originalToken = process.env.GITHUB_TOKEN;
+  const sent = {};
+  const releases = (tag) => [{ tag_name: tag, draft: false, prerelease: false, html_url: `https://github.test/${tag}` }];
+  global.fetch = async (url, options) => {
+    sent[new URL(url).host + new URL(url).pathname] = options.headers;
+    const body = /atlas-data/.test(url) ? JSON.stringify(releases('v2026.11'))
+      : /attack-stix/.test(url) ? JSON.stringify(releases('v20.1'))
+        : /d3fend/.test(url) ? JSON.stringify({ version: '1.6.0', release_date: '2026-08-31T00:12:00Z' })
+          : '<html><h2 class="header">CWE List Version 5.0</h2></html>';
+    return new Response(body, { status: 200 });
+  };
+  process.env.GITHUB_TOKEN = 'token-for-this-test';
+  try {
+    const result = await prefetch({ source: 'pins', cacheDir: dir, quiet: true });
+    assert.equal(result.errors, 0);
+    assert.equal(result.fetched, 4);
+    const authorized = Object.entries(sent).filter(([, headers]) => headers.Authorization).map(([where]) => where.split('/')[0]);
+    assert.deepEqual(authorized, ['api.github.com', 'api.github.com'], 'the GitHub token goes to GitHub only');
+
+    const context = (d3fend, cwe) => ({
+      cacheDir: dir,
+      manifest: { atlas_version: '2026.11', attack_version: '20.1' },
+      d3fendCatalog: { _meta: { d3fend_version: d3fend } },
+      cweCatalog: { _meta: { cwe_version: cwe } },
+    });
+    const behind = await ALL_SOURCES.pins.fetchDiff(context('1.3.0', '4.20'));
+    assert.equal(behind.status, 'ok');
+    assert.deepEqual(behind.diffs.map((d) => [d.id, d.before, d.after]), [['d3fend_version', '1.3.0', '1.6.0'], ['cwe_version', '4.20', '5.0']]);
+    for (const diff of behind.diffs) assert.match(diff.source_url, /^https:\/\/\w+\.mitre\.org\//);
+    assert.deepEqual((await ALL_SOURCES.pins.fetchDiff(context('1.6.0', '5.0'))).diffs, []);
+  } finally {
+    global.fetch = originalFetch;
+    if (originalToken === undefined) delete process.env.GITHUB_TOKEN; else process.env.GITHUB_TOKEN = originalToken;
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 

@@ -72,8 +72,7 @@
     "cve_refs": [],
     "cwe_refs": [
       "CWE-327",
-      "CWE-326",
-      "CWE-310"
+      "CWE-326"
     ],
     "d3fend_refs": [
       "D3-FE",

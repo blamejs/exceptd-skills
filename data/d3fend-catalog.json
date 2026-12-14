@@ -2,8 +2,8 @@
   "_meta": {
     "schema_version": "1.0.0",
     "last_updated": "2026-12-14",
-    "d3fend_version": "1.3.0",
-    "d3fend_release_date": "2025-12-16",
+    "d3fend_version": "1.6.0",
+    "d3fend_release_date": "2026-08-31",
     "source": "https://d3fend.mitre.org",
     "skill_refs_field": "d3fend_refs",
     "complement_to": "atlas-ttps.json (offensive); D3FEND covers defensive countermeasures",
@@ -16,7 +16,7 @@
       "Evict",
       "Restore"
     ],
-    "note": "Curated subset of D3FEND 1.0 techniques mapped to the offensive coverage in atlas-ttps.json and cve-catalog.json. Per AGENTS.md rule #10, only D3FEND IDs verified against the canonical ontology are included; uncertain IDs were omitted rather than fabricated. Per rule #9, every entry declares ai_pipeline_applicability — defenses architecturally impossible in ephemeral/serverless/AI pipeline contexts state an explicit alternative. Per rule #2 (framework lag), lag_notes capture the delta between framework-prescribed control behavior and the D3FEND-defined defensive behavior.",
+    "note": "D3FEND techniques mapped to the offensive coverage in atlas-ttps.json and cve-catalog.json. Per AGENTS.md rule #10, only D3FEND IDs verified against the canonical ontology are included; uncertain IDs were omitted rather than fabricated. Per rule #9, every entry declares ai_pipeline_applicability — defenses architecturally impossible in ephemeral/serverless/AI pipeline contexts state an explicit alternative. Per rule #2 (framework lag), lag_notes capture the delta between framework-prescribed control behavior and the D3FEND-defined defensive behavior.",
     "tlp": "CLEAR",
     "source_confidence": {
       "scheme": "Admiralty (A-F + 1-6)",
@@ -86,7 +86,7 @@
     ],
     "ai_pipeline_applicability": "Partially applicable. In serverless and ephemeral container runtimes the OS-level allowlister cannot be installed; equivalent control is achieved by signed-image policy at the registry admission controller (Sigstore/cosign verification, Kyverno/OPA Gatekeeper image-signature rules) plus immutable rootfs. For MCP server runtimes the equivalent is binary-hash pinning through hash rules in the same allowlist.",
     "lag_notes": "NIST CM-7(1) prescribes 'least functionality' and CM-7(2) 'authorized software' but does not require cryptographic verification; many auditors accept inventory-only implementations. D3-EAL requires the runtime to actively block non-listed binaries — a behavior gap that paper-compliant CM-7 implementations routinely fail.",
-    "last_verified": "2026-11-04",
+    "last_verified": "2026-12-14",
     "description_full": "Using a digital signature to authenticate a file before opening.",
     "synonyms": [
       "File Signature Authentication"
@@ -127,7 +127,7 @@
     ],
     "ai_pipeline_applicability": "Inherited from the underlying kernel; container and serverless workloads receive DEP/NX automatically. Not a workload-configurable control in ephemeral environments — verify only that the host kernel has SMEP/SMAP enabled and that JIT runtimes (Python ML stacks with native extensions) do not disable W^X for performance.",
     "lag_notes": "SI-16 (memory protection) is present in nearly all compliance baselines but never specifies SMEP/SMAP/PXN enforcement at the kernel level. For Copy Fail class LPEs (CVE-2026-31431) DEP is a prerequisite, not a sufficient defense — the exploit operates inside the kernel's executable mapping where SMEP/SMAP applies but is bypassable via the underlying class flaw.",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "description_full": "Preventing execution of any address in a memory region other than the code segment.",
     "synonyms": [
       "Execute Disable",
@@ -170,7 +170,7 @@
     ],
     "ai_pipeline_applicability": "Universally applicable; AI API traffic should use TLS 1.3 with PQC-hybrid key exchange per CNSA 2.0 timelines. Note: encrypted AI API traffic remains a covert C2 channel (AML.T0096) — D3-MENCR protects confidentiality but does not address content-layer abuse; pair with D3-CSPP and D3-NTA.",
     "lag_notes": "SC-8 / SC-13 require 'approved cryptography' but neither NIST 800-53 Rev 5 nor ISO 27001:2022 yet mandates PQC migration. CNSA 2.0 sets a 2030-2033 NSS deadline; commercial frameworks have not adopted equivalent timelines. Hybrid KEM deployment (ML-KEM + X25519) is current best practice and exceeds compliance requirements at every major framework.",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "description_full": "Encrypting a message body using a cryptographic key.",
     "kb_reference": "Reference-SecureMultipurposeInternetMailExtensionsMIME-Version3.1",
     "reference_url": "https://d3fend.mitre.org/technique/D3-MENCR/"
@@ -208,7 +208,7 @@
     ],
     "ai_pipeline_applicability": "Applies to model weight files, training datasets, and embedding stores at rest. For ephemeral inference workloads the practical control shifts to encrypted-at-rest object storage (S3 SSE-KMS) with the AI pipeline never persisting state locally. Note: harvest-now-decrypt-later means data encrypted today under RSA-2048 wrapping is exposed to post-2030 quantum decryption — pair with PQC roadmap.",
     "lag_notes": "SC-28 is universally implemented but rarely specifies algorithm strength or post-quantum readiness. Compliance audits accept AES-256 at-rest as sufficient; D3-FE has no opinion on long-tail confidentiality requirements where HNDL adversaries are active.",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "description_full": "Encrypting a file using a cryptographic key.",
     "reference_url": "https://d3fend.mitre.org/technique/D3-FE/"
   },
@@ -249,7 +249,7 @@
     ],
     "ai_pipeline_applicability": "Recommended for service-to-service AI infrastructure (model registry, inference gateway, MCP server-client). Workload identity via SPIFFE is the standard pattern for ephemeral AI workloads where long-lived secrets are not viable.",
     "lag_notes": "IA-2 requires multi-factor but accepts SMS / TOTP as 'something you have' — both phishable. D3-CBAN with hardware-bound private keys (FIDO2, TPM-resident mTLS) is materially stronger but not required by any framework below AAL3 / PCI-MFA-CDE-only contexts. Certificate algorithm agility for PQC migration (ML-DSA, SLH-DSA) is not yet a compliance requirement.",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "description_full": "Requiring a digital certificate in order to authenticate a user.",
     "kb_reference": "Reference-FederalPublicKeyInfrastructure101",
     "reference_url": "https://d3fend.mitre.org/technique/D3-CBAN/"
@@ -301,7 +301,7 @@
     ],
     "ai_pipeline_applicability": "Applies to human access to AI control planes (model registry, fine-tuning consoles, MCP client configuration). Does not apply to machine-to-machine AI calls — use D3-CBAN there. Phishable MFA (SMS, basic push) is bypassed by AI-assisted phishing at industrial scale; FIDO2 is the only durable form.",
     "lag_notes": "Every framework requires MFA but most accept any second factor as sufficient. CISA, NIST 800-63B-rev4, and OMB M-22-09 require phishing-resistant MFA for federal systems; most commercial frameworks (PCI, SOC 2) still accept SMS. The lag is in factor quality, not factor count.",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "description_full": "Requiring proof of two or more pieces of evidence in order to authenticate a user.",
     "kb_reference": "Reference-MethodAndApparatusForUtilizingATokenForResourceAccess_RsaSecurityInc.",
     "reference_url": "https://d3fend.mitre.org/technique/D3-MFA/"
@@ -338,7 +338,7 @@
     ],
     "ai_pipeline_applicability": "Applicable to outbound AI API traffic and MCP server endpoints. For AI-API C2 detection (AML.T0096), certificate analysis alone is insufficient because legitimate AI provider certificates are used — pair with D3-CSPP and D3-NTA.",
     "lag_notes": "SI-4 / SC-17 do not require Certificate Transparency monitoring or JA4 fingerprinting. Most SOCs do not enrich TLS connections with certificate metadata at all; lag is in operational implementation, not control text.",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "description_full": "Analyzing Public Key Infrastructure certificates to detect if they have been misconfigured or spoofed using both network traffic, certificate fields and third-party logs.",
     "kb_reference": "Reference-SecuringWebTransactions",
     "reference_url": "https://d3fend.mitre.org/technique/D3-CA/"
@@ -377,7 +377,7 @@
     ],
     "ai_pipeline_applicability": "Applicable to packages, scripts, and model-loader code fetched into an AI pipeline: detonating the artifact in an isolated sandbox before installation exposes install-time and import-time behavior. Serialized model weights are data, so detonation applies to the code that loads them rather than to the weights.",
     "lag_notes": "NIST SC-44 (detonation chambers) is rarely selected and SI-3 is satisfied by signature antivirus alone, so paper-compliant programs do not execute unknown files in a sandbox. Malware that detects a sandbox or waits for a trigger condition evades short detonation runs.",
-    "last_verified": "2026-11-04",
+    "last_verified": "2026-12-14",
     "description_full": "Executing or opening a file in a synthetic \"sandbox\" environment to determine if the file is a malicious program or if the file exploits another program such as a document reader.",
     "synonyms": [
       "Malware Detonation",
@@ -437,7 +437,7 @@
     ],
     "ai_pipeline_applicability": "Primary control for AML.T0096 (AI-API C2). Because the AI provider endpoint is allowlisted by SC-7 in nearly all enterprises, the entire C2 lifecycle is inside the trust boundary; NTA on AI-API flows is the only practical detection. Requires per-process attribution — flow-only analysis at the network boundary cannot distinguish legitimate from malicious AI use.",
     "lag_notes": "No framework requires NTA on AI-API traffic specifically. SI-4 is interpreted as IDS at the perimeter; AI-API egress is categorically allowed and unmonitored. SesameOp operates entirely within compliance-accepted egress patterns.",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "description_full": "Analyzing intercepted or summarized computer network traffic to detect unauthorized activity.",
     "enables": [
       "Detect"
@@ -482,7 +482,7 @@
     ],
     "ai_pipeline_applicability": "Critical for AI-pipeline security. Without per-process AI-API egress policy, AML.T0096 detection is structurally impossible — every workload becomes a potential C2 endpoint. In serverless contexts, NTPM is enforced at the egress VPC endpoint or service mesh sidecar layer.",
     "lag_notes": "SC-7 is implemented as boundary firewall in almost all environments; per-process or per-workload egress allowlists are rare. AC-4 (information flow enforcement) is satisfied by network segmentation evidence even when intra-zone egress is unrestricted — exactly the lag AI-API C2 exploits.",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "description_full": "Network traffic policy mapping identifies and models the allowed pathways of data at the network, transport, and/or application levels.",
     "synonyms": [
       "DLP Policy Mapping",
@@ -547,7 +547,7 @@
     ],
     "ai_pipeline_applicability": "Most directly applicable defense against AML.T0096. Requires terminating-proxy architecture for AI API traffic (egress gateway with TLS interception or sanctioned SDK that logs structured payloads). Architecturally impossible when applications call AI APIs directly with org-managed TLS to the provider — alternative is mandated SDK with logging hooks.",
     "lag_notes": "SI-4(11) (analyze communications traffic anomalies) was written for traditional protocols; no framework guidance exists for AI-prompt content inspection. The prompt-as-payload analysis class did not exist when control catalogs were last revised. Compliance-driven SOCs are not equipped to ingest or analyze prompt traffic.",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "description_full": "Comparing client-server request and response payloads to a baseline profile to identify outliers.",
     "kb_reference": "Reference-MethodAndSystemForDetectingMaliciousPayloads_VectraNetworksInc",
     "reference_url": "https://d3fend.mitre.org/technique/D3-CSPP/"
@@ -589,7 +589,7 @@
     ],
     "ai_pipeline_applicability": "Applies to persistent inference and training infrastructure. For serverless inference the alternative is object-storage access logging (S3 server access logs, GCS audit logs) with anomaly analysis on model-weight object reads.",
     "lag_notes": "AU-2 / AU-6 require auditing and review but do not require behavioral analytics on file access. UEBA on file access is a SIEM-vendor feature, not a compliance requirement. Lag is between control text ('audit appropriate events') and operational behavior detection.",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "description_full": "Analyzing the files accessed by a process to identify unauthorized activity.",
     "kb_reference": "Reference-File-modifyingMalwareDetection_CrowdstrikeInc",
     "reference_url": "https://d3fend.mitre.org/technique/D3-FAPA/"
@@ -635,7 +635,7 @@
     ],
     "ai_pipeline_applicability": "Highly applicable: AI workloads should route to AI providers only through a sanctioned egress proxy that enforces per-workload identity, logs payloads (D3-CSPP), and applies traffic policy (D3-NTPM). Default-deny egress is the only structural defense against AML.T0096 — direct AI-API egress from arbitrary workloads makes C2 detection unreliable.",
     "lag_notes": "SC-7 boundary-protection language is satisfied by perimeter firewalls; default-deny egress at workload granularity is not required by any framework. AC-4 information-flow enforcement is satisfied by network zoning; per-process or per-pod egress policy is rare in audited environments.",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "description_full": "Network Isolation techniques prevent network hosts from accessing non-essential system network resources.",
     "enables": [
       "Isolate"
@@ -682,7 +682,7 @@
     ],
     "ai_pipeline_applicability": "Applies to persistent hosts running MCP servers, AI coding assistants, or AI build agents. For serverless invocations, equivalent is per-invocation runtime telemetry (Lambda extension hooks, Cloud Run service workload identity logs) correlated with the AI-API call graph.",
     "lag_notes": "SI-4 / AU-2 require monitoring but do not require parent-child process-tree analytics. Most enterprise audits accept 'we have EDR' as evidence regardless of whether behavioral rules are tuned. Lag is in operationalization — control existence vs. detection quality.",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "description_full": "Process Analysis consists of observing a running application process and analyzing it to watch for certain behaviors or conditions which may indicate adversary activity. Analysis can occur inside of the process or through a third-party monitoring application. Examples include monitoring system and privileged calls, monitoring process initiation chains, and memory boundary allocations.",
     "enables": [
       "Detect"
@@ -721,7 +721,7 @@
     ],
     "ai_pipeline_applicability": "Applies to AI assistant identities (MCP server tokens, model-provider API keys). For ephemeral AI agents the cache invalidation is per-invocation; for long-lived AI sessions (assistant subscriptions), provider must expose a revoke API the operator can call.",
     "lag_notes": "AC-12 (session termination) speaks to user sessions; service-to-service token invalidation under credential compromise is rarely audited. Operationalization gap: most orgs lack the integration to actively invalidate on detection.",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "description_full": "Removing tokens or credentials from an authentication cache to prevent further user associated account accesses.",
     "reference_url": "https://d3fend.mitre.org/technique/D3-ANCI/"
   },
@@ -756,7 +756,7 @@
     ],
     "ai_pipeline_applicability": "Applies to credentials issued to AI agents — model-provider keys should be short-lived and rotated; MCP server tokens should use mTLS or signed JWTs rather than long-lived bearer secrets.",
     "lag_notes": "IA-5 covers authenticator strength categorically; framework audit rarely samples the actual KDF in use. SP 800-63B's 2022 iteration-count update (PBKDF2 ≥ 600,000) lags in many compliance attestations citing the 2017 numbers.",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "description_full": "Credential Hardening techniques modify system or network properties in order to protect system or network/domain credentials.",
     "enables": [
       "Harden"
@@ -796,7 +796,7 @@
     ],
     "ai_pipeline_applicability": "Critical for AI agent execution: untrusted-code-execution tools (interpreter, code-runner MCP servers) must run in a microVM or gVisor sandbox, not in the host AI's process. Serverless platforms provide this implicitly (Lambda firecracker, Cloud Run gVisor).",
     "lag_notes": "SC-39 covers process isolation conceptually; framework controls do not specify required isolation primitives. 'Containers' alone do not satisfy isolation without read-only rootfs + seccomp + capability dropping — controls rarely audit which container hardening is actually enforced.",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "description_full": "Execution Isolation techniques prevent application processes from accessing non-essential system resources, such as memory, devices, or files.",
     "enables": [
       "Isolate"
@@ -837,7 +837,7 @@
     ],
     "ai_pipeline_applicability": "Critical for AI exfil prevention: prompt content rules block sending sensitive data to public AI endpoints; retrieval-corpus content rules block injection of attacker-controlled documents. For RAG: per-document content classification at ingest.",
     "lag_notes": "SI-3 / SI-4 cover monitoring categorically; rule-set freshness and tuning are operational concerns rarely audited. DLP frameworks lag in covering AI prompts as an egress channel.",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "description_full": "Employing a pattern matching rule language to analyze the content of files.",
     "synonyms": [
       "File Content Signatures",
@@ -879,7 +879,7 @@
     ],
     "ai_pipeline_applicability": "Less applicable on managed serverless (no kernel-tuning surface). Critical on self-managed hosts running MCP servers, AI build agents, training pipelines. Containerized AI runtimes still rely on kernel isolation primitives — a kernel LPE escapes the container.",
     "lag_notes": "SC-39 process isolation is named but not parameterized; framework controls accept 'containers are used' as evidence without auditing the kernel-level confinement layer. KASLR + SMEP + SMAP + KPTI presence is implicit not explicit in any framework control.",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "description_full": "Using kernel-level capabilities to isolate processes.",
     "kb_reference": "Reference-OverviewOfTheSeccompSandbox",
     "reference_url": "https://d3fend.mitre.org/technique/D3-KBPI/"
@@ -917,7 +917,7 @@
     ],
     "ai_pipeline_applicability": "Self-managed AI hosts: standard syscall monitoring applies. Serverless: equivalent is provider-side runtime telemetry (Lambda runtime API, GVisor sentry events). MCP server hosts especially: malicious MCP plugins often hit suspicious syscalls (ptrace, bpf, unshare).",
     "lag_notes": "SI-4 prescribes monitoring at the system level abstractly; specific syscall analytics (which calls, which thresholds, which response) are deployment-team choices that framework audits do not sample.",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "description_full": "Analyzing system calls to determine whether a process is exhibiting unauthorized behavior.",
     "reference_url": "https://d3fend.mitre.org/technique/D3-SCA/"
   },
@@ -952,7 +952,7 @@
     ],
     "ai_pipeline_applicability": "Self-managed AI hosts: standard FIM applies to MCP server configs, ~/.claude, ~/.cursor settings. Serverless: equivalent is image-immutability + read-only rootfs (modifications outside writable tmpfs are structurally impossible).",
     "lag_notes": "SI-7 covers software/firmware integrity; user-space configuration FIM is implicit not explicit. Framework audits accept 'FIM is deployed' without sampling whether the rule set covers AI-assistant config paths that have become high-value targets.",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "description_full": "Monitoring system files such as authentication databases, configuration files, system logs, and system executables for modification or tampering.",
     "reference_url": "https://d3fend.mitre.org/technique/D3-SFA/"
   },
@@ -963,7 +963,7 @@
     "description": "Agent authentication is the process of verifying the identities of agents to ensure they are authorized and trustworthy participants within a system.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-AA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Agent authentication is the process of verifying the identities of agents to ensure they are authorized and trustworthy participants within a system.",
@@ -983,7 +983,7 @@
       "Sandbox"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-ABPI/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Application code which prevents its own subroutines from accessing intra-process / internal memory space."
@@ -995,7 +995,7 @@
     "description": "Actively collecting PKI certificates by connecting to the server and downloading its server certificates for analysis.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-ACA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Actively collecting PKI certificates by connecting to the server and downloading its server certificates for analysis.",
@@ -1008,7 +1008,7 @@
     "description": "Modifying an application's configuration to reduce its attack surface.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-ACH/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Modifying an application's configuration to reduce its attack surface."
@@ -1022,7 +1022,7 @@
       "Application Failure Monitoring"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-AEM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Monitoring the failures of system counters and timers.",
@@ -1037,7 +1037,7 @@
       "Process Hardening"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-AH/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Application Hardening makes an executable application more resilient to a class of exploits which either introduce new code or execute unwanted existing code. These techniques may be applied at compile-time or on an application binary.",
@@ -1055,7 +1055,7 @@
       "Asset Inventorying"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-AI/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Asset inventorying identifies and records the organization's assets and enriches each inventory item with knowledge about their vulnerabilities.",
@@ -1070,7 +1070,7 @@
     "description": "The process of temporarily disabling user accounts on a system or domain.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-AL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "The process of temporarily disabling user accounts on a system or domain."
@@ -1082,7 +1082,7 @@
     "description": "Active logical link mapping sends and receives network traffic as a means to map the whole data link layer, where the links represent logical data flows rather than physical connection.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-ALLM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Active logical link mapping sends and receives network traffic as a means to map the whole data link layer, where the links represent logical data flows rather than physical connection"
@@ -1094,7 +1094,7 @@
     "description": "Access modeling captures and records the access permissions granted to identities (e.g., administrators, users, groups, systems) and optionally includes details on how these identities are stored, managed, and shared across systems.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-AM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Access modeling captures and records the access permissions granted to identities (e.g., administrators, users, groups, systems) and optionally includes details on how these identities are stored, managed, and shared across systems.",
@@ -1109,7 +1109,7 @@
       "Access Control"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-AMED/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Access mediation is the process of granting or denying specific requests to: 1) obtain and use information and related information processing services; and 2) enter specific physical facilities (e.g., Federal buildings, military establishments, border crossing entrances). Access mediation decisions should enforce least privilege by granting access for scoped durations to prevent privilege creep and, where applicable, implement just-in-time (JIT) access. Denial decisions may prevent initial access or terminate access that has already been granted, ensuring continuous enforcement of security policies.",
@@ -1125,7 +1125,7 @@
     "description": "Detection of unauthorized use of administrative network protocols by analyzing network activity against a baseline.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-ANAA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Detection of unauthorized use of administrative network protocols by analyzing network activity against a baseline."
@@ -1137,7 +1137,7 @@
     "description": "Collecting authentication events, creating a baseline user profile, and determining whether authentication events are consistent with the baseline profile.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-ANET/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Collecting authentication events, creating a baseline user profile, and determining whether authentication events are consistent with the baseline profile."
@@ -1151,7 +1151,7 @@
       "Access Control Administration"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-APA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Access policy administration is the systematic process of defining, implementing, and managing access control policies that dictate user permissions to resources.",
@@ -1166,7 +1166,7 @@
     "description": "Analyzing application protocol level remote commands to detect unauthorized activity.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-APCA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Analyzing application protocol level remote commands to detect unauthorized activity."
@@ -1180,7 +1180,7 @@
       "Active Physical Layer Mapping"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-APLM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Active physical link mapping sends and receives network traffic as a means to map the physical layer."
@@ -1192,7 +1192,7 @@
     "description": "Monitoring the count and duration of the application or program cycle.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-APM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Monitoring the count and duration of the application or program cycle.",
@@ -1207,7 +1207,7 @@
       "Autoregressive moving average model"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-ARMA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Autoregressive-moving-average (ARMA) models provide a parsimonious description of a (weakly) stationary stochastic process in terms of two polynomials, one for the autoregression (AR) and the second for the moving average (MA)."
@@ -1219,7 +1219,7 @@
     "description": "Asset vulnerability enumeration enriches inventory items with knowledge identifying their vulnerabilities.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-AVE/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Asset vulnerability enumeration enriches inventory items with knowledge identifying their vulnerabilities."
@@ -1231,7 +1231,7 @@
     "description": "Collecting authorization events, creating a baseline user profile, and determining whether authorization events are consistent with the baseline profile.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-AZET/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Collecting authorization events, creating a baseline user profile, and determining whether authorization events are consistent with the baseline profile."
@@ -1245,7 +1245,7 @@
       "Secure Boot"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-BA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Cryptographically authenticating the bootloader software before system boot.",
@@ -1258,7 +1258,7 @@
     "description": "Using biological measures in order to authenticate a user.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-BAN/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Using biological measures in order to authenticate a user."
@@ -1272,7 +1272,7 @@
       "Network Segmentation"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-BDI/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Broadcast isolation restricts the number of computers a host can contact on their LAN."
@@ -1286,7 +1286,7 @@
       "Shellcode Transmission Detection"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-BSE/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Analyzing sequences of bytes and determining if they likely represent malicious shellcode."
@@ -1298,7 +1298,7 @@
     "description": "Determining which credentials may have been compromised by analyzing the user logon history of a particular system.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-CCSA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Determining which credentials may have been compromised by analyzing the user logon history of a particular system."
@@ -1310,7 +1310,7 @@
     "description": "Changing the default password means replacing the factory-set credentials with a strong, unique password before the device is deployed, preventing unauthorized access.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-CDP/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Changing the default password means replacing the factory-set credentials with a strong, unique password before the device is deployed, preventing unauthorized access."
@@ -1322,7 +1322,7 @@
     "description": "Credential Eviction techniques disable or remove compromised credentials from a computer network.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-CE/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Credential Eviction techniques disable or remove compromised credentials from a computer network.",
@@ -1338,7 +1338,7 @@
     "description": "Certificate rotation involves replacing digital certificates and their private keys to maintain cryptographic integrity and trust, mitigating key compromise risks and ensuring continuous secure communications.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-CERO/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Certificate rotation involves replacing digital certificates and their private keys to maintain cryptographic integrity and trust, mitigating key compromise risks and ensuring continuous secure communications.",
@@ -1348,13 +1348,13 @@
     "id": "D3-CF",
     "name": "Content Filtering",
     "tactic": "Defensive",
-    "description": "Content Filtering techniques aid in the process of analyzing an input file for malicious or erroneous content and outputing a sanitized version.",
+    "description": "Content Filtering techniques aid in the process of analyzing an input file for malicious or erroneous content and outputting a sanitized version.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-CF/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
-    "description_full": "Content Filtering techniques aid in the process of analyzing an input file for malicious or erroneous content and outputing a sanitized version.",
+    "description_full": "Content Filtering techniques aid in the process of analyzing an input file for malicious or erroneous content and outputting a sanitized version.",
     "enables": [
       "Isolate"
     ],
@@ -1367,7 +1367,7 @@
     "description": "Content format conversion is mechanical transformation from one format to another which may be normalization or specifically flattening.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-CFC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Content format conversion is mechanical transformation from one format to another which may be normalization or specifically flattening.",
@@ -1380,7 +1380,7 @@
     "description": "A decoy service, system, or environment, that is connected to the enterprise network, and simulates or emulates certain functionality to the network, without exposing full access to a production system.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-CHN/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "A decoy service, system, or environment, that is connected to the enterprise network, and simulates or emulates certain functionality to the network, without exposing full access to a production system.",
@@ -1393,7 +1393,7 @@
     "description": "Configuration inventory identifies and records the configuration of software and hardware and their components throughout the organization.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-CI/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Configuration inventory identifies and records the configuration of software and hardware and their components throughout the organization.",
@@ -1410,7 +1410,7 @@
       "Container Image Scanning"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-CIA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Analyzing a Container Image with respect to a set of policies.",
@@ -1423,7 +1423,7 @@
     "description": "Modify content that does not comply with policy.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-CM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Modify content that does not comply with policy.",
@@ -1436,7 +1436,7 @@
     "description": "Removing specific, potentially malicious, parts of content.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-CNE/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Removing specific, potentially malicious, parts of content",
@@ -1451,7 +1451,7 @@
       "Content Reconstruction"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-CNR/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Rebuild the file according to the spec so any unreferenced components or objects are removed.",
@@ -1464,7 +1464,7 @@
     "description": "Modifies specific digital content information by replacing it with something else.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-CNS/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Modifies specific digital content information by replacing it with something else.",
@@ -1477,7 +1477,7 @@
     "description": "Persisting either a server's X.509 certificate or their public key and comparing that to server's presented identity to allow for greater client confidence in the remote server's identity for SSL connections.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-CP/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Persisting either a server's X.509 certificate or their public key and comparing that to server's presented identity to allow for greater client confidence in the remote server's identity for SSL connections."
@@ -1489,7 +1489,7 @@
     "description": "Transfer content that does not comply with policy to a quarantine zone.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-CQ/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Transfer content that does not comply with policy to a quarantine zone.",
@@ -1502,7 +1502,7 @@
     "description": "Deleting a set of credentials permanently to prevent them from being used to authenticate.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-CR/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Deleting a set of credentials permanently to prevent them from being used to authenticate.",
@@ -1515,7 +1515,7 @@
     "description": "Credential rotation is a security procedure in which authentication credentials, such as passwords, API keys, or certificates, are regularly changed or replaced to minimize the risk of unauthorized access.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-CRO/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Credential rotation is a security procedure in which authentication credentials, such as passwords, API keys, or certificates, are regularly changed or replaced to minimize the risk of unauthorized access."
@@ -1527,7 +1527,7 @@
     "description": "The systematic removal of hard-coded credentials from source code to prevent accidental exposure and unauthorized access.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-CS/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "The systematic removal of hard-coded credentials from source code to prevent accidental exposure and unauthorized access.",
@@ -1542,7 +1542,7 @@
       "Phishing Resistant Authentication"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-CTS/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Limiting the transmission of a credential to a scoped set of relying parties.",
@@ -1555,7 +1555,7 @@
     "description": "Verify and validate contents complies with policy.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-CV/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Verify and validate contents complies with policy",
@@ -1568,7 +1568,7 @@
     "description": "Monitoring the existence of or changes to Domain User Accounts.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DAM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Monitoring the existence of or changes to Domain User Accounts.",
@@ -1581,7 +1581,7 @@
     "description": "Removing unreachable or \"dead code\" from compiled source code.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DCE/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Removing unreachable or \"dead code\" from compiled source code.",
@@ -1596,7 +1596,7 @@
       "Honeypot"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DE/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "A Decoy Environment comprises hosts and networks for the purposes of deceiving an attacker.",
@@ -1614,7 +1614,7 @@
       "Information Exchange Mapping"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DEM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Data exchange mapping identifies and models the organization's intended design for the flows of the data types, formats, and volumes between systems at the application layer."
@@ -1626,7 +1626,7 @@
     "description": "Encrypting a hard disk partition to prevent cleartext access to a file system.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DENCR/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Encrypting a hard disk partition to prevent cleartext access to a file system.",
@@ -1639,7 +1639,7 @@
     "description": "A file created for the purposes of deceiving an adversary.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DF/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "A file created for the purposes of deceiving an adversary."
@@ -1654,7 +1654,7 @@
       "Data Inventorying"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DI/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Data inventorying identifies and records the schemas, formats, volumes, and locations of data stored and used on the organization's architecture.",
@@ -1671,7 +1671,7 @@
     "description": "Disk Erasure is the process of securely deleting all data on a disk to ensure that it cannot be recovered by any means.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DKE/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Disk Erasure is the process of securely deleting all data on a disk to ensure that it cannot be recovered by any means.",
@@ -1684,7 +1684,7 @@
     "description": "Disk Formatting is the process of preparing a data storage device, such as a hard drive, solid-state drive, or USB flash drive, for initial use.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DKF/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Disk Formatting is the process of preparing a data storage device, such as a hard drive, solid-state drive, or USB flash drive, for initial use.",
@@ -1697,7 +1697,7 @@
     "description": "Disk Partitioning is the process of dividing a disk into multiple distinct sections, known as partitions.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DKP/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Disk Partitioning is the process of dividing a disk into multiple distinct sections, known as partitions.",
@@ -1710,7 +1710,7 @@
     "description": "Ensuring the integrity of drivers loaded during initialization of the operating system.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DLIC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Ensuring the integrity of drivers loaded during initialization of the operating system."
@@ -1722,7 +1722,7 @@
     "description": "Validation of variable state in the context of the domain application.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DLV/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Validation of variable state in the context of the domain application.",
@@ -1735,7 +1735,7 @@
     "description": "Enforce one-way network communication by preventing two-way communication.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DNL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Enforce one-way network communication by preventing two-way communication.",
@@ -1748,7 +1748,7 @@
     "description": "Deploying a network resource for the purposes of deceiving an adversary.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DNR/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Deploying a network resource for the purposes of deceiving an adversary."
@@ -1784,7 +1784,7 @@
     "ai_pipeline_applicability": "Applies to egress from AI pipelines that resolve external domains, such as MCP servers, RAG fetchers and agent browsing tools. Reputation scoring has no signal for traffic to major model-provider API domains, which are reputable by definition, so it does not detect AI-API command and control. In serverless and ephemeral runtimes the function has no resolver of its own; the alternative is an egress allowlist at the VPC or platform DNS firewall (Route 53 Resolver DNS Firewall, Cloud DNS response policies).",
     "lag_notes": "SC-7 and SI-4 require boundary monitoring but not reputation scoring of domains. Auditors accept a DNS filter being deployed without checking that newly registered domains are scored or blocked. Reputation lists lag fresh infrastructure by hours to days, and attackers who register a domain days before use defeat age-based scoring.",
     "reference_url": "https://d3fend.mitre.org/technique/D3-DNRA/",
-    "last_verified": "2026-11-04",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Analyzing the reputation of a domain name.",
@@ -1802,7 +1802,7 @@
       "DNS Whitelisting"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DNSAL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Permitting only approved domains and their subdomains to be resolved.",
@@ -1817,7 +1817,7 @@
       "Flush DNS Cache"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DNSCE/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Flushing DNS to clear any IP addresses or other DNS records from the cache.",
@@ -1832,7 +1832,7 @@
       "DNS Blacklisting"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DNSDL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Blocking DNS Network Traffic based on criteria such as IP address, domain name, or DNS query type.",
@@ -1847,7 +1847,7 @@
       "Domain Name Analysis"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DNSTA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Analysis of domain name metadata, including name and DNS records, to determine whether the domain is likely to resolve to an undesirable host."
@@ -1861,7 +1861,7 @@
       "Lure"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DO/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "A Decoy Object is created and deployed for the purposes of deceiving attackers.",
@@ -1876,7 +1876,7 @@
     "description": "Establishing a fake online identity to misdirect, deceive, and or interact with adversaries.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DP/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Establishing a fake online identity to misdirect, deceive, and or interact with adversaries."
@@ -1890,7 +1890,7 @@
       "Manual Physical Link Mapping"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DPLM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Direct physical link mapping creates a physical link map by direct observation and recording of the physical network links.",
@@ -1903,7 +1903,7 @@
     "description": "Issuing publicly released media to deceive adversaries.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DPR/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Issuing publicly released media to deceive adversaries.",
@@ -1916,7 +1916,7 @@
     "description": "Analyzing database queries to detect [SQL Injection](https://capec.mitre.org/data/definitions/66.html).",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DQSA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Analyzing database queries to detect [SQL Injection](https://capec.mitre.org/data/definitions/66.html).",
@@ -1929,7 +1929,7 @@
     "description": "Limiting access to a computing device which is not required through or from a non-organization-controlled network.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DRA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Limiting access to a computing device which is not required through or from a non-organization-controlled network."
@@ -1941,7 +1941,7 @@
     "description": "The process of performing a takedown of the attacker's domain registration infrastructure.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DRT/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "The process of performing a takedown of the attacker's domain registration infrastructure.",
@@ -1954,7 +1954,7 @@
     "description": "An authentication token created for the purposes of deceiving an adversary.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DST/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "An authentication token created for the purposes of deceiving an adversary.",
@@ -1967,7 +1967,7 @@
     "description": "Restricting inter-domain trust by modifying domain configuration.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DTP/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Restricting inter-domain trust by modifying domain configuration.",
@@ -1980,7 +1980,7 @@
     "description": "A Credential created for the purpose of deceiving an adversary.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-DUC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "A Credential created for the purpose of deceiving an adversary."
@@ -1992,7 +1992,7 @@
     "description": "Endpoint-based web server access mediation regulates web server access directly from user endpoints by implementing mechanisms such as client-side certificates and endpoint security software to authenticate devices and ensure compliant access.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-EBWSAM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Endpoint-based web server access mediation regulates web server access directly from user endpoints by implementing mechanisms such as client-side certificates and endpoint security software to authenticate devices and ensure compliant access.",
@@ -2007,7 +2007,7 @@
       "Executable Blacklisting"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-EDL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Blocking the execution of files on a host in accordance with defined application policy rules."
@@ -2019,7 +2019,7 @@
     "description": "Filtering incoming email traffic based on specific criteria.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-EF/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Filtering incoming email traffic based on specific criteria.",
@@ -2034,7 +2034,7 @@
       "Exception Handler Validation"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-EHPV/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Validates that a referenced exception handler pointer is a valid exception handler.",
@@ -2050,7 +2050,7 @@
       "Lock State Monitoring"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-ELM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Monitoring electronic lock and door hardware states and access events (e.g., locked/unlocked, access granted/denied, door forced/held, tamper) to detect and respond to unauthorized entry."
@@ -2062,7 +2062,7 @@
     "description": "Employ a mechanical locking device for securing moveable portions of physical barriers (e.g., doors, gates, drawers) in a secured position.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-EPL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Employ a mechanical locking device for securing moveable portions of physical barriers (e.g., doors, gates, drawers) in a secured position."
@@ -2076,7 +2076,7 @@
       "Email Deletion"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-ER/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "The email removal technique deletes email files from system storage.",
@@ -2089,7 +2089,7 @@
     "description": "Encrypted encapsulation of routable network traffic.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-ET/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Encrypted encapsulation of routable network traffic.",
@@ -2131,7 +2131,7 @@
     "ai_pipeline_applicability": "Applies where the pipeline writes or fetches files: model downloads, plugin and tool packages, uploaded documents, build artifacts. Serverless functions have no resident scanner; the alternative is scanning at the artifact boundary (registry admission scan, object-storage upload scan, CI scan step) before the function image or model is deployed. Serialized model formats that execute code on load need a format-aware scanner, since signature antivirus does not parse them.",
     "lag_notes": "SI-3 requires malicious code protection without binding it to static or sandbox analysis, and auditors accept signature antivirus as the whole implementation. Packed, encrypted or script-only payloads and model files with embedded loaders pass signature checks. File analysis does not stop execution; pair it with D3-EAL for blocking.",
     "reference_url": "https://d3fend.mitre.org/technique/D3-FA/",
-    "last_verified": "2026-11-04",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "File Analysis is an analytic process to determine a file's status. For example: virus, trojan, benign, malicious, trusted, unauthorized, sensitive, etc.",
@@ -2153,7 +2153,7 @@
       "Firmware Timing Analysis"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-FBA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Analyzing the behavior of embedded code in firmware and looking for anomalous behavior and suspicious activity."
@@ -2165,7 +2165,7 @@
     "description": "Identifying and extracting files from network application protocols through the use of network stream reassembly software.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-FC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Identifying and extracting files from network application protocols through the use of network stream reassembly software.",
@@ -2178,7 +2178,7 @@
     "description": "Analyzing the properties of file create system call invocations.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-FCA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Analyzing the properties of file create system call invocations."
@@ -2190,7 +2190,7 @@
     "description": "Checking if compressed or encoded data sections can be successfully decompressed or decoded. Can follow with further analysis with semantic knowledge.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-FCDC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Checking if compressed or encoded data sections can be successfully decompressed or decoded. Can follow with further analysis with semantic knowledge"
@@ -2202,7 +2202,7 @@
     "description": "Employing a pattern matching algorithm to statically analyze the content of files.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-FCOA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Employing a pattern matching algorithm to statically analyze the content of files.",
@@ -2215,7 +2215,7 @@
     "description": "Monitoring code is injected into firmware for integrity monitoring of firmware and firmware data.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-FEMC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Monitoring code is injected into firmware for integrity monitoring of firmware and firmware data."
@@ -2227,7 +2227,7 @@
     "description": "File eviction techniques delete files from system storage.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-FEV/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "File eviction techniques delete files from system storage.",
@@ -2240,7 +2240,7 @@
     "description": "Verifying that a file conforms to its expected format specifications.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-FFV/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Verifying that a file conforms to its expected format specifications",
@@ -2253,7 +2253,7 @@
     "description": "Employing file hash comparisons to detect known malware.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-FH/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Employing file hash comparisons to detect known malware.",
@@ -2266,7 +2266,7 @@
     "description": "Analyzing the reputation of a file hash.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-FHRA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Analyzing the reputation of a file hash.",
@@ -2309,7 +2309,7 @@
     "ai_pipeline_applicability": "Applies to persistent hosts that hold model weights, MCP server code, agent configuration and prompt templates. Ephemeral containers and serverless functions have no baseline that survives a restart, so a host-level monitor has nothing to compare; the alternative is immutable images verified by digest at admission plus a read-only root filesystem, with any write attempt logged by the runtime.",
     "lag_notes": "CM-3 and SI-4 do not require file-level baselines. PCI-DSS 11.6.1 covers payment-page change detection only. Programs that monitor a broad path set generate change noise that analysts suppress, and no framework requires integrity monitoring of model weights, prompt templates or tool manifests.",
     "reference_url": "https://d3fend.mitre.org/technique/D3-FIM/",
-    "last_verified": "2026-11-04",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Detecting any suspicious changes to files in a computer system.",
@@ -2332,7 +2332,7 @@
     "description": "The process of checking specific static values within a file, such as file signatures or magic numbers, to ensure they match the expected values defined by the file format specification.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-FISV/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "The process of checking specific static values within a file, such as file signatures or magic numbers, to ensure they match the expected values defined by the file format specification."
@@ -2344,7 +2344,7 @@
     "description": "Utilizing the magic number to verify the file.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-FMBV/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Utilizing the magic number to verify the file"
@@ -2356,7 +2356,7 @@
     "description": "The process of validating the consistency between a file's metadata and its actual content, ensuring that elements like declared lengths, pointers, and checksums accurately describe the file's content.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-FMCV/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "The process of validating the consistency between a file's metadata and its actual content, ensuring that elements like declared lengths, pointers, and checksums accurately describe the file's content.",
@@ -2369,7 +2369,7 @@
     "description": "The process of checking specific static values within a file, such as file signatures or magic numbers, to ensure they match the expected values defined by the file format specification.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-FMVV/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "The process of checking specific static values within a file, such as file signatures or magic numbers, to ensure they match the expected values defined by the file format specification."
@@ -2383,7 +2383,7 @@
       "Forward Resolution Domain Blacklisting"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-FRDDL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Blocking a lookup based on the query's domain name value.",
@@ -2398,7 +2398,7 @@
       "Forward Resolution IP Blacklisting"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-FRIDL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Blocking a DNS lookup's answer's IP address value.",
@@ -2411,7 +2411,7 @@
     "description": "Cryptographically verifying firmware integrity.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-FV/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Cryptographically verifying firmware integrity."
@@ -2445,7 +2445,7 @@
     "ai_pipeline_applicability": "The isolation boundary is set by the platform, not by the workload. In serverless and managed container services the operator cannot configure the MMU or IOMMU, and tenant separation depends on the provider's microVM or hypervisor layer. For multi-tenant GPU inference the alternative is hardware partitioning (NVIDIA MIG) or dedicated nodes, since a shared GPU context does not give per-process address-space isolation between tenants.",
     "lag_notes": "SC-39 is met in most audits by namespaces and virtual memory alone. No framework requires hardware-assisted isolation, IOMMU enforcement or accelerator partitioning, and a hypervisor or kernel flaw removes the boundary for every process behind it.",
     "reference_url": "https://d3fend.mitre.org/technique/D3-HBPI/",
-    "last_verified": "2026-11-04",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Preventing one process from writing to the memory space of another process through hardware based address manager implementations.",
@@ -2460,7 +2460,7 @@
     "description": "Physical methods of preventing data from being written to computer storage.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-HBWP/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Physical methods of preventing data from being written to computer storage.",
@@ -2476,7 +2476,7 @@
       "Hardware Component Inventorying"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-HCI/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Hardware component inventorying identifies and records the hardware items in the organization's architecture.",
@@ -2492,7 +2492,7 @@
     "description": "Comparing strings using a variety of techniques to determine if a deceptive or malicious string is being presented to a user.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-HD/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Comparing strings using a variety of techniques to determine if a deceptive or malicious string is being presented to a user."
@@ -2506,7 +2506,7 @@
       "Hierarchical Domain Blacklisting"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-HDDL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Blocking the resolution of any subdomain of a specified domain name.",
@@ -2521,7 +2521,7 @@
       "Homoglyph Blacklisting"
     ],
     "reference_url": "https://d3fend.mitre.org/technique/D3-HDL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Blocking DNS queries that are deceptively similar to legitimate domain names.",
@@ -2534,7 +2534,7 @@
     "description": "Initiating a host's reboot sequence to terminate all running processes.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-HR/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "v0.13.18-bulk-mitre-d3fend-owl",
     "description_full": "Initiating a host's reboot sequence to terminate all running processes.",
@@ -2556,7 +2556,7 @@
     "inventories": [],
     "kb_reference": "Reference-NearMemoryInMemoryDetectionofFilelessMalware",
     "reference_url": "https://d3fend.mitre.org/technique/D3-HS/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -2576,7 +2576,7 @@
     "inventories": [],
     "kb_reference": "Reference-ThePyramidOfPain-DavidBianco",
     "reference_url": "https://d3fend.mitre.org/technique/D3-IAA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -2596,7 +2596,7 @@
     "inventories": [],
     "kb_reference": "Reference-IndirectBranchingCalls",
     "reference_url": "https://d3fend.mitre.org/technique/D3-IBCA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -2618,7 +2618,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-ID/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -2638,7 +2638,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-IDA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -2658,7 +2658,7 @@
     "inventories": [],
     "kb_reference": "Reference-SynchronizingAHoneyNetworkConfigurationToReflectATargetNetworkEnvironment_PaloAltoNetworksInc",
     "reference_url": "https://d3fend.mitre.org/technique/D3-IHN/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -2693,7 +2693,7 @@
     ],
     "ai_pipeline_applicability": "Applies to endpoints and workstations with physical IO ports, including developer machines and on-premises GPU hosts. It has no meaning in ephemeral containers or serverless AI pipeline contexts, which expose no physical ports. The equivalent control there is egress restriction and storage-mount policy: deny-by-default network egress, read-only root file systems, and an allowlist of mounted volumes and object-store buckets.",
     "lag_notes": "NIST MP-7 and ISO 27001 A.7.10 require media use to be restricted but do not require enforcement at the device-class or serial-number level; many implementations stop at a written policy. D3-IOPR requires the endpoint to block or constrain the device at connection time.",
-    "last_verified": "2026-11-04",
+    "last_verified": "2026-12-14",
     "description_full": "Limiting access to computer input/output (IO) ports to restrict unauthorized devices.",
     "synonyms": [],
     "reference_url": "https://d3fend.mitre.org/technique/D3-IOPR/"
@@ -2716,7 +2716,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-IPCTA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -2736,7 +2736,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-IPRA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -2756,7 +2756,7 @@
     "inventories": [],
     "kb_reference": "Reference-Finding_phishing_sites",
     "reference_url": "https://d3fend.mitre.org/technique/D3-IRA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -2776,7 +2776,7 @@
     "inventories": [],
     "kb_reference": "Reference-IntegerRangeValidation_SEI",
     "reference_url": "https://d3fend.mitre.org/technique/D3-IRV/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -2796,7 +2796,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-ISVA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -2816,7 +2816,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-ITF/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl",
     "skills_referencing": [
@@ -2839,7 +2839,7 @@
     "inventories": [],
     "kb_reference": "Reference-AnomalyDetectionUsingAdaptiveBehavioralProfiles_SecuronixInc",
     "reference_url": "https://d3fend.mitre.org/technique/D3-JFAPA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -2859,7 +2859,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-LAM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -2879,7 +2879,7 @@
     "inventories": [],
     "kb_reference": "Reference-WhatIsNetworkAccessControl",
     "reference_url": "https://d3fend.mitre.org/technique/D3-LAMED/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -2901,7 +2901,7 @@
     "inventories": [],
     "kb_reference": "Reference-FileAndFolderPermissions",
     "reference_url": "https://d3fend.mitre.org/technique/D3-LFAM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -2921,7 +2921,7 @@
     "inventories": [],
     "kb_reference": "Reference-FileAndFolderPermissions",
     "reference_url": "https://d3fend.mitre.org/technique/D3-LFP/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -2941,7 +2941,7 @@
     "inventories": [],
     "kb_reference": "Reference-LibreNMSDocsNetworkMapExtension",
     "reference_url": "https://d3fend.mitre.org/technique/D3-LLM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -2966,7 +2966,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-MA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -2986,7 +2986,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-MAN/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3006,7 +3006,7 @@
     "inventories": [],
     "kb_reference": "Reference-CManualPointerArithmetic_GNU",
     "reference_url": "https://d3fend.mitre.org/technique/D3-MBSV/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3026,7 +3026,7 @@
     "inventories": [],
     "kb_reference": "Reference-InferentialExploitAttemptDetection_CrowdstrikeInc",
     "reference_url": "https://d3fend.mitre.org/technique/D3-MBT/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3048,7 +3048,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-MH/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3071,7 +3071,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-MSM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3093,7 +3093,7 @@
     "inventories": [],
     "kb_reference": "Reference-WhatIsNetworkAccessControl",
     "reference_url": "https://d3fend.mitre.org/technique/D3-NAM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3115,7 +3115,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-NM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3140,7 +3140,7 @@
     ],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-NNI/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3162,7 +3162,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-NPC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3184,7 +3184,7 @@
     "inventories": [],
     "kb_reference": "Reference-NIST-Special-Publication-800-53-Revision-5",
     "reference_url": "https://d3fend.mitre.org/technique/D3-NRAM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3204,7 +3204,7 @@
     "inventories": [],
     "kb_reference": "Reference-SystemForImplementingThreatDetectionUsingDailyNetworkTrafficCommunityOutliers_VECTRANETWORKSInc",
     "reference_url": "https://d3fend.mitre.org/technique/D3-NTCD/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3224,7 +3224,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-NTF/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3244,7 +3244,7 @@
     "inventories": [],
     "kb_reference": "Reference-SystemAndMethodForStrategicAntiMalwareMonitoring",
     "reference_url": "https://d3fend.mitre.org/technique/D3-NTSA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3264,7 +3264,7 @@
     "inventories": [],
     "kb_reference": "Reference-ReachabilityGraphBasedSafeRemediationsforSecuirytofOnPremiseAndCloudComputingEnvironments",
     "reference_url": "https://d3fend.mitre.org/technique/D3-NVA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3288,7 +3288,7 @@
     "inventories": [],
     "kb_reference": "Reference-CatiaUAFPlugin",
     "reference_url": "https://d3fend.mitre.org/technique/D3-OAM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3308,7 +3308,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-ODM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3330,7 +3330,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-OE/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3350,7 +3350,7 @@
     "inventories": [],
     "kb_reference": "Reference-SecurePLCCodingPracticesTop20List",
     "reference_url": "https://d3fend.mitre.org/technique/D3-OLV/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3370,7 +3370,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-OM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3390,7 +3390,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-OMM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3412,7 +3412,7 @@
     "inventories": [],
     "kb_reference": "Reference-GuideToOTSecurity",
     "reference_url": "https://d3fend.mitre.org/technique/D3-OPM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3432,7 +3432,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-OPR/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3454,7 +3454,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-ORA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3476,7 +3476,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-OSM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3496,7 +3496,7 @@
     "inventories": [],
     "kb_reference": "Reference-AutomaticallyGeneratingRulesForConnectionSecurity_Microsoft",
     "reference_url": "https://d3fend.mitre.org/technique/D3-OTF/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl",
     "skills_referencing": [
@@ -3522,7 +3522,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-OTP/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3546,7 +3546,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-OVAR/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3568,7 +3568,7 @@
     "inventories": [],
     "kb_reference": "Reference-CNNSI-4009",
     "reference_url": "https://d3fend.mitre.org/technique/D3-PAM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3588,7 +3588,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-PAN/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3608,7 +3608,7 @@
     "inventories": [],
     "kb_reference": "Reference-NIST-Special-Publication-800-41-Revision-1",
     "reference_url": "https://d3fend.mitre.org/technique/D3-PBWSAM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3628,7 +3628,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-PCA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3648,7 +3648,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-PCSV/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3670,7 +3670,7 @@
     "inventories": [],
     "kb_reference": "Reference-MalwareDetectionUsingLocalComputationalModels_CrowdstrikeInc",
     "reference_url": "https://d3fend.mitre.org/technique/D3-PE/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3690,7 +3690,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-PEH/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3710,7 +3710,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-PFV/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3735,7 +3735,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-PH/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3757,7 +3757,7 @@
     "inventories": [],
     "kb_reference": "Reference-NIST-SP-800-53-R5",
     "reference_url": "https://d3fend.mitre.org/technique/D3-PHAM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3777,7 +3777,7 @@
     "inventories": [],
     "kb_reference": "Reference-SystemForDetectingThreatsUsingScenario-basedTrackingOfInternalAndExternalNetworkTraffic_VECTRANETWORKSInc",
     "reference_url": "https://d3fend.mitre.org/technique/D3-PHDURA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3799,7 +3799,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-PLA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3807,8 +3807,8 @@
     "id": "D3-PLLM",
     "name": "Passive Logical Link Mapping",
     "tactic": "Defensive",
-    "description": "Passive logical link mapping only listens to network traffic as a means to map the the whole data link layer, where the links represent logical data flows rather than physical connections.",
-    "description_full": "Passive logical link mapping only listens to network traffic as a means to map the the whole data link layer, where the links represent logical data flows rather than physical connections.",
+    "description": "Passive logical link mapping only listens to network traffic as a means to map the whole data link layer, where the links represent logical data flows rather than physical connections.",
+    "description_full": "Passive logical link mapping only listens to network traffic as a means to map the whole data link layer, where the links represent logical data flows rather than physical connections.",
     "synonyms": [
       "Passive Logical Layer Mapping"
     ],
@@ -3821,7 +3821,7 @@
     "inventories": [],
     "kb_reference": "Reference-TenablePassiveNetworkMonitoring",
     "reference_url": "https://d3fend.mitre.org/technique/D3-PLLM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3843,7 +3843,7 @@
     "inventories": [],
     "kb_reference": "Reference-LibreNMSDocsNetworkMapExtension",
     "reference_url": "https://d3fend.mitre.org/technique/D3-PLM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3865,7 +3865,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-PM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3885,7 +3885,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-PMAD/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3905,7 +3905,7 @@
     "inventories": [],
     "kb_reference": "Reference-PasswordandKeyRotation-SSH",
     "reference_url": "https://d3fend.mitre.org/technique/D3-PR/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3925,7 +3925,7 @@
     "inventories": [],
     "kb_reference": "Reference-PsSuspend",
     "reference_url": "https://d3fend.mitre.org/technique/D3-PS/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3945,7 +3945,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-PSA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3968,7 +3968,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-PSM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -3988,7 +3988,7 @@
     "inventories": [],
     "kb_reference": "Reference-SystemAndMethodForProcessHollowingDetection_CarbonBlackInc",
     "reference_url": "https://d3fend.mitre.org/technique/D3-PSMD/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4008,7 +4008,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-PT/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4028,7 +4028,7 @@
     "inventories": [],
     "kb_reference": "Reference-SecurePLCCodingPracticesTop20List",
     "reference_url": "https://d3fend.mitre.org/technique/D3-PUM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4048,7 +4048,7 @@
     "inventories": [],
     "kb_reference": "Reference-PointerValidationFunction_SEI",
     "reference_url": "https://d3fend.mitre.org/technique/D3-PV/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4068,7 +4068,7 @@
     "inventories": [],
     "kb_reference": "Reference-NIST-Special-Publication-800-53-Revision-5",
     "reference_url": "https://d3fend.mitre.org/technique/D3-PWA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4090,7 +4090,7 @@
     "inventories": [],
     "kb_reference": "Reference-CybersecurityIncidentandVulnerabilityResponsePlaybooks",
     "reference_url": "https://d3fend.mitre.org/technique/D3-RA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4110,7 +4110,7 @@
     "inventories": [],
     "kb_reference": "Reference-WhatIsNetworkAccessControl",
     "reference_url": "https://d3fend.mitre.org/technique/D3-RAM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4156,7 +4156,7 @@
     "ai_pipeline_applicability": "Applies to service identities and agent identities that call cloud APIs and secret stores. Serverless functions run with short-lived identities, so a per-identity baseline needs a stable key: use the function role or the agent's workload identity rather than the session. Resource access by an autonomous agent varies with the prompt, so baselines set per human user produce false positives and need per-agent profiles.",
     "lag_notes": "SI-4 requires monitoring but not per-identity resource baselines. Audits accept enabled audit logging as evidence without a rule on read anomalies. Attackers who access resources slowly and within a principal's normal set do not exceed a baseline.",
     "reference_url": "https://d3fend.mitre.org/technique/D3-RAPA/",
-    "last_verified": "2026-11-04",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl",
     "skills_referencing": [
@@ -4181,7 +4181,7 @@
     "inventories": [],
     "kb_reference": "Reference-CybersecurityIncidentandVulnerabilityResponsePlaybooks",
     "reference_url": "https://d3fend.mitre.org/technique/D3-RC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4201,7 +4201,7 @@
     "inventories": [],
     "kb_reference": "Reference-CybersecurityIncidentandVulnerabilityResponsePlaybooks",
     "reference_url": "https://d3fend.mitre.org/technique/D3-RD/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4221,7 +4221,7 @@
     "inventories": [],
     "kb_reference": "Reference-CybersecurityIncidentandVulnerabilityResponsePlaybooks",
     "reference_url": "https://d3fend.mitre.org/technique/D3-RDI/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4241,7 +4241,7 @@
     "inventories": [],
     "kb_reference": "Reference-CybersecurityIncidentandVulnerabilityResponsePlaybooks",
     "reference_url": "https://d3fend.mitre.org/technique/D3-RE/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4261,7 +4261,7 @@
     "inventories": [],
     "kb_reference": "Reference-CybersecurityIncidentandVulnerabilityResponsePlaybooks",
     "reference_url": "https://d3fend.mitre.org/technique/D3-RF/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4283,7 +4283,7 @@
     "inventories": [],
     "kb_reference": "Reference-NIST-Special-Publication-800-53-Revision-5",
     "reference_url": "https://d3fend.mitre.org/technique/D3-RFAM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4303,7 +4303,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-RFS/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4323,7 +4323,7 @@
     "inventories": [],
     "kb_reference": "Reference-MethodForDetectingAnomaliesInTimeSeriesDataProducedByDevicesOfAnInfrastructureInANetwork",
     "reference_url": "https://d3fend.mitre.org/technique/D3-RFUM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4331,8 +4331,8 @@
     "id": "D3-RIC",
     "name": "Reissue Credential",
     "tactic": "Defensive",
-    "description": "Issue a new credential to a user which supercedes their old credential.",
-    "description_full": "Issue a new credential to a user which supercedes their old credential.",
+    "description": "Issue a new credential to a user which supersedes their old credential.",
+    "description_full": "Issue a new credential to a user which supersedes their old credential.",
     "synonyms": [],
     "defends_against": [],
     "counters": [],
@@ -4343,7 +4343,7 @@
     "inventories": [],
     "kb_reference": "Reference-CybersecurityIncidentandVulnerabilityResponsePlaybooks",
     "reference_url": "https://d3fend.mitre.org/technique/D3-RIC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4363,7 +4363,7 @@
     "inventories": [],
     "kb_reference": "Reference-CybersecurityIncidentandVulnerabilityResponsePlaybooks",
     "reference_url": "https://d3fend.mitre.org/technique/D3-RKD/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4383,7 +4383,7 @@
     "inventories": [],
     "kb_reference": "Reference-ReferenceNullification_SecureSoftwareInc",
     "reference_url": "https://d3fend.mitre.org/technique/D3-RN/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4403,7 +4403,7 @@
     "inventories": [],
     "kb_reference": "Reference-CybersecurityIncidentandVulnerabilityResponsePlaybooks",
     "reference_url": "https://d3fend.mitre.org/technique/D3-RNA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4425,7 +4425,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-RO/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4447,7 +4447,7 @@
     "inventories": [],
     "kb_reference": "Reference-UseDNSPolicyForApplyingFiltersOnDNSQueries",
     "reference_url": "https://d3fend.mitre.org/technique/D3-RRID/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4467,7 +4467,7 @@
     "inventories": [],
     "kb_reference": "Reference-CybersecurityIncidentandVulnerabilityResponsePlaybooks",
     "reference_url": "https://d3fend.mitre.org/technique/D3-RS/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4489,7 +4489,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-RTA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4509,7 +4509,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-RTSD/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4529,7 +4529,7 @@
     "inventories": [],
     "kb_reference": "Reference-CybersecurityIncidentandVulnerabilityResponsePlaybooks",
     "reference_url": "https://d3fend.mitre.org/technique/D3-RUAA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4579,7 +4579,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-SAOR/",
-    "last_verified": "2026-11-04",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4599,7 +4599,7 @@
     "inventories": [],
     "kb_reference": "Reference-ServiceBinaryModifications_MITRE",
     "reference_url": "https://d3fend.mitre.org/technique/D3-SBV/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4645,7 +4645,7 @@
     "ai_pipeline_applicability": "Applies to containers and sandboxes that run model servers, code-interpreter tools and agent tool runtimes: attach a seccomp profile that denies process creation and network socket calls the tool does not need. In serverless runtimes the provider fixes the profile and the operator cannot change it; the alternative is a sandbox runtime with its own syscall layer (gVisor, Firecracker) or a minimal function image with no shell or interpreter.",
     "lag_notes": "No major framework requires a syscall filter. SC-39 is met in most audits by container namespaces, and containers run with --privileged or an unconfined seccomp profile still pass. A permissive profile such as the container default allows the syscalls most kernel exploits need.",
     "reference_url": "https://d3fend.mitre.org/technique/D3-SCF/",
-    "last_verified": "2026-11-04",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl",
     "skills_referencing": [
@@ -4673,7 +4673,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-SCH/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4693,7 +4693,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-SDA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4713,7 +4713,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-SDM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4733,7 +4733,7 @@
     "inventories": [],
     "kb_reference": "Reference-DetectingScript-basedMalware_CrowdstrikeInc",
     "reference_url": "https://d3fend.mitre.org/technique/D3-SEA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4753,7 +4753,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-SFCV/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4773,7 +4773,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-SFV/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4793,7 +4793,7 @@
     "inventories": [],
     "kb_reference": "Reference-DynamicSelectionAndGenerationOfAVirtualCloneForDetonationOfSuspiciousContentWithinAHoneyNetwork_PaloAltoNetworksInc",
     "reference_url": "https://d3fend.mitre.org/technique/D3-SHN/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4816,7 +4816,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-SICA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4838,7 +4838,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-SJA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4858,7 +4858,7 @@
     "inventories": [],
     "kb_reference": "Reference-SystemsAndMethodsForDetectingAnd_orHandlingTargetedAttacksInTheEmailChannel_GraphusInc",
     "reference_url": "https://d3fend.mitre.org/technique/D3-SMRA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4878,7 +4878,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-SPP/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4898,7 +4898,7 @@
     "inventories": [],
     "kb_reference": "Reference-SystemsAndMethodsForDetectingAnd_orHandlingTargetedAttacksInTheEmailChannel_GraphusInc",
     "reference_url": "https://d3fend.mitre.org/technique/D3-SRA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4918,7 +4918,7 @@
     "inventories": [],
     "kb_reference": "Reference-ThreatDetectionForReturnOrientedProgramming_CrowdstrikeInc",
     "reference_url": "https://d3fend.mitre.org/technique/D3-SSC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4938,7 +4938,7 @@
     "inventories": [],
     "kb_reference": "Reference-NIST-Special-Publication-800-53A-Revision-5",
     "reference_url": "https://d3fend.mitre.org/technique/D3-ST/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4958,7 +4958,7 @@
     "inventories": [],
     "kb_reference": "Reference-MethodAndSystemForProvidingSoftwareUpdatesToLocalMachines",
     "reference_url": "https://d3fend.mitre.org/technique/D3-SU/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -4980,7 +4980,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-SVCDM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5005,7 +5005,7 @@
     ],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-SWI/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5025,7 +5025,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-SYSDM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5047,7 +5047,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-SYSM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5067,7 +5067,7 @@
     "inventories": [],
     "kb_reference": "Reference-SoftwareVulnerabilityGraphDatabase",
     "reference_url": "https://d3fend.mitre.org/technique/D3-SYSVA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5087,7 +5087,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-TAAN/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5107,7 +5107,7 @@
     "inventories": [],
     "kb_reference": "Reference-RFC8471TheTokenBindingProtocolVersion1.0",
     "reference_url": "https://d3fend.mitre.org/technique/D3-TB/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5127,7 +5127,7 @@
     "inventories": [],
     "kb_reference": "Reference-Entrust-What-Is-Token-Based-Authentication",
     "reference_url": "https://d3fend.mitre.org/technique/D3-TBA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5150,7 +5150,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-TBI/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5170,7 +5170,7 @@
     "inventories": [],
     "kb_reference": "Reference-LeverageSecurityFrameworksLibraries_OWASP",
     "reference_url": "https://d3fend.mitre.org/technique/D3-TL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5190,7 +5190,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-UA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5235,7 +5235,7 @@
     "ai_pipeline_applicability": "Applies to the identities that AI pipelines use: inference service roles, MCP server credentials and agent tokens. Serverless functions have no local user accounts, so the control is the function's execution role; scope it per function. Agents that act on behalf of a user need delegated, scoped tokens, not a shared service account with the union of all users' permissions.",
     "lag_notes": "AC-2, AC-3 and AC-6 require least privilege but not measurement of unused permissions. Audits accept role definitions without checking effective permissions, and wildcard grants on service identities persist. Permissions granted to agents are rarely reviewed on the same cycle as human accounts.",
     "reference_url": "https://d3fend.mitre.org/technique/D3-UAP/",
-    "last_verified": "2026-11-04",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl",
     "skills_referencing": [
@@ -5292,7 +5292,7 @@
     "ai_pipeline_applicability": "Applies to human users of AI platforms and to the credentials that agents hold. Serverless and ephemeral workloads produce no persistent user session to profile; the alternative is identity-level analytics on the role or token (sign-in source, call volume, resource set) fed from cloud audit logs. Autonomous agents have no human behavior pattern, so a model trained on human users misclassifies agent activity.",
     "lag_notes": "SI-4 and AC-2 do not require behavioral analytics. Audits accept a deployed UEBA product without checking that models are trained on current data or that alerts are triaged. A token replayed from the victim's usual network or device does not deviate from the user's baseline.",
     "reference_url": "https://d3fend.mitre.org/technique/D3-UBA/",
-    "last_verified": "2026-11-04",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl",
     "skills_referencing": [
@@ -5317,7 +5317,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-UDTA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5337,7 +5337,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-UGLPA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5357,7 +5357,7 @@
     "inventories": [],
     "kb_reference": "Reference-CybersecurityIncidentandVulnerabilityResponsePlaybooks",
     "reference_url": "https://d3fend.mitre.org/technique/D3-ULA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5377,7 +5377,7 @@
     "inventories": [],
     "kb_reference": "Reference-Finding_phishing_sites",
     "reference_url": "https://d3fend.mitre.org/technique/D3-URA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5399,7 +5399,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-USICA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5419,7 +5419,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-VI/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5442,7 +5442,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-VS/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5462,7 +5462,7 @@
     "inventories": [],
     "kb_reference": "Reference-TypeSystems_Princeton",
     "reference_url": "https://d3fend.mitre.org/technique/D3-VTV/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5482,7 +5482,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3-WSAA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5502,7 +5502,7 @@
     "inventories": [],
     "kb_reference": "Reference-NIST-Special-Publication-800-41-Revision-1",
     "reference_url": "https://d3fend.mitre.org/technique/D3-WSAM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5522,7 +5522,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-AAD/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5542,7 +5542,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-ABC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5562,7 +5562,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-AC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5582,7 +5582,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-AFTL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5602,7 +5602,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-AL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5624,7 +5624,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-AM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5644,7 +5644,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-ANNC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5664,7 +5664,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-ARL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5684,7 +5684,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-ARTC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5692,8 +5692,8 @@
     "id": "D3A-ASM",
     "name": "Approximate String Matching",
     "tactic": "Defensive",
-    "description": "Approximate string matching is a form of string matching that allows errrors.",
-    "description_full": "Approximate string matching is a form of string matching that allows errrors.",
+    "description": "Approximate string matching is a form of string matching that allows errors.",
+    "description_full": "Approximate string matching is a form of string matching that allows errors.",
     "synonyms": [],
     "defends_against": [],
     "counters": [],
@@ -5704,7 +5704,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-ASM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5726,7 +5726,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-ASP/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5746,7 +5746,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-AUT/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5766,7 +5766,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-BA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5786,7 +5786,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-BE/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5806,7 +5806,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-BEM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5828,7 +5828,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-BER/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5848,7 +5848,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-BHT/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5868,7 +5868,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-BLR/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5888,7 +5888,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-BLRL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5908,7 +5908,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-BM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5928,7 +5928,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-BMA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5948,7 +5948,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-BMC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5968,7 +5968,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-BOC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -5988,7 +5988,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-BOM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6008,7 +6008,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-BOO/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6028,7 +6028,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-C4/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6048,7 +6048,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-C5/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6068,7 +6068,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-CA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6088,7 +6088,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-CAR/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6108,7 +6108,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-CBC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6128,7 +6128,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-CC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6148,7 +6148,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-CLA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6168,7 +6168,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-CNN/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6188,7 +6188,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-COR/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6211,7 +6211,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-COV/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6231,7 +6231,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-CT/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6253,7 +6253,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-CV/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6273,7 +6273,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-CYC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6293,7 +6293,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-DA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6313,7 +6313,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-DAT/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6333,7 +6333,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-DBC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6353,7 +6353,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-DBS/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6373,7 +6373,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-DC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6395,7 +6395,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-DCG/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6415,7 +6415,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-DL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6435,7 +6435,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-DNNC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6455,7 +6455,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-DP/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6475,7 +6475,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-DQ/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6495,7 +6495,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-DQL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6515,7 +6515,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-DR/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6535,7 +6535,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-DS/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6555,7 +6555,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-DT/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6575,7 +6575,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-DTR/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6583,8 +6583,8 @@
     "id": "D3A-DWM",
     "name": "Density-weighted Method",
     "tactic": "Defensive",
-    "description": "An Actvie Learning technique that uses a density estimate meta-parameter to avoid sampling sparsely populated regions of the feature space and can be based parametrically or from a parameter free model.",
-    "description_full": "An Actvie Learning technique that uses a density estimate meta-parameter to avoid sampling sparsely populated regions of the feature space and can be based parametrically or from a parameter free model.",
+    "description": "An Active Learning technique that uses a density estimate meta-parameter to avoid sampling sparsely populated regions of the feature space and can be based parametrically or from a parameter free model.",
+    "description_full": "An Active Learning technique that uses a density estimate meta-parameter to avoid sampling sparsely populated regions of the feature space and can be based parametrically or from a parameter free model.",
     "synonyms": [],
     "defends_against": [],
     "counters": [],
@@ -6595,7 +6595,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-DWM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6615,7 +6615,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-EER/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6637,7 +6637,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-EL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6659,7 +6659,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-EM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6679,7 +6679,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-EMC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6699,7 +6699,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-EST/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6719,7 +6719,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-FL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6743,7 +6743,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-FOL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6763,7 +6763,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-GAKG/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6785,7 +6785,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-GAN/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6807,7 +6807,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-GBC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6827,7 +6827,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-GBDT/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6847,7 +6847,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-GBSSL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6867,7 +6867,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-GC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6887,7 +6887,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-GM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6909,7 +6909,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-GPT/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6929,7 +6929,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-GRU/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6949,7 +6949,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-HAFBTL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6969,7 +6969,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-HBTL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -6989,7 +6989,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-HC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7009,7 +7009,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-HDC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7029,7 +7029,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-HFBTL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7049,7 +7049,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-HM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7071,7 +7071,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-HOL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7091,7 +7091,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-HT/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7111,7 +7111,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-HTL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7131,7 +7131,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-IBTL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7151,7 +7151,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-ID3/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7171,7 +7171,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-IE/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7193,7 +7193,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-IR/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7213,7 +7213,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-IS/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7221,8 +7221,8 @@
     "id": "D3A-ISG",
     "name": "Image Synthesis GAN",
     "tactic": "Defensive",
-    "description": "Image synthesis thorugh the application of Generative Adversarial Networks.",
-    "description_full": "Image synthesis thorugh the application of Generative Adversarial Networks.",
+    "description": "Image synthesis through the application of Generative Adversarial Networks.",
+    "description_full": "Image synthesis through the application of Generative Adversarial Networks.",
     "synonyms": [],
     "defends_against": [],
     "counters": [],
@@ -7233,7 +7233,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-ISG/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7253,7 +7253,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-ISSL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7273,7 +7273,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-ITITG/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7293,7 +7293,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-KCC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7313,7 +7313,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-KFCV/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7333,7 +7333,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-KMC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7353,7 +7353,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-KNN/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7375,7 +7375,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-KRCC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7395,7 +7395,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-KUR/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7415,7 +7415,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-LC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7435,7 +7435,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-LLP/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7457,7 +7457,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-LM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7477,7 +7477,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-LP/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7497,7 +7497,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-LR/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7517,7 +7517,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-LRL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7537,7 +7537,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-LSTM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7557,7 +7557,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-MA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7579,7 +7579,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-MAD/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7601,7 +7601,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-MAM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7621,7 +7621,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-MBPO/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7641,7 +7641,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-MBRL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7663,7 +7663,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-MBVI/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7683,7 +7683,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-MEA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7703,7 +7703,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-MED/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7723,7 +7723,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-MFRL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7743,7 +7743,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-ML/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7763,7 +7763,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-MML/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7783,7 +7783,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-MOD/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7791,8 +7791,8 @@
     "id": "D3A-MOM",
     "name": "Moments",
     "tactic": "Defensive",
-    "description": "With a probability distribution function, the the first moment is the expected value, the second central moment is the variance, the third standardized moment is the skewness, and the fourth standardized moment is the kurtosis.",
-    "description_full": "With a probability distribution function, the the first moment is the expected value, the second central moment is the variance, the third standardized moment is the skewness, and the fourth standardized moment is the kurtosis.",
+    "description": "With a probability distribution function, the first moment is the expected value, the second central moment is the variance, the third standardized moment is the skewness, and the fourth standardized moment is the kurtosis.",
+    "description_full": "With a probability distribution function, the first moment is the expected value, the second central moment is the variance, the third standardized moment is the skewness, and the fourth standardized moment is the kurtosis.",
     "synonyms": [],
     "defends_against": [],
     "counters": [],
@@ -7803,7 +7803,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-MOM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7823,7 +7823,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-MPC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7845,7 +7845,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-MR/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7865,7 +7865,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-MRL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7885,7 +7885,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-NBC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7905,7 +7905,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-NML/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7925,7 +7925,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-NPM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7945,7 +7945,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-NPT/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7965,7 +7965,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-NR/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -7985,7 +7985,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-NRL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8007,7 +8007,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-OWL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8027,7 +8027,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-PBC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8047,7 +8047,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-PBCC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8067,7 +8067,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-PBL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8087,7 +8087,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-PBTL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8110,7 +8110,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-PC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8132,7 +8132,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-PCA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8152,7 +8152,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-PCC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8172,7 +8172,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-PE/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8192,7 +8192,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-PG/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8214,7 +8214,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-PGG/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8222,8 +8222,8 @@
     "id": "D3A-PIX",
     "name": "Pix2Pix",
     "tactic": "Defensive",
-    "description": "Pix2Pix is based on condtional GAN architecture and are trained on paired set of images or scenes from two domains to be used for translation.",
-    "description_full": "Pix2Pix is based on condtional GAN architecture and are trained on paired set of images or scenes from two domains to be used for translation.",
+    "description": "Pix2Pix is based on conditional GAN architecture and are trained on paired set of images or scenes from two domains to be used for translation.",
+    "description_full": "Pix2Pix is based on conditional GAN architecture and are trained on paired set of images or scenes from two domains to be used for translation.",
     "synonyms": [],
     "defends_against": [],
     "counters": [],
@@ -8234,7 +8234,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-PIX/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8256,7 +8256,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-PL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8276,7 +8276,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-PM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8296,7 +8296,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-PRO/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8316,7 +8316,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-PT/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8336,7 +8336,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-QBC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8356,7 +8356,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-QL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8376,7 +8376,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-RA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8396,7 +8396,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-RAL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8416,7 +8416,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-RAN/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8436,7 +8436,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-RBTL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8456,7 +8456,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-RC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8476,7 +8476,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-RE/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8496,7 +8496,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-RF/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8516,7 +8516,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-RL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8539,7 +8539,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-RM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8559,7 +8559,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-RNN/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8579,7 +8579,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-RS/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8599,7 +8599,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SAR/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8619,7 +8619,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8641,7 +8641,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SD/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8661,7 +8661,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SEM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8683,7 +8683,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SEQ/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8703,7 +8703,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SFTL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8723,7 +8723,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SKE/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8743,7 +8743,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8763,7 +8763,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8783,7 +8783,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SOM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8803,7 +8803,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SPM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8825,7 +8825,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SR/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8847,7 +8847,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SRCC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8867,7 +8867,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SSB/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8887,7 +8887,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SSCT/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8907,7 +8907,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SSCTL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8927,7 +8927,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SSFE/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8947,7 +8947,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SSGML/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8967,7 +8967,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SSIL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -8987,7 +8987,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SSL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -9007,7 +9007,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SSML/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -9027,7 +9027,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SSPT/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -9047,7 +9047,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SSST/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -9067,7 +9067,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SSTL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -9087,7 +9087,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SSWM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -9107,7 +9107,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-STA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -9129,7 +9129,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-STY/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -9149,7 +9149,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SVD/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -9169,7 +9169,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-SVMC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -9189,7 +9189,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-TBL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -9209,7 +9209,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-TDL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -9229,7 +9229,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-TL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -9251,7 +9251,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-TM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -9271,7 +9271,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-TSA/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -9291,7 +9291,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-TSC/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -9311,7 +9311,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-TX/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -9331,7 +9331,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-UL/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -9351,7 +9351,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-UP/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -9371,7 +9371,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-US/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -9391,7 +9391,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-VAR/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -9411,7 +9411,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-VOT/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -9431,7 +9431,7 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-VR/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
@@ -9451,12 +9451,12 @@
     "inventories": [],
     "kb_reference": null,
     "reference_url": "https://d3fend.mitre.org/technique/D3A-WM/",
-    "last_verified": "2026-05-19",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   },
-  "D3F-UGPH": {
-    "id": "D3F-UGPH",
+  "D3-UGPH": {
+    "id": "D3-UGPH",
     "name": "User Group Permissions",
     "tactic": "Defensive",
     "description": "Access control where access is determined based on attributes associated with users and the objects being accessed.",
@@ -9472,8 +9472,199 @@
     "requires": [],
     "inventories": [],
     "kb_reference": "Reference-GuidetoOTSecurity",
-    "reference_url": "https://d3fend.mitre.org/technique/D3F-UGPH/",
-    "last_verified": "2026-05-19",
+    "reference_url": "https://d3fend.mitre.org/technique/D3-UGPH/",
+    "last_verified": "2026-12-14",
+    "_auto_imported": true,
+    "_intake_method": "mitre-d3fend-owl",
+    "supersedes": [
+      "D3F-UGPH"
+    ]
+  },
+  "D3-BMA": {
+    "id": "D3-BMA",
+    "name": "Bus Message Authentication",
+    "tactic": "Defensive",
+    "description": "Applies cryptographic primitives to individual bus frames to verify the sender's identity and ensure the integrity of the data payload.",
+    "description_full": "Applies cryptographic primitives to individual bus frames to verify the sender's identity and ensure the integrity of the data payload.",
+    "synonyms": [],
+    "defends_against": [],
+    "counters": [],
+    "enables": [],
+    "broader_of": [],
+    "narrower_of": [],
+    "requires": [],
+    "inventories": [],
+    "kb_reference": "Reference-ControllerAreaNetworkMessageAuthentication",
+    "reference_url": "https://d3fend.mitre.org/technique/D3-BMA/",
+    "last_verified": "2026-12-14",
+    "_auto_imported": true,
+    "_intake_method": "mitre-d3fend-owl"
+  },
+  "D3-CAA": {
+    "id": "D3-CAA",
+    "name": "Connection Attempt Analysis",
+    "tactic": "Defensive",
+    "description": "Analyzing failed connections in a network to detect unauthorized activity.",
+    "description_full": "Analyzing failed connections in a network to detect unauthorized activity.",
+    "synonyms": [
+      "Network Scan Detection"
+    ],
+    "defends_against": [],
+    "counters": [],
+    "enables": [],
+    "broader_of": [],
+    "narrower_of": [],
+    "requires": [],
+    "inventories": [],
+    "kb_reference": "Reference-DetectingNetworkReconnaissanceByTrackingIntranetDark-netCommunications_VECTRANETWORKSInc",
+    "reference_url": "https://d3fend.mitre.org/technique/D3-CAA/",
+    "last_verified": "2026-12-14",
+    "_auto_imported": true,
+    "_intake_method": "mitre-d3fend-owl"
+  },
+  "D3-CFI": {
+    "id": "D3-CFI",
+    "name": "Control Flow Integrity",
+    "tactic": "Defensive",
+    "description": "Enforcing legal control flow transfers during application process execution.",
+    "description_full": "Enforcing legal control flow transfers during application process execution.",
+    "synonyms": [],
+    "defends_against": [],
+    "counters": [],
+    "enables": [],
+    "broader_of": [],
+    "narrower_of": [],
+    "requires": [],
+    "inventories": [],
+    "kb_reference": "Reference-IntelControlEnforcementTechnology",
+    "reference_url": "https://d3fend.mitre.org/technique/D3-CFI/",
+    "last_verified": "2026-12-14",
+    "_auto_imported": true,
+    "_intake_method": "mitre-d3fend-owl"
+  },
+  "D3-EMH": {
+    "id": "D3-EMH",
+    "name": "Electromagnetic Radiation Hardening",
+    "tactic": "Defensive",
+    "description": "The application of physical and material-level design measures to electronic systems, components, or facilities to reduce their susceptibility to damage or disruption from electromagnetic threats.",
+    "description_full": "The application of physical and material-level design measures to electronic systems, components, or facilities to reduce their susceptibility to damage or disruption from electromagnetic threats.",
+    "synonyms": [
+      "EM Hardening"
+    ],
+    "defends_against": [],
+    "counters": [],
+    "enables": [],
+    "broader_of": [],
+    "narrower_of": [],
+    "requires": [],
+    "inventories": [],
+    "kb_reference": "Reference-SystemAndMethodForProvidingCertifiableElectromagneticPulseAndRFIProtection_InstantAccessNetworksLLC",
+    "reference_url": "https://d3fend.mitre.org/technique/D3-EMH/",
+    "last_verified": "2026-12-14",
+    "_auto_imported": true,
+    "_intake_method": "mitre-d3fend-owl"
+  },
+  "D3-EFA": {
+    "id": "D3-EFA",
+    "name": "Emulated File Analysis",
+    "tactic": "Defensive",
+    "description": "Emulating instructions in a file looking for specific patterns.",
+    "description_full": "Emulating instructions in a file looking for specific patterns.",
+    "synonyms": [],
+    "defends_against": [],
+    "counters": [],
+    "enables": [],
+    "broader_of": [],
+    "narrower_of": [],
+    "requires": [],
+    "inventories": [],
+    "kb_reference": "Reference-Network-levelPolymorphicShellcodeDetectionUsingEmulation",
+    "reference_url": "https://d3fend.mitre.org/technique/D3-EFA/",
+    "last_verified": "2026-12-14",
+    "_auto_imported": true,
+    "_intake_method": "mitre-d3fend-owl"
+  },
+  "D3-EHB": {
+    "id": "D3-EHB",
+    "name": "Endpoint Health Beacon",
+    "tactic": "Defensive",
+    "description": "Monitoring the security status of an endpoint by sending periodic messages with health status, where absence of a response may indicate that the endpoint has been compromised.",
+    "description_full": "Monitoring the security status of an endpoint by sending periodic messages with health status, where absence of a response may indicate that the endpoint has been compromised.",
+    "synonyms": [
+      "Endpoint Health Telemetry"
+    ],
+    "defends_against": [],
+    "counters": [],
+    "enables": [],
+    "broader_of": [],
+    "narrower_of": [],
+    "requires": [],
+    "inventories": [],
+    "kb_reference": "Reference-IntrusionDetectionUsingAHeartbeat_SophosLtd",
+    "reference_url": "https://d3fend.mitre.org/technique/D3-EHB/",
+    "last_verified": "2026-12-14",
+    "_auto_imported": true,
+    "_intake_method": "mitre-d3fend-owl"
+  },
+  "D3-RH": {
+    "id": "D3-RH",
+    "name": "Radiation Hardening",
+    "tactic": "Defensive",
+    "description": "Radiation hardening is the process of making electronic components and circuits resistant to damage or malfunction caused by high levels of ionizing radiation.",
+    "description_full": "Radiation hardening is the process of making electronic components and circuits resistant to damage or malfunction caused by high levels of ionizing radiation.",
+    "synonyms": [],
+    "defends_against": [],
+    "counters": [],
+    "enables": [],
+    "broader_of": [],
+    "narrower_of": [],
+    "requires": [],
+    "inventories": [],
+    "kb_reference": "Reference-ARadiationHardenedSARADCWithDelayBasedDualFeedbackFlipFlopsForSensorReadoutSystems",
+    "reference_url": "https://d3fend.mitre.org/technique/D3-RH/",
+    "last_verified": "2026-12-14",
+    "_auto_imported": true,
+    "_intake_method": "mitre-d3fend-owl"
+  },
+  "D3-RPA": {
+    "id": "D3-RPA",
+    "name": "Relay Pattern Analysis",
+    "tactic": "Defensive",
+    "description": "The detection of an internal host relaying traffic between the internal network and the external network.",
+    "description_full": "The detection of an internal host relaying traffic between the internal network and the external network.",
+    "synonyms": [
+      "Relay Network Detection"
+    ],
+    "defends_against": [],
+    "counters": [],
+    "enables": [],
+    "broader_of": [],
+    "narrower_of": [],
+    "requires": [],
+    "inventories": [],
+    "kb_reference": "Reference-MaliciousRelayDetectionOnNetworks_VECTRANETWORKSInc",
+    "reference_url": "https://d3fend.mitre.org/technique/D3-RPA/",
+    "last_verified": "2026-12-14",
+    "_auto_imported": true,
+    "_intake_method": "mitre-d3fend-owl"
+  },
+  "D3-SCP": {
+    "id": "D3-SCP",
+    "name": "System Configuration Permissions",
+    "tactic": "Defensive",
+    "description": "Restricting system configuration modifications to a specific user or group of users.",
+    "description_full": "Restricting system configuration modifications to a specific user or group of users.",
+    "synonyms": [],
+    "defends_against": [],
+    "counters": [],
+    "enables": [],
+    "broader_of": [],
+    "narrower_of": [],
+    "requires": [],
+    "inventories": [],
+    "kb_reference": "Reference-HowToChangeRegistryValuesOrPermissionsFromACommandLineOrAScript",
+    "reference_url": "https://d3fend.mitre.org/technique/D3-SCP/",
+    "last_verified": "2026-12-14",
     "_auto_imported": true,
     "_intake_method": "mitre-d3fend-owl"
   }

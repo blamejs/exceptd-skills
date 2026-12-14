@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.22.4 — 2026-12-14
+
+The catalogs now follow the current releases of three MITRE references: ATLAS 2026.11 (it was 2026.10), D3FEND 1.6.0 (it was 1.3.0) and CWE 5.0 (it was 4.20). The skills and playbooks that cite them are updated.
+
+**ATLAS.** 17 techniques are added, for a total of 187. Training-time poisoning is now its own technique, AML.T0147 Poison AI Model, and malicious code in a model file is AML.T0148 Embed Malicious Code in AI Artifacts. ATLAS removed AML.T0018.002 Embed Malware: use AML.T0148. AML.T0018 is now named Manipulate AI Model Artifact, and AML.T0018.000 is now Modify AI Model Weights. If your own rules use AML.T0018 or AML.T0018.000 for training-time poisoning, change them to AML.T0147.
+
+**D3FEND.** Nine techniques are added, for a total of 466. User Group Permissions changes its id from D3F-UGPH to D3-UGPH.
+
+**CWE.** Names, abstractions, view memberships and the 2024 and 2025 Top 25 ranks match CWE 5.0. CWE 5.0 removed common names such as "SQL Injection" and "Path Traversal" from the official names, so they are now listed in `synonyms`. If you match on CWE names, switch to the CWE id or also read `synonyms`. CWE-266 now has its correct name, Incorrect Privilege Assignment.
+
+- CWE-1305 is removed from the catalog, because that id is a CWE view and not a weakness. It has no replacement.
+- CWE-377 and CWE-613 are deprecated in CWE 5.0. Both still resolve, and no skill or playbook cites them. Use CWE-378, CWE-379 or CWE-59 for temporary files, and CWE-1463 or CWE-1464 for session expiration.
+- The cryptography playbooks no longer cite CWE-310, a grouping that MITRE prohibits for vulnerability mapping. They still cite CWE-326 and CWE-327.
+- CVE-2015-1769 now maps to CWE-59 instead of CWE-264.
+
+`exceptd refresh` now also reports a new release of D3FEND or CWE. Before, it compared only the ATLAS and ATT&CK versions. A version that it cannot read is counted as an error.
+
 ## 0.22.3 — 2026-12-14
 
 Security fix for Windows: exceptd no longer runs a program from the directory it is started in. `exceptd run`, `discover` and the collectors start `git`, `where`, `openssl` and similar tools by name, and Windows looks in the current directory before `PATH`. A scanned repository that contained a file such as `git.exe` could therefore run its own code with your permissions. Every earlier version is affected on Windows; Linux and macOS are not. Upgrade before you scan a repository you do not trust. If you cannot upgrade, set the environment variable `NoDefaultCurrentDirectoryInExePath=1`. exceptd now starts these programs by their full path from `PATH`, and it skips relative entries of `PATH`.

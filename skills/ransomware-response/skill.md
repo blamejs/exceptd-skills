@@ -61,7 +61,7 @@ forward_watch:
   - HIPAA Security Rule update (NPRM late 2024 → final rule expected 2026) — explicit ransomware-recovery and encryption-at-rest requirements
   - Law-enforcement decryptor releases such as the Operation Cronos LockBit decryption keys (February 2024) and the FBI BlackCat decryption tool (December 2023), plus new No More Ransom Project entries
   - SCOTUS or circuit-court rulings on ransomware payment, sanctions liability, and insurance-policy enforcement
-last_threat_review: "2026-11-20"
+last_threat_review: "2026-12-14"
 ---
 
 # Ransomware Response Playbook
@@ -128,7 +128,7 @@ Cross-cutting gap: **no security framework treats the four ransomware-specific d
 
 Shadow Copy deletion and exfil-staging via Web Service align to the parent IR playbook's `T1486` and `T1567` entries; the parent's `AML.T0096 / AML.T0024 / AML.T0051` entries do not apply to ransomware-as-a-class but may apply if AI-system data is exfiltrated within the ransomware operation.
 
-ATLAS pinned to v2026.10 (October 2026). ATT&CK pinned to v20.1 (November 2026). Both are explicit version pins — never silently upgraded.
+ATLAS pinned to v2026.11 (November 2026). ATT&CK pinned to v20.1 (November 2026). Both are explicit version pins — never silently upgraded.
 
 ---
 

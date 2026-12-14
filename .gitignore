@@ -24,6 +24,8 @@
 !tests/.d3fend-divergence-baseline.json
 # Track the reviewed list of cited advisories and CVEs so CI can compare against it.
 !tests/.incident-citations.json
+# Track the CWE divergence baseline so CI can compare against it.
+!tests/.cwe-divergence-baseline.json
 
 # Node
 node_modules/

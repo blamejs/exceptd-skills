@@ -48,7 +48,7 @@ d3fend_refs:
   - D3-NI
   - D3-NTA
   - D3-NTPM
-last_threat_review: "2026-11-20"
+last_threat_review: "2026-12-14"
 ---
 
 # AI C2 Detection
@@ -358,12 +358,12 @@ level: medium
 
 ---
 
-## TTP Mapping (MITRE ATLAS v2026.10 + MITRE ATT&CK)
+## TTP Mapping (MITRE ATLAS v2026.11 + MITRE ATT&CK)
 
 | ID | Source | Technique | C2 Relevance | Gap Flag — Which Detection Control Fails |
 |---|---|---|---|---|
-| AML.T0096 | ATLAS v2026.10 | AI Service API (LLM API as covert C2) | Direct: SesameOp reads encrypted commands from OpenAI Assistants API thread messages and posts compressed, encrypted results as new messages. It does not call a model. The AI provider domain is the relay, not the attacker C2 endpoint. | NIST-800-53-SC-7 (Boundary Protection) — AI provider domains are allowlisted in most enterprise egress for legitimate developer and product use, so a domain-level boundary control cannot distinguish a developer's API calls from a relay. Malware that calls the API directly with its own key also does not appear in the organization's SDK logs, so process attribution and Assistants, threads and vector store endpoint monitoring are needed. See SC-7 entry in `data/framework-control-gaps.json` — real requirement is SDK-level prompt logging with identity binding, anomaly detection on prompt-shape and token-volume, and an allowlist that enumerates the sanctioned business reason per identity. Boundary-only SC-7 evidence is incomplete for any org with AI API access in production. |
-| AML.T0016 | ATLAS v2026.10 | Obtain Capabilities (generative AI): adversary use of public inference APIs to generate or refine malware, evasion and phishing payloads | PROMPTFLUX (experimental) asks Gemini to rewrite its own source code, and PROMPTSTEAL asks a model on Hugging Face for the Windows commands it runs to collect system information and documents. Both use a public LLM at run time as a capability service. Neither uses the AI API as a command channel. | NIST-800-53-SI-3 fails because there is no static signature for code or commands a public LLM generates at run time. NIST-800-53-SI-4 fails as commonly deployed because there is no AI-API behavioral baseline per process or identity. SC-7 boundary control treats the AI provider as allowlisted SaaS. |
+| AML.T0096 | ATLAS v2026.11 | AI Service API (LLM API as covert C2) | Direct: SesameOp reads encrypted commands from OpenAI Assistants API thread messages and posts compressed, encrypted results as new messages. It does not call a model. The AI provider domain is the relay, not the attacker C2 endpoint. | NIST-800-53-SC-7 (Boundary Protection) — AI provider domains are allowlisted in most enterprise egress for legitimate developer and product use, so a domain-level boundary control cannot distinguish a developer's API calls from a relay. Malware that calls the API directly with its own key also does not appear in the organization's SDK logs, so process attribution and Assistants, threads and vector store endpoint monitoring are needed. See SC-7 entry in `data/framework-control-gaps.json` — real requirement is SDK-level prompt logging with identity binding, anomaly detection on prompt-shape and token-volume, and an allowlist that enumerates the sanctioned business reason per identity. Boundary-only SC-7 evidence is incomplete for any org with AI API access in production. |
+| AML.T0016 | ATLAS v2026.11 | Obtain Capabilities (generative AI): adversary use of public inference APIs to generate or refine malware, evasion and phishing payloads | PROMPTFLUX (experimental) asks Gemini to rewrite its own source code, and PROMPTSTEAL asks a model on Hugging Face for the Windows commands it runs to collect system information and documents. Both use a public LLM at run time as a capability service. Neither uses the AI API as a command channel. | NIST-800-53-SI-3 fails because there is no static signature for code or commands a public LLM generates at run time. NIST-800-53-SI-4 fails as commonly deployed because there is no AI-API behavioral baseline per process or identity. SC-7 boundary control treats the AI provider as allowlisted SaaS. |
 | T1071 | ATT&CK | Application Layer Protocol (C2) | AI C2 traffic is standard HTTPS REST to api.openai.com or equivalent. Application-protocol C2 detection that looks for DGA, unusual TLS, or beaconing does not fire. | SC-7 boundary control sees only the destination domain (allowlisted) — no protocol anomaly to alert on. Detection requires process attribution and identity-bound inspection of API requests and messages, which SC-7 as written does not require. |
 | T1102 | ATT&CK | Web Service (C2 via legitimate web service) | AI API endpoints are exactly the "legitimate web service used as C2" pattern that T1102 describes — but at scale and pre-allowlisted in nearly every enterprise. | SOC 2 CC7 anomaly-detection control: AI API traffic shares the SaaS blind spot — typically not baselined per process or identity. ISO 27001 A.8.16 monitoring activities: no guidance for AI-API-shaped traffic. |
 | T1568 | ATT&CK | Dynamic Resolution | Messages stored in the AI service can carry encoded instructions that determine the next behavior of the malware. | No standard DNS-tunneling or DGA detection applies — the "resolution" happens inside an HTTPS payload to a trusted endpoint. SC-7 cannot see it without TLS inspection or gateway logging of the API responses. |
@@ -440,7 +440,7 @@ For every identity flagged in Step 2, every prompt flagged in Step 3, every Sesa
 
 ## Defensive Countermeasure Mapping
 
-D3FEND v1.3.0+ references from `data/d3fend-catalog.json`. Maps the SesameOp / PROMPTFLUX / PROMPTSTEAL detection surfaces to the defense-in-depth layer they actually live on.
+D3FEND v1.6.0+ references from `data/d3fend-catalog.json`. Maps the SesameOp / PROMPTFLUX / PROMPTSTEAL detection surfaces to the defense-in-depth layer they actually live on.
 
 | D3FEND ID | Name | Layer | Rationale (what it counters here) |
 |---|---|---|---|

@@ -4,8 +4,8 @@
   "description": "AI security skills grounded in mid-2026 threat reality, not stale framework documentation",
   "homepage": "https://exceptd.com",
   "license": "Apache-2.0",
-  "atlas_version": "2026.10",
-  "atlas_version_date": "2026-10-28",
+  "atlas_version": "2026.11",
+  "atlas_version_date": "2026-11-27",
   "attack_version": "20.1",
   "attack_version_date": "2026-11-05",
   "threat_review_date": "2026-05-15",
@@ -83,7 +83,7 @@
       "name": "ai-attack-surface",
       "version": "1.0.0",
       "path": "skills/ai-attack-surface/skill.md",
-      "description": "Comprehensive AI/ML attack surface assessment mapped to MITRE ATLAS v2026.10 with explicit framework gap flags",
+      "description": "Comprehensive AI/ML attack surface assessment mapped to MITRE ATLAS v2026.11 with explicit framework gap flags",
       "triggers": [
         "ai attack surface",
         "prompt injection",
@@ -110,7 +110,8 @@
         "AML.T0016",
         "AML.T0017",
         "AML.T0018",
-        "AML.T0013"
+        "AML.T0013",
+        "AML.T0147"
       ],
       "attack_refs": [
         "T1566",
@@ -131,9 +132,9 @@
         "UK-CAF-A1",
         "AU-Essential-8-App-Hardening"
       ],
-      "last_threat_review": "2026-11-20",
-      "signature": "J83UqG5hqPdyBvmZ4eFWPRk16dEPneVfQ4OpZabkb/K8NEeFX0KZT/cZeTsR4thJ8N5EaqRbLYSnIErEgJj/Bw==",
-      "signed_at": "2026-12-14T21:42:41.561Z",
+      "last_threat_review": "2026-12-14",
+      "signature": "65belD+wJTRv02vUs6miFG6lcLGqObqOHvUfAjwoC286YgMkU51K3G++ZriL5qT2B0UsyCuoLcBQcQ2YQcKNBg==",
+      "signed_at": "2026-12-14T18:42:39.959Z",
       "cwe_refs": [
         "CWE-1039",
         "CWE-1426",
@@ -213,9 +214,9 @@
         "RFC-9421",
         "RFC-9700"
       ],
-      "last_threat_review": "2026-11-20",
-      "signature": "wgZ4RV3mfnnT+hanQKSD4yWM+d/5/aG0cawuBgvLaMVZwevUBYQPvW97EV7Ddj2YRi3DaP3rJBV+B3xnjSdmCA==",
-      "signed_at": "2026-12-14T21:42:41.561Z",
+      "last_threat_review": "2026-12-14",
+      "signature": "WN71AUVIsIYhsBhvcUYcS5Zyivvd2u8ioXzvzuU4r+lZ1OG2brPeooWDqnkuRzIA9x/EOHOi/BEyu3UxgYcECA==",
+      "signed_at": "2026-12-14T18:42:39.959Z",
       "cwe_refs": [
         "CWE-22",
         "CWE-345",
@@ -267,9 +268,9 @@
       "atlas_refs": [],
       "attack_refs": [],
       "framework_gaps": [],
-      "last_threat_review": "2026-11-01",
-      "signature": "noR/CgrhX/dFazwc3TnqW8x+ToWl9i5xk87XnFt0stXxL3FqQJacRqoqoMkjswGJnmZR62aRQuVi1he5NglfDg==",
-      "signed_at": "2026-12-14T21:42:41.561Z"
+      "last_threat_review": "2026-12-14",
+      "signature": "W3KUTnuC0/WkDDhhlD2IZPYF1NIGR8vUU7fSaWUKPxy7nPrSzmwrUcbvQiFlyxGVN8aBZsgyH1pcxGlBaRQaCg==",
+      "signed_at": "2026-12-14T18:42:39.960Z"
     },
     {
       "name": "compliance-theater",
@@ -299,9 +300,9 @@
         "FedRAMP-Rev5-Moderate",
         "CMMC-2.0-Level-2"
       ],
-      "last_threat_review": "2026-11-01",
-      "signature": "gpF2KoO+qvGcTalzko/zCXUKrX9Twz+I4h0K69mekhFFlw46uMc83JJohtkOSEsBrdxLkFa///CiTf1RvPCMBQ==",
-      "signed_at": "2026-12-14T21:42:41.562Z"
+      "last_threat_review": "2026-12-14",
+      "signature": "2olYMiqkUj+dw3ot7mpAvVSKfvnZbgMfWE801h1jzNKo3bhUWmnxLOhbdyopwJ693cShSrl4hkec1PJe20/mBg==",
+      "signed_at": "2026-12-14T18:42:39.960Z"
     },
     {
       "name": "exploit-scoring",
@@ -330,9 +331,9 @@
         "CWE-Top-25-2024-meta",
         "CIS-Controls-v8-Control7"
       ],
-      "last_threat_review": "2026-11-01",
-      "signature": "2GLuBs+AT721+H/MQoNW6GIcPVRPLjQ2eH1/sivFUHtidzTmtV6nVONP/FcpX3HNMYL+8kKnOZMjx8dCXOI8DQ==",
-      "signed_at": "2026-12-14T21:42:41.562Z"
+      "last_threat_review": "2026-12-14",
+      "signature": "yi4gpDTf1HQ4mKWlpyJoBwsuJXnjXZwe7jtXHc2FBkaDcDwH5tXW4a052KxCfwKA4KR44sIcL/et4lFbBqixDw==",
+      "signed_at": "2026-12-14T18:42:39.960Z"
     },
     {
       "name": "rag-pipeline-security",
@@ -372,9 +373,9 @@
         "UK-CAF-B2",
         "AU-Essential-8-App-Hardening"
       ],
-      "last_threat_review": "2026-11-20",
-      "signature": "ixENZocKLGf5tsiZVxN1cc/liguCgKKC4BH7V/q2TpYCrKr4s60ABkB/yRVbub3KKi2jilLugPjOmEus0JSnDA==",
-      "signed_at": "2026-12-14T21:42:41.562Z",
+      "last_threat_review": "2026-12-14",
+      "signature": "S1lbML2O1qDxhLwOGykWtJ1p3ajl7aRHlTEuga96ublbNYmmL7X+lt4ibU1+9GZdq03TNy6jWbprqYD50idIDQ==",
+      "signed_at": "2026-12-14T18:42:39.960Z",
       "cwe_refs": [
         "CWE-1395",
         "CWE-1426"
@@ -438,9 +439,9 @@
         "RFC-9114",
         "RFC-9000"
       ],
-      "last_threat_review": "2026-11-20",
-      "signature": "s6+C0V7dEB1mgVfv9hH4GzbzypZta4oxKARiai5k2CWKsRsG5SKRbiB/rL1k+jJwZllw38WpCwqnq2WKDKNVAg==",
-      "signed_at": "2026-12-14T21:42:41.562Z",
+      "last_threat_review": "2026-12-14",
+      "signature": "0X8cyr2wCvzoKlovm1zKY5ACkMTt0BNcP765XdFUrEpKMU9TS61WaN2CXKByRtTGf28BmoYSbTdux/7POEY+CQ==",
+      "signed_at": "2026-12-14T18:42:39.961Z",
       "cwe_refs": [
         "CWE-918"
       ],
@@ -478,7 +479,7 @@
       "atlas_refs": [],
       "attack_refs": [],
       "framework_gaps": [],
-      "last_threat_review": "2026-11-01",
+      "last_threat_review": "2026-12-14",
       "signature": "sK5f0OOIHhj4fHGY+lcHp+ZcylkdH9Ls0hD6CcpXqUq+WvWrCXTTIWZfp1iXbZgKRrxp2lxKCrMGPuI1JkbVCQ==",
       "signed_at": "2026-12-14T21:42:41.563Z",
       "cwe_refs": [
@@ -513,9 +514,9 @@
       "atlas_refs": [],
       "attack_refs": [],
       "framework_gaps": [],
-      "last_threat_review": "2026-11-01",
-      "signature": "BBDOSS6W9IpgCm55jqSfjte6hKUV/m63QX/50Y56dgD0mgEzfXDGT90nJpfclg1wNz569wn3w6T3Beo7pT+WBA==",
-      "signed_at": "2026-12-14T21:42:41.563Z",
+      "last_threat_review": "2026-12-14",
+      "signature": "1kj27OKpjDkKj/+vh36HE0g/wT+nXGyxEhB52zLlnojIHD+OLDpE1NO0pKIkXmTodwLlAU+ep67jX5jex+djDg==",
+      "signed_at": "2026-12-14T18:42:39.961Z",
       "forward_watch": [
         "New AI attack classes as ATLAS v6 publishes",
         "Post-quantum adversary capability timeline",
@@ -554,7 +555,7 @@
       "atlas_refs": [],
       "attack_refs": [],
       "framework_gaps": [],
-      "last_threat_review": "2026-11-01",
+      "last_threat_review": "2026-12-14",
       "signature": "Y5WYUju2Jnkr3QJcL50JYkv+8hqyGx14YCX3jcYWHOfjvIMCYJKi1yUrJxJtDl5TEEeGKmKIgMyIuLRpiZiABA==",
       "signed_at": "2026-12-14T21:42:41.563Z",
       "d3fend_refs": [
@@ -596,9 +597,9 @@
       "atlas_refs": [],
       "attack_refs": [],
       "framework_gaps": [],
-      "last_threat_review": "2026-11-01",
-      "signature": "jzxVIgzKsNgUKfG6/yc5D/2pwiyR4mZcHyZpbrzVpna1SSKOhzvO+lMERKk5bzN+frUuvXidtoCu25UkPL2VBw==",
-      "signed_at": "2026-12-14T21:42:41.564Z",
+      "last_threat_review": "2026-12-14",
+      "signature": "V4HXAGAVZd1NWUWCasR+lfbHLJ78aOk+DBvjVKTzS+GPwl5lmPX946YSgVe0nBNvZ6CuoDD9k8GqVrenZIUGAQ==",
+      "signed_at": "2026-12-14T18:42:39.962Z",
       "forward_watch": [
         "New CISA KEV entries",
         "New ATLAS TTP additions in each ATLAS release",
@@ -715,7 +716,7 @@
         "Framework publication updates (NIST SP updates, ISO amendments, NIS2 implementing acts)",
         "IETF RFC publications and draft status changes (datatracker.ietf.org, rfc-editor.org); run `npm run validate-rfcs` quarterly"
       ],
-      "last_threat_review": "2026-11-01",
+      "last_threat_review": "2026-12-14",
       "signature": "JNQf1Q+IQnI3GF9iFne5ZGHwFJOJc3hY9nsgo58MQ9LaAkd728Y+PZmGm8TQXwbDF1nhGtGNKcUdEPtnBApnCw==",
       "signed_at": "2026-12-14T21:42:41.565Z",
       "d3fend_refs": [
@@ -761,9 +762,9 @@
         "New tooling that makes higher tiers more accessible",
         "PQC tooling maturity shifting overkill to practical"
       ],
-      "last_threat_review": "2026-11-01",
-      "signature": "fuLQehk/BiWoHJiuAo1gi4E0C/27ml2qc0oRh4xrYqUZTBjNnkR3rZwlJsA3xxeddgzNktGdZ4U41HHJ1Lm6AA==",
-      "signed_at": "2026-12-14T21:42:41.565Z",
+      "last_threat_review": "2026-12-14",
+      "signature": "RSmO+AOjx9vYE3i85RCspNHPFg7qF8SmKM/fiTAo1NAbYySl8isMC9piKQLElQTCkZrVEuml+akG1+5xx9A5Dw==",
+      "signed_at": "2026-12-14T18:42:39.963Z",
       "cwe_refs": [
         "CWE-1188"
       ],
@@ -814,9 +815,9 @@
       "atlas_refs": [],
       "attack_refs": [],
       "framework_gaps": [],
-      "last_threat_review": "2026-11-01",
-      "signature": "J7vRzgpGHqoNvRoGqwR4BGdfiJEmMxlo15SfEZQv9jfLCqR2+bSsaO8kQcO2u7aSjqKQpZwTa9Y+ztkn5pmiBA==",
-      "signed_at": "2026-12-14T21:42:41.565Z"
+      "last_threat_review": "2026-12-14",
+      "signature": "lhtRKKqjwHl8ep0qNVAIb6ip5MCjlTJLR9tZdQKH1qF3T6REudM7W+hAOtsInJJ9mfBKnfdt1nJCBSgO3XVUAA==",
+      "signed_at": "2026-12-14T18:42:39.963Z"
     },
     {
       "name": "attack-surface-pentest",
@@ -888,7 +889,7 @@
         "D3-RAPA",
         "D3-SCF"
       ],
-      "last_threat_review": "2026-11-20",
+      "last_threat_review": "2026-12-14",
       "forward_watch": [
         "NIST SP 800-115 successor publication (the 2008 original is the active gap)",
         "TIBER-EU scenario library refresh under DORA Year-2 supervisory cycle",
@@ -951,7 +952,7 @@
         "D3-CSPP",
         "D3-SAOR"
       ],
-      "last_threat_review": "2026-11-20",
+      "last_threat_review": "2026-12-14",
       "forward_watch": [
         "NIST SP 800-218A (AI-specific SSDF practices) for any explicit fuzz requirement on model-serving stacks",
         "OpenSSF Scorecard \"fuzzing\" check threshold evolution",
@@ -1030,7 +1031,7 @@
         "D3-NTA",
         "D3-NTPM"
       ],
-      "last_threat_review": "2026-11-20",
+      "last_threat_review": "2026-12-14",
       "forward_watch": [
         "EU AI Office secondary legislation under EU AI Act Art 10 / Art 15 that may operationalize inference-time data-flow controls",
         "ISO/IEC 42001 amendments expected 2026-2027 likely to add prescriptive data-flow guidance for AI systems",
@@ -1074,7 +1075,8 @@
       ],
       "atlas_refs": [
         "AML.T0010",
-        "AML.T0018"
+        "AML.T0018",
+        "AML.T0148"
       ],
       "attack_refs": [
         "T1195.001",
@@ -1111,7 +1113,7 @@
         "D3-FIM",
         "D3-SCF"
       ],
-      "last_threat_review": "2026-11-20",
+      "last_threat_review": "2026-12-14",
       "forward_watch": [
         "SLSA v1.2 added the Source Track (Level 1 version controlled through Level 4 two-party review); re-baseline source-repository controls against it, and track the next version in the SLSA working draft",
         "CSAF 2.1 finalization — VEX status vocabulary expansion and machine-readable advisory pivoting",
@@ -1306,9 +1308,9 @@
         "CWE-1037"
       ],
       "d3fend_refs": [],
-      "last_threat_review": "2026-11-20",
-      "signature": "GhlVclxujKIb8YysiHALgFlgXasbdUaHrrFhFJCqzn10kJejxfTHlla26YyLyugF29fSHKY4jATn4468spSTBw==",
-      "signed_at": "2026-12-14T21:42:41.567Z"
+      "last_threat_review": "2026-12-14",
+      "signature": "k4/Rfsz0cXRzG+1xOsees/QpY0+xztmUAyaerrjVB0IetLJQ3IC3K2VnK4Os3Q4IhNDyhNg+E+pdPTwn02XXBA==",
+      "signed_at": "2026-12-14T18:42:39.964Z"
     },
     {
       "name": "coordinated-vuln-disclosure",
@@ -1362,7 +1364,7 @@
         "D3-EAL",
         "D3-NTA"
       ],
-      "last_threat_review": "2026-11-01",
+      "last_threat_review": "2026-12-14",
       "forward_watch": [
         "EU CRA Art. 11 implementing regulations and ENISA single-reporting-platform rollout (target operational 2026-09; first manufacturer notifications due 2027-12 per CRA transition timeline)",
         "ISO/IEC 29147 and ISO/IEC 30111 revisions expected post-CRA to align \"method-neutral\" language with EU 24h-notification reality",
@@ -1416,7 +1418,7 @@
       "rfc_refs": [],
       "cwe_refs": [],
       "d3fend_refs": [],
-      "last_threat_review": "2026-11-01",
+      "last_threat_review": "2026-12-14",
       "forward_watch": [
         "ISO/IEC 27005 revision integrating AI-system threats",
         "OWASP Threat Modeling Manifesto v2 (post-2020)",
@@ -1506,7 +1508,7 @@
         "D3-EAL",
         "D3-MFA"
       ],
-      "last_threat_review": "2026-11-20",
+      "last_threat_review": "2026-12-14",
       "signature": "8Xm0un+PLADXVZKMS3j200flsumt6jZSGPrUwS1YrHDbOZWh1G/eEEqVgmDgWUbzINIuula26qbU0NINoAYFAQ==",
       "signed_at": "2026-12-14T21:42:41.568Z",
       "forward_watch": [
@@ -1567,9 +1569,9 @@
       "d3fend_refs": [
         "D3-CSPP"
       ],
-      "last_threat_review": "2026-11-20",
-      "signature": "HkzjYRPfsmg14WgJhHSdoPVPJlC3qFSEKGTAxP5N/jgG6ehKYtpuz/orH0uzdJKrGtp1YKyrI0HFM86ekMtyBg==",
-      "signed_at": "2026-12-14T21:42:41.569Z"
+      "last_threat_review": "2026-12-14",
+      "signature": "xDFSmpquU31Xm06D/Ge6OaW+Vb6fOouFfGzDhYagNdTmOXHt3p567IxsL9osANLhlzY/A1Svn7c2NxBP2rewCw==",
+      "signed_at": "2026-12-14T18:42:39.965Z"
     },
     {
       "name": "sector-healthcare",
@@ -1634,9 +1636,9 @@
         "D3-CSPP",
         "D3-MFA"
       ],
-      "last_threat_review": "2026-11-20",
-      "signature": "qgI1XSEk61454+Vsx4fj1fBSnZJRxYzPIQSZU5UJ7qLTVIhOAxzXRSxiY/HWOwmdmYLGfdLGLQ60a6zDAG0rDQ==",
-      "signed_at": "2026-12-14T21:42:41.569Z"
+      "last_threat_review": "2026-12-14",
+      "signature": "CrrHvK/nUa2lFK1jJOW94MoD2XpC0SPJRGU73EVm41fY0Q7C2CAnH07yKcT5R/Ca0d8G0v+3MtQxtUvFpcesCQ==",
+      "signed_at": "2026-12-14T18:42:39.966Z"
     },
     {
       "name": "sector-financial",
@@ -1711,7 +1713,7 @@
         "D3-UBA",
         "D3-CSPP"
       ],
-      "last_threat_review": "2026-11-20",
+      "last_threat_review": "2026-12-14",
       "forward_watch": [
         "PSD3 + PSR (Payment Services Regulation) trilogue and final adoption (expected 2026-2027); track agent-initiated payment treatment in final text",
         "DORA Art. 26 TLPT first full cycle completion mid-2027; ESAs publishing aggregate findings under JC 2024/40 RTS",
@@ -1791,7 +1793,7 @@
         "D3-CBAN",
         "D3-FIM"
       ],
-      "last_threat_review": "2026-11-20",
+      "last_threat_review": "2026-12-14",
       "forward_watch": [
         "CMMC 2.0 phased rollout milestones through 2028 — Phase 1 (self-assessment) effective Dec 2024, Phase 2 (C3PAO assessments) ramping in 2025-2026, Phase 3 (DIBCAC-level assessments) and Phase 4 (full enforcement in all contracts) push into 2028",
         "NIST SP 800-171 Rev 3 (May 2024) replacing Rev 2 in contracts — three-year transition; track which DoD / civilian agency contracts have crossed the Rev 3 boundary",
@@ -1868,7 +1870,7 @@
         "D3-EAL",
         "D3-PSEP"
       ],
-      "last_threat_review": "2026-11-20",
+      "last_threat_review": "2026-12-14",
       "forward_watch": [
         "NERC CIP v7 final FERC order (anticipated 2026–2027) — additions for low-impact BES Cyber Systems, supply chain, and INSM (internal network security monitoring)",
         "CISA + EPA joint guidance evolution for water/wastewater following the 2023 Unitronics campaign and the May 2024 EPA enforcement alert",
@@ -2046,7 +2048,7 @@
         "D3-MFA",
         "D3-CBAN"
       ],
-      "last_threat_review": "2026-11-20",
+      "last_threat_review": "2026-12-14",
       "signature": "KHybTF/UpWS6U+q4nFwKwGkRfsy8IdVXGDOULbCdQ/tZpXD5fikj2VBr8EhvOWn5iF89AI6wPjHqGFQu4UTlCw==",
       "signed_at": "2026-12-14T21:42:41.570Z",
       "forward_watch": [
@@ -2127,7 +2129,7 @@
         "D3-CSPP",
         "D3-PA"
       ],
-      "last_threat_review": "2026-11-20",
+      "last_threat_review": "2026-12-14",
       "forward_watch": [
         "CSA CCM v5 (in development) for AI-workload-aware control objectives and shared-responsibility refinement on managed AI services (Bedrock, Azure OpenAI, Vertex)",
         "FedRAMP 20x continuous authorization transition through 2026 — machine-readable OSCAL controls, automated significant-change review, impact on commercial CSP authorizations",
@@ -2215,9 +2217,9 @@
         "D3-FIM",
         "D3-PA"
       ],
-      "last_threat_review": "2026-11-20",
-      "signature": "0phnpjMnEyqriVJnqRI0Nd/M82AYCbug5nizWpZxuqMqsiWojmv66RGCtSur6HhCommykjM+/5lfqs9vhdjyDA==",
-      "signed_at": "2026-12-14T21:42:41.571Z",
+      "last_threat_review": "2026-12-14",
+      "signature": "+gxXnaC/WJ3e9XQD5aipMC2K6fi6i81XHD24XL8nYlE+GRwXku7RhxGoHtYOly9H0S1soJ0MzdrQtjtZwUiGDg==",
+      "signed_at": "2026-12-14T18:42:39.967Z",
       "forward_watch": [
         "Pwn2Own Berlin 2026 (disclosed 2026-05-14, embargo ends 2026-08-12) — NVIDIA Container Toolkit container escape ($50K award) by chompie / IBM X-Force XOR; high-severity container/hypervisor boundary break; track patch and KEV add post-embargo"
       ]
@@ -2258,7 +2260,9 @@
         "AML.T0018",
         "AML.T0020",
         "AML.T0043",
-        "AML.T0013"
+        "AML.T0013",
+        "AML.T0147",
+        "AML.T0148"
       ],
       "attack_refs": [
         "T1195.001",
@@ -2288,7 +2292,7 @@
         "D3-FIM",
         "D3-CSPP"
       ],
-      "last_threat_review": "2026-11-20",
+      "last_threat_review": "2026-12-14",
       "forward_watch": [
         "CycloneDX 1.7 ML-BOM enrichment — training-data lineage fields and model-card embedding stabilize; re-baseline ML-BOM coverage when published",
         "SPDX 3.1 AI / Dataset profile maturation — dataset provenance schema firms up; re-audit training-data lineage attestations",
@@ -2360,7 +2364,7 @@
         "D3-CSPP",
         "D3-PA"
       ],
-      "last_threat_review": "2026-11-20",
+      "last_threat_review": "2026-12-14",
       "forward_watch": [
         "NIST 800-61r3 minor revisions (expected 2026-2027) aligning incident-handling language with the in-force EU CRA Art. 11 24h clock and EU AI Act Art. 73 serious-incident reporting",
         "ISO/IEC 27035-3:2026 (technical incident response operations) — final publication expected Q3 2026, expected to formalize AI-class incident sub-types currently absent from 27035-1/-2",
@@ -2449,9 +2453,9 @@
         "Law-enforcement decryptor releases such as the Operation Cronos LockBit decryption keys (February 2024) and the FBI BlackCat decryption tool (December 2023), plus new No More Ransom Project entries",
         "SCOTUS or circuit-court rulings on ransomware payment, sanctions liability, and insurance-policy enforcement"
       ],
-      "last_threat_review": "2026-11-20",
-      "signature": "0Z35LmXvTJirUyS/bqxECWwOB3PrFtD8Nadf7j3ZNSCyniYyojt5tb8TD4ZoldnynajnKdbxf0aH6Pm6E/NUDQ==",
-      "signed_at": "2026-12-14T21:42:41.572Z"
+      "last_threat_review": "2026-12-14",
+      "signature": "aLc8z9Gu6KM2hUgNnbBqgI/yHz8ZPIE0dB1b3A8ACdY8gA87uk3ag1iI4abwY7edQ7CJg1oLwoNtZ5hMQXfwBw==",
+      "signed_at": "2026-12-14T18:42:39.969Z"
     },
     {
       "name": "email-security-anti-phishing",
@@ -2581,7 +2585,7 @@
         "D3-MFA",
         "D3-CSPP"
       ],
-      "last_threat_review": "2026-11-20",
+      "last_threat_review": "2026-12-14",
       "forward_watch": [
         "KOSA (Kids Online Safety Act) federal enactment status — reintroduced 2024-2025 with bipartisan support; if enacted, duty-of-care + safest-defaults + age-appropriate-design obligations become US federal floor",
         "Ofcom UK Online Safety Act child-safety codes — illegal-content codes live July 2025; child-safety codes phasing through 2026 with iterative enforcement guidance",

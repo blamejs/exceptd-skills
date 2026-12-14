@@ -31,6 +31,8 @@ atlas_refs:
   - AML.T0020
   - AML.T0043
   - AML.T0013
+  - AML.T0147
+  - AML.T0148
 attack_refs:
   - T1195.001
   - T1565
@@ -61,7 +63,7 @@ forward_watch:
   - SLSA working draft (slsa.dev/spec/draft): v1.2 defines only the Build and Source Tracks, with no model-provenance or training-run track; re-baseline ML pipeline coverage if a later version adds one
   - EU AI Act high-risk technical-file implementing acts (2026-2027) — operational requirements for Article 10 / 13 / 15 documentation may pin ML-BOM or model-signing
   - MITRE ATLAS release 2026.06 (June 2026) added AML.T0113 (Steal Web Session Cookie), AML.T0091.001 (Use Alternate Authentication Material: Web Session Cookie) and AML.T0114 (AI Service Web Interface) to release 2026.05 and removed no technique ids. Earlier releases shipped the AML.T0010 sub-technique expansion and the agentic-AI techniques this forecast tracked ("Publish Poisoned AI Agent Tool", "Escape to Host"). Forward watch: subsequent monthly ATLAS releases, for updates to agentic-AI TTPs and MLOps-pipeline-specific techniques
-last_threat_review: "2026-11-20"
+last_threat_review: "2026-12-14"
 discovery_mode: "standalone"  # operator-reached via `exceptd brief mlops-security` or `exceptd ask`; not chained into any playbook's direct.skill_chain by design
 ---
 
@@ -111,12 +113,14 @@ This skill is distinct from `rag-pipeline-security` (which is retrieval-side of 
 
 ## TTP Mapping
 
-Descriptions sourced from `data/atlas-ttps.json` (ATLAS v2026.10, released 2026-10-28).
+Descriptions sourced from `data/atlas-ttps.json` (ATLAS v2026.11, released 2026-11-27).
 
 | ATLAS / ATT&CK ID | Technique | MLOps Lifecycle Stage | Gap |
 |---|---|---|---|
 | AML.T0010 | ML Supply Chain Compromise (sub-techniques: GPU Firmware, ML Framework, Model Repository, MCP Server) | Cross-cutting — touches every ingestion point: dependencies in training environment (AML.T0010.001), model pulls from Hugging Face / vendor registries (AML.T0010.002), MCP plugins in dev tooling (AML.T0010.003) | No framework mandates registry-side cryptographic verification of all ingested artifacts; the SLSA-style attestation chain for ML artifacts is draft, not required |
-| AML.T0018 | Manipulate AI Model (sub-techniques: Poison Training Data, Trojan Model via direct weight manipulation, Federated Learning Poisoning) | Training pipeline and post-training tampering — adversary modifies weights either through poisoned training data persisted into weights or through direct binary edit of an unsigned checkpoint | No framework requires model-weight signature verification at registry write and at deployment read; CWE-502 deserialization risk on `.pt` / `SavedModel` is unmapped to compliance control |
+| AML.T0018 | Manipulate AI Model Artifact (sub-techniques: Modify AI Model Weights, Modify AI Model Architecture, Modify AI Model Input/Output Processing) | Post-training tampering: the adversary edits an unsigned checkpoint, its computation graph, or the tokenizer and prompt templates shipped with it | No framework requires model-weight signature verification at registry write and at deployment read |
+| AML.T0147 | Poison AI Model (sub-techniques: Training on Poisoned Data, Training Process Tampering, Model Update Poisoning) | Training pipeline: the model learns the adversary's behavior from poisoned data, a changed training configuration, or a malicious update to a shared learning process | No framework requires an attested training run, or a behavioral comparison with the previous version before deployment |
+| AML.T0148 | Embed Malicious Code in AI Artifacts | Model load: a `.pt` or `SavedModel` file runs code when it is deserialized | CWE-502 deserialization risk on model files is not mapped to a compliance control |
 | AML.T0020 | Poison Training Data (sub-techniques: Inject at Scale, Craft Targeted, RAG Knowledge Base Poisoning) | Data ingestion → feature store → training. Adversary contaminates training corpus to embed targeted misbehavior. ATLAS carries this as a single technique with no sub-techniques; the RAG-corpus variant is covered in `rag-pipeline-security`, the training-pipeline variant here. | No framework requires training-data lineage attestation, source signing, or poisoning-detection scanning at ingestion. EU AI Act Art. 10 requires data-governance documentation but not cryptographic attestation. |
 | AML.T0043 | Craft Adversarial Data (White-Box, Black-Box, Physical) | Inference serving and feedback loop — adversary crafts inputs to either cause misclassification at inference time or to poison the feedback corpus when feedback is logged for retraining | No framework requires adversarial-robustness testing for deployed models or adversarial-input detection at the serving layer; AI RMF MEASURE-2.5 recommends but does not require |
 | AML.T0013 | Discover AI Model Ontology (probing, system prompt extraction, filter mapping) | Model registry exposure — adversary maps deployed model family, extracts metadata, infers training corpus, harvests prompts and guardrails | No framework requires model-registry RBAC at the granularity needed (per-project read scoping, signed registry queries, audit of model-extraction-pattern queries) |
@@ -140,7 +144,7 @@ Sourced from `data/cve-catalog.json`, public incident history, and `data/atlas-t
 
 | Incident / Class | CVSS | PoC Public? | CISA KEV? | AI-Accelerated? | Patch / Mitigation | SLSA-Detectable? | ML-BOM-Detectable? |
 |---|---|---|---|---|---|---|---|
-| Hugging Face tampered model weights (PoisonGPT demonstration, Mithril Security, 2023), AML.T0018 class | N/A (technique class) | Yes: published model-editing demonstration, plus reproducible RCE demonstrations via code-executing checkpoints | No (technique class) | Not recorded for PoisonGPT | Reject code-executing serialization (Python-object `.pt`, executable `SavedModel`); require safetensors; verify Sigstore / OpenSSF model-signing against pinned publisher identity | Partially — SLSA-style training-run attestation flags missing provenance | Partial — ML-BOM (CycloneDX 1.6) inventories models; does not by itself attest integrity |
+| Hugging Face tampered model weights (PoisonGPT demonstration, Mithril Security, 2023), AML.T0018 and AML.T0148 class | N/A (technique class) | Yes: published model-editing demonstration, plus reproducible RCE demonstrations via code-executing checkpoints | No (technique class) | Not recorded for PoisonGPT | Reject code-executing serialization (Python-object `.pt`, executable `SavedModel`); require safetensors; verify Sigstore / OpenSSF model-signing against pinned publisher identity | Partially — SLSA-style training-run attestation flags missing provenance | Partial — ML-BOM (CycloneDX 1.6) inventories models; does not by itself attest integrity |
 | MLflow tracking-server vulnerabilities (CVE-2023-43472 class: path-traversal, SSRF, auth-bypass — ongoing patches through 2025-2026) | 7.5 – 9.8 across the class | Yes — multiple public exploit demonstrations | No KEV at time of writing | Partial — security researchers using AI-assisted source analysis surface follow-on findings | MLflow upstream patches; auth front-end (reverse proxy with auth, network segmentation of tracking servers, RBAC layer) | Yes when SBOM tracks MLflow version | Not applicable (the tracking server is software, not a model artifact) |
 | PyTorch / TensorFlow deserialization RCE (CWE-502, recurring) | 7.8 – 9.8 per CVE | Yes — Python-object deserialization RCE is canonical demonstration | No KEV at writing for the model-deserialization specific subset | Yes — automated checkpoint-crafting | Reject code-executing serialization; migrate to safetensors; isolate model-loading services (containerized, seccomp, no outbound network) | Partial — SLSA on training repo flags upstream framework versions | Yes — ML-BOM inventories framework version |
 | BadNets / TrojanNN / BackdoorBench academic class demonstrations (AML.T0020 sub-techniques) | N/A (technique class) | Yes — code released for all three | No | Yes — backdoor pattern generation accelerated by adversarial fine-tuning | Mitigation only: training-data lineage attestation, source signing, poisoning-detection scanning (Spectral Signatures, Activation Clustering, STRIP), provenance on every retrain | Partial — training-data lineage is a SLSA ML extension draft requirement | Partial — ML-BOM can inventory datasets; integrity attestation is separate |

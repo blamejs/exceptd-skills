@@ -130,7 +130,8 @@
     "attack_class": "supply-chain",
     "atlas_refs": [
       "AML.T0010",
-      "AML.T0018"
+      "AML.T0018",
+      "AML.T0148"
     ],
     "attack_refs": [
       "T1195.001",
@@ -447,7 +448,7 @@
       ]
     },
     "direct": {
-      "threat_context": "Supply-chain landscape Q1-Q2 2026: in-scope artifacts are every build-pipeline input, CI runner image, container base, transitive package, model weight loaded at inference, and AI-coding-assistant-emitted code committed to the repo. Defining incidents driving the current state: (1) CVE-2026-30615 (Windsurf prompt injection to local RCE, CVSS 8.0): attacker-controlled HTML makes the developer tool change its own MCP configuration and run attacker commands without further user interaction. (2) CVE-2026-31431 (Copy Fail) — KEV-listed kernel LPE that matches via dpkg/rpm package inventory in seconds, becomes a 4-hour incident. (3) XZ Utils backdoor (CVE-2024-3094, 2024) — maintainer-position long-game compromise that no SBOM-only program detected. Typosquat campaigns target MCP, Hugging Face, npm @modelcontextprotocol/*, and PyPI ML namespaces (ATLAS AML.T0010). Model weights in code-executing serialization formats are CWE-502 deserialization vectors (ATLAS AML.T0018); hash-pinning a malicious blob does not prevent execution. AI-generated code is opaque-provenance code: Copilot/Cursor/Claude Code/Windsurf/Codex/Gemini emit code committed without attestation of which model produced it. Compliance trajectory: EU CRA (Art.13/14) and NIST SSDF have established SBOM as mandatory deliverable; implementing acts and program maturity continue to lag — orgs produce SBOMs without continuous correlation, VEX, transitive completeness, AI-code provenance, or model-weight signature verification.",
+      "threat_context": "Supply-chain landscape Q1-Q2 2026: in-scope artifacts are every build-pipeline input, CI runner image, container base, transitive package, model weight loaded at inference, and AI-coding-assistant-emitted code committed to the repo. Defining incidents driving the current state: (1) CVE-2026-30615 (Windsurf prompt injection to local RCE, CVSS 8.0): attacker-controlled HTML makes the developer tool change its own MCP configuration and run attacker commands without further user interaction. (2) CVE-2026-31431 (Copy Fail) — KEV-listed kernel LPE that matches via dpkg/rpm package inventory in seconds, becomes a 4-hour incident. (3) XZ Utils backdoor (CVE-2024-3094, 2024) — maintainer-position long-game compromise that no SBOM-only program detected. Typosquat campaigns target MCP, Hugging Face, npm @modelcontextprotocol/*, and PyPI ML namespaces (ATLAS AML.T0010). Model weights in code-executing serialization formats are CWE-502 deserialization vectors (ATLAS AML.T0148); hash-pinning a malicious blob does not prevent execution. AI-generated code is opaque-provenance code: Copilot/Cursor/Claude Code/Windsurf/Codex/Gemini emit code committed without attestation of which model produced it. Compliance trajectory: EU CRA (Art.13/14) and NIST SSDF have established SBOM as mandatory deliverable; implementing acts and program maturity continue to lag — orgs produce SBOMs without continuous correlation, VEX, transitive completeness, AI-code provenance, or model-weight signature verification.",
       "rwep_threshold": {
         "escalate": 80,
         "monitor": 50,
@@ -582,7 +583,7 @@
           "id": "model-weight-files",
           "type": "file",
           "source": "find $HOME ~/.cache/huggingface ~/.cache/torch /var/lib/model-store -type f \\( -name '*.pt' -o -name '*.ckpt' -o -name '*.bin' -o -name '*.safetensors' -o -name '*.gguf' \\) 2>/dev/null AND for each: file <path> AND attempt to identify Sigstore signature / OpenSSF model-signing attestation",
-          "description": "Model weight artifacts — needed for AI-supply-chain analysis (ATLAS AML.T0018).",
+          "description": "Model weight artifacts — needed for AI-supply-chain analysis (ATLAS AML.T0018 and AML.T0148).",
           "required": false
         },
         {
@@ -792,7 +793,7 @@
           "description": "Theater fingerprint #6 detection — code-executing model format without publisher signature.",
           "confidence": "deterministic",
           "deterministic": true,
-          "atlas_ref": "AML.T0018"
+          "atlas_ref": "AML.T0148"
         },
         {
           "id": "windsurf-vulnerable-version",
@@ -1109,7 +1110,7 @@
           "signal_id": "model-weight-unsigned-and-executable-format",
           "rwep_factor": "blast_radius",
           "weight": 20,
-          "notes": "Deserialization vector on load; ATLAS AML.T0018."
+          "notes": "Deserialization vector on load; ATLAS AML.T0148."
         },
         {
           "signal_id": "lockfile-no-integrity",
@@ -1692,7 +1693,7 @@
     },
     {
       "id": "compromised-model-weight-aml-t0018",
-      "title": "ATLAS AML.T0018 — Compromised model weight",
+      "title": "ATLAS AML.T0018: manipulated AI model artifact",
       "applies_to": {
         "atlas_ttp": "AML.T0018"
       }

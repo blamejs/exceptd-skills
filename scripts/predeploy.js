@@ -219,6 +219,15 @@ const GATES = [
     ciJobName: "Data integrity (catalog + manifest snapshot)",
   },
   {
+    // Compares data/cwe-catalog.json to the CWE release it pins: ids, names,
+    // abstractions, Top 25 ranks and view memberships. It downloads the
+    // release on a cold cache, once per pin.
+    name: "CWE catalog currency (catalog vs. the release it pins)",
+    command: process.execPath,
+    args: [path.join(ROOT, "scripts", "check-cwe-catalog-currency.js")],
+    ciJobName: "Data integrity (catalog + manifest snapshot)",
+  },
+  {
     // Compares data/attack-techniques.json to the Enterprise and ICS STIX
     // bundles of the ATT&CK release it pins: ids, names, STIX ids and tactics.
     // It downloads the bundles on a cold cache, once per pin.

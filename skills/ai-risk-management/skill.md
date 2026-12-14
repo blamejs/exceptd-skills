@@ -45,7 +45,7 @@ cwe_refs:
   - CWE-1039
 d3fend_refs:
   - D3-CSPP
-last_threat_review: "2026-11-20"
+last_threat_review: "2026-12-14"
 discovery_mode: "standalone"  # operator-reached via `exceptd brief ai-risk-management` or `exceptd ask`; not chained into any playbook's direct.skill_chain by design
 ---
 
@@ -124,7 +124,7 @@ Governance failure surfaces as exploitable threat. The TTPs below are the diagno
 
 Supporting weakness classes consumed from `data/cwe-catalog.json`:
 - **CWE-1426** — improper validation of generative AI output. The governance correlate: every AI use case must declare what output validation is performed and who owns it.
-- **CWE-1039** — automated recognition mechanism with inadequate detection or handling of adversarial input perturbations. Governance correlate: model robustness is a risk-treatment decision, not an implementation accident.
+- **CWE-1039**: inadequate detection or handling of adversarial input perturbations in automated recognition mechanism. Governance correlate: model robustness is a risk-treatment decision, not an implementation accident.
 
 Defensive technique consumed from `data/d3fend-catalog.json`:
 - **D3-CSPP** (Client-server Payload Profiling) — the closest D3FEND-mapped defensive technique to "AI prompt / response governance". Governance does not implement D3-CSPP — it *commissions and audits* the implementation done by `defensive-countermeasure-mapping`.

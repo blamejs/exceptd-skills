@@ -90,12 +90,12 @@ test("predeploy.js exports a non-empty ordered GATES list", () => {
   }
 });
 
-test("predeploy.js exports exactly 31 gates", () => {
+test("predeploy.js exports exactly 32 gates", () => {
   const gates = loadGates();
   assert.equal(
     gates.length,
-    31,
-    `expected 31 gates, got ${gates.length}`,
+    32,
+    `expected 32 gates, got ${gates.length}`,
   );
 });
 
