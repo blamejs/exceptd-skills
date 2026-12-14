@@ -79,7 +79,7 @@ test('PINS enumerates the four expected catalog pins with the required fields', 
   assert.deepEqual(PINS.map((p) => p.pin_name).sort(), ['atlas_version', 'attack_version', 'cwe_version', 'd3fend_version']);
   for (const p of PINS) {
     assert.equal(new URL(p.url).protocol, 'https:');
-    assert.match(p.cache_id, /^[a-z0-9-]+(?:__[a-z0-9_-]+)+$/, 'the id is the name of a cache file');
+    assert.match(p.cache_id, /^[a-z0-9-]+__[a-z0-9_-]+$/, 'the id is the name of a cache file');
     assert.equal(typeof p.local_path_hint, 'string');
     assert.equal(typeof p.read, 'function');
   }
