@@ -5905,6 +5905,9 @@ describe('CSAF product_tree — package name, never the range operator', () => {
       'Acme Widget 8.0 and 7.5',
       'Acme Widget up to 7.5',
       '7.7.0 to < 7.13.5 (fixed in 7.13.5)',
+      'Acme Widget 5.x < 6.1.2',
+      'Windows RT and Windows RT 8.1 (fixed by KB3077657)',
+      'Acme Suite 2019 Update 3 and Update 4',
       'Acme VPN firmware 4.60 through 5.36 Patch 1',
       'Acme Widget 5.2.x through 5.2.3.15 (fixed in 5.2.3.16)',
     ];
@@ -5920,12 +5923,24 @@ describe('CSAF product_tree — package name, never the range operator', () => {
     assert.equal(branches[0].branches[0].branches[0].name, '1.2.2');
   });
 
+  it('keeps a product name that contains "and"', () => {
+    const { branches } = runner._buildCsafBranches([{ cve_id: 'CVE-2026-3003', affected_versions: ['Confluence Data Center and Server 8.0'] }], { _runErrors: [] });
+    assert.equal(branches[0].branches[0].name, 'Data Center and Server');
+    assert.equal(branches[0].branches[0].branches[0].name, '8.0');
+    for (const name of ['MPEG-2 and H.264 Decoder', '3D and Motion Editor']) {
+      const digits = runner._buildCsafBranches([{ cve_id: 'CVE-2026-3004', affected_versions: [`Acme ${name} 1.2`] }], { _runErrors: [] });
+      assert.equal(digits.branches[0].branches[0].name, name);
+    }
+  });
+
   it('writes "A through B", "A - B" and "<= B" text as a version range', () => {
     const cases = [
       ['Apache APISIX 1.3 through 2.12.0 (fixed in 2.12.1)', 'Apache', 'APISIX', '>=1.3|<=2.12.0'],
       ['FortiOS 7.6.0 through 7.6.4 (fixed in 7.6.5)', 'FortiOS', 'FortiOS', '>=7.6.0|<=7.6.4'],
       ['FortiManager 6.4.0 - 6.4.14', 'FortiManager', 'FortiManager', '>=6.4.0|<=6.4.14'],
       ['Acme Device Plugin <= 3.17.2', 'Acme', 'Device Plugin', '<=3.17.2'],
+      ['Kibana 5.x < 5.6.15 (5.6.15 is fixed)', 'Kibana', 'Kibana', '>=5|<5.6.15'],
+      ['Roundcube Webmail 1.3.x < 1.3.16', 'Roundcube', 'Webmail', '>=1.3|<1.3.16'],
       ['Jira Server/Data Center 4.4.0 to < 7.6.14 (fixed in 7.6.14)', 'Jira', 'Server/Data Center', '>=4.4.0|<7.6.14'],
     ];
     for (const [affected, vendor, product, range] of cases) {

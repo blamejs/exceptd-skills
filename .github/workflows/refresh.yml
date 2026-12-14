@@ -163,9 +163,10 @@ jobs:
           node lib/prefetch.js --quiet --max-errors 50 $SOURCE_ARG
 
       - name: Keep the RFC statuses of a pending field-update PR
-        if: (github.event_name == 'schedule' || inputs.apply == 'true') && contains(steps.scope.outputs.sources, 'kev') && contains(steps.scope.outputs.sources, 'epss') && contains(steps.scope.outputs.sources, 'nvd') && !contains(steps.scope.outputs.sources, 'rfc')
-        # A run without the RFC sweep replaces the pending PRs, so it merges their
-        # RFC changes into its own copy. On a conflict main wins, then the PR of
+        if: (github.event_name == 'schedule' || inputs.apply == 'true') && (steps.scope.outputs.sources == '' || (contains(steps.scope.outputs.sources, 'kev') && contains(steps.scope.outputs.sources, 'epss') && contains(steps.scope.outputs.sources, 'nvd')))
+        # An empty scope means every source. A run replaces the pending PRs and may read no RFC status, or only some,
+        # so it merges their RFC changes into its own copy. The RFC sweep then
+        # overwrites each status it reads. On a conflict main wins, then the PR of
         # the complete run. Only the working tree is written: the restore step
         # below resets it.
         env:
@@ -691,6 +692,8 @@ jobs:
             needs-curation
 
       - name: Update the version-pin issue
+        # The issue describes the pins on main, not those of a dispatched branch.
+        if: github.ref == 'refs/heads/main'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         with:
           script: |

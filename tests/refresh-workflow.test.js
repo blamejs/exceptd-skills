@@ -92,12 +92,13 @@ test('only the field-update PR is set to merge by itself, and it adds no drafts'
   assert.match(script, /"--drift-only"/, 'the field update must not import new entries');
 });
 
-test('a run without the RFC sweep keeps the RFC statuses of a pending field-update PR', () => {
+test('every run that replaces a pending field-update PR keeps its RFC statuses', () => {
   const data = extractJobBlock(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'refresh.yml'), 'utf8'), 'refresh-data');
   const keep = data.indexOf('git merge-file --ours "$RFC_FILE" /tmp/rfc-base.json /tmp/rfc-pending.json');
   assert.match(data, /OPEN=\$\(gh pr list [^\n]*--head "\$head" --state open/, 'a closed PR must not be merged back in');
   assert.ok(keep > 0 && keep < data.indexOf('node scripts/refresh-fields.js'), 'the pending RFC changes are merged before the field update runs');
-  assert.match(data, /!contains\(steps\.scope\.outputs\.sources, 'rfc'\)/);
+  assert.match(data, /name: Keep the RFC statuses[^\n]*\n\s+if: [^\n]*steps\.scope\.outputs\.sources == '' \|\|/, 'an empty scope means every source');
+  assert.doesNotMatch(data, /!contains\(steps\.scope\.outputs\.sources, 'rfc'\)/, 'an RFC sweep can miss records, so it keeps them too');
   assert.match(data, /if ! git -c safe\.directory='\*' diff --quiet HEAD -- data\/rfc-references\.json; then CHANGED=true; fi/);
 });
 
