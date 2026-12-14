@@ -95,6 +95,9 @@ function tempDir(prefix) {
   return dir;
 }
 
+// A playbook that runs elsewhere on this machine must not appear in these results.
+process.env.EXCEPTD_LOCK_DIR = path.join(tempDir('exceptd-mcp-own-locks-'), 'locks');
+
 /** Runs the real CLI with `input` on stdin. Every stdout line must be a JSON-RPC 2.0 message. */
 function runCli(input, opts = {}) {
   const r = spawnSync(process.execPath, [...(opts.nodeArgs || []), opts.cli || CLI, 'mcp', ...(opts.args || [])], {
@@ -343,7 +346,7 @@ test('run() with readOnly matches the normal run and leaves lock files alone', (
     }
     // `hardening` conflicts with `kernel`. Only a normal preflight removes the stale lock.
     const stale = runner._lockFilePath('kernel');
-    fs.writeFileSync(stale, 'not json');
+    fs.writeFileSync(stale, 'not json', { flag: 'wx', mode: 0o600 });
     const hardening = runner.loadPlaybook('hardening');
     const checks = { precondition_checks: allPreconditions('hardening') };
     assert.equal(runner.preflight(hardening, { ...checks, readOnly: true }).ok, true);
