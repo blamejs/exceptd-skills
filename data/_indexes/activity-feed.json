@@ -6,6 +6,22 @@
   },
   "events": [
     {
+      "date": "2026-12-14",
+      "type": "catalog_update",
+      "artifact": "data/cve-catalog.json",
+      "path": "data/cve-catalog.json",
+      "schema_version": "1.0.0",
+      "entry_count": 1894
+    },
+    {
+      "date": "2026-12-14",
+      "type": "catalog_update",
+      "artifact": "data/zeroday-lessons.json",
+      "path": "data/zeroday-lessons.json",
+      "schema_version": "1.1.0",
+      "entry_count": 1894
+    },
+    {
       "date": "2026-11-20",
       "type": "skill_review",
       "artifact": "kernel-lpe-triage",
@@ -298,26 +314,10 @@
     {
       "date": "2026-11-04",
       "type": "catalog_update",
-      "artifact": "data/cve-catalog.json",
-      "path": "data/cve-catalog.json",
-      "schema_version": "1.0.0",
-      "entry_count": 1894
-    },
-    {
-      "date": "2026-11-04",
-      "type": "catalog_update",
       "artifact": "data/d3fend-catalog.json",
       "path": "data/d3fend-catalog.json",
       "schema_version": "1.0.0",
       "entry_count": 457
-    },
-    {
-      "date": "2026-11-04",
-      "type": "catalog_update",
-      "artifact": "data/zeroday-lessons.json",
-      "path": "data/zeroday-lessons.json",
-      "schema_version": "1.1.0",
-      "entry_count": 1894
     },
     {
       "date": "2026-11-01",

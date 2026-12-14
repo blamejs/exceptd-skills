@@ -5878,7 +5878,7 @@ describe('CSAF product_tree — package name, never the range operator', () => {
       { affected: 'h2o-3 >= 3.36.0.1, <= 3.44.0.3', category: 'product_version_range', name: '>=3.36.0.1|<=3.44.0.3' },
       { affected: 'kernel-a >= 5.3 < 6.18.29', category: 'product_version_range', name: '>=5.3|<6.18.29' },
       { affected: 'kernel-b = 5.3-rc7', category: 'product_version', name: '5.3-rc7' },
-      { affected: 'firefox-a < 67.0.3 (fixed in 67.0.3)', category: 'product_version', name: '< 67.0.3 (fixed in 67.0.3)' },
+      { affected: 'firefox-a < 67.0.3 (fixed in 67.0.3)', category: 'product_version_range', name: '<67.0.3' },
       { affected: 'webkit-a < 2.36.5 and WPE WebKit < 2.36.5', category: 'product_version', name: '< 2.36.5 and WPE WebKit < 2.36.5' },
     ];
     const cves = cases.map((c, i) => ({ cve_id: `CVE-2026-200${i}`, affected_versions: [c.affected] }));
@@ -5890,6 +5890,50 @@ describe('CSAF product_tree — package name, never the range operator', () => {
       assert.ok(leaf, c.affected);
       assert.equal(leaf.category, c.category, c.affected);
       assert.equal(leaf.name, c.name, c.affected);
+    }
+  });
+
+  it('adds no product for text that ends in a fixed version or lists several versions', () => {
+    const notOneVersion = [
+      'Windows Server 2022 before build 10.0.20348.230',
+      'Apex One 2019 (on-premise) before CP 9601',
+      'SMA 100 series: 10.2.0.7-34sv and earlier (fixed in 10.2.0.8-37sv)',
+      'Acme Widget prior to 1.2.3',
+      'Acme Widget, fixed in 1.2.3',
+      'Realtek SDK rtl819x-eCos-v1.5.x (advisory of 2021-08-15)',
+      'Acme Remote Collector 8.1.0, 8.0.x and 7.5.0 (fixed builds in ACME-2020-0009)',
+      'Acme Widget 8.0 and 7.5',
+      'Acme Widget up to 7.5',
+      '7.7.0 to < 7.13.5 (fixed in 7.13.5)',
+      'Acme VPN firmware 4.60 through 5.36 Patch 1',
+      'Acme Widget 5.2.x through 5.2.3.15 (fixed in 5.2.3.16)',
+    ];
+    for (const affected of notOneVersion) {
+      const runErrors = [];
+      const { branches } = runner._buildCsafBranches([{ cve_id: 'CVE-2026-3000', affected_versions: [affected] }], { _runErrors: runErrors });
+      assert.deepEqual(branches, [], affected);
+      assert.equal(runErrors.length, 1, `${affected} must be reported as unparseable`);
+      assert.equal(runErrors[0].kind, 'csaf_branch_unparseable');
+    }
+    const { branches } = runner._buildCsafBranches([{ cve_id: 'CVE-2026-3001', affected_versions: ['Acme Widget 1.2.2 (fixed in 1.2.3)'] }], { _runErrors: [] });
+    assert.equal(branches[0].branches[0].name, 'Widget');
+    assert.equal(branches[0].branches[0].branches[0].name, '1.2.2');
+  });
+
+  it('writes "A through B", "A - B" and "<= B" text as a version range', () => {
+    const cases = [
+      ['Apache APISIX 1.3 through 2.12.0 (fixed in 2.12.1)', 'Apache', 'APISIX', '>=1.3|<=2.12.0'],
+      ['FortiOS 7.6.0 through 7.6.4 (fixed in 7.6.5)', 'FortiOS', 'FortiOS', '>=7.6.0|<=7.6.4'],
+      ['FortiManager 6.4.0 - 6.4.14', 'FortiManager', 'FortiManager', '>=6.4.0|<=6.4.14'],
+      ['Acme Device Plugin <= 3.17.2', 'Acme', 'Device Plugin', '<=3.17.2'],
+      ['Jira Server/Data Center 4.4.0 to < 7.6.14 (fixed in 7.6.14)', 'Jira', 'Server/Data Center', '>=4.4.0|<7.6.14'],
+    ];
+    for (const [affected, vendor, product, range] of cases) {
+      const { branches } = runner._buildCsafBranches([{ cve_id: 'CVE-2026-3002', affected_versions: [affected] }], { _runErrors: [] });
+      assert.equal(branches[0].name, vendor);
+      assert.equal(branches[0].branches[0].name, product);
+      assert.equal(branches[0].branches[0].branches[0].category, 'product_version_range');
+      assert.equal(branches[0].branches[0].branches[0].name, range);
     }
   });
 

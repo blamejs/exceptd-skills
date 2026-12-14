@@ -1143,7 +1143,7 @@
     "description": "Adversary relies on a user to execute malicious ML artifacts — a poisoned model, a malicious pickle file, a typosquatted ML library — to gain code execution in the user context. Bridges traditional supply-chain TTPs into the ML domain where unpickling a model file is a code-execution vector.",
     "subtechniques": [],
     "real_world_instances": [
-      "MAL-2024-PYPI-ULTRALYTICS-XMRIG — operators executing a typosquatted AI library imported a crypto-miner payload alongside genuine vision-model inference code."
+      "MAL-2024-PYPI-ULTRALYTICS-XMRIG: operators who used a compromised release of the genuine ultralytics AI library also ran a crypto-miner payload added to its vision-model code."
     ],
     "framework_gap": true,
     "framework_gap_detail": "No framework requires AI/ML library install-time integrity verification.",
@@ -1163,6 +1163,7 @@
       "CVE-2024-11394",
       "CVE-2024-21513",
       "CVE-2024-24590",
+      "CVE-2024-27132",
       "CVE-2024-37052",
       "CVE-2024-37060",
       "CVE-2025-10164",
@@ -1643,7 +1644,6 @@
       "CVE-2024-21575",
       "CVE-2024-21576",
       "CVE-2024-24591",
-      "CVE-2024-27132",
       "CVE-2024-2912",
       "CVE-2024-31462",
       "CVE-2024-37032",

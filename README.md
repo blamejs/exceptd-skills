@@ -237,6 +237,13 @@ reads the same diffs for references to CVEs two or more years old, which is what
 a silently re-broken historical flaw looks like before anyone assigns it a new
 identifier.
 
+**A nightly workflow** (`.github/workflows/refresh.yml`, 06:00 UTC) compares every
+entry with CISA KEV, EPSS and NVD. It opens one pull request that updates fields
+on existing entries, which merges once the required checks pass, and a second one
+with new KEV entries as drafts, which waits for a curator. Entries whose NVD or
+KEV values differ in a way that needs a decision are listed in an issue labeled
+`needs-curation`. The changes reach npm with the next release.
+
 **A daily agent** (`routine: exceptd-threat-intake`, 14:00 UTC) chains those
 steps — poll, alert, refresh, enrich up to five new IDs, re-sign and rebuild if
 the catalog moved — and commits to an `intake/<date>` branch. Managed at
@@ -496,6 +503,10 @@ exceptd refresh                       Refresh upstream catalogs + indexes.
                                       to correct stale fields on shipped entries
                                       without pulling in drafts that still need
                                       curation.
+  --new-only                          Import entries the catalog does not track
+                                      and leave existing entries unchanged.
+  --exclude <ids>                     Leave the entries in this comma-separated
+                                      list unchanged.
   --no-network                        Report-only dry-run: list what would be
                                       fetched without touching the network.
   --network                           (v0.11.14) Fetch latest signed catalog

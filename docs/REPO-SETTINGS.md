@@ -29,12 +29,20 @@ gh repo edit blamejs/exceptd-skills \
   --enable-squash-merge=true \
   --enable-rebase-merge=false \
   --delete-branch-on-merge=true \
-  --allow-update-branch=true
+  --allow-update-branch=true \
+  --enable-auto-merge=true
 ```
 
 Why these choices:
 - **Squash-only merge** matches blamejs. One commit per PR keeps `git log` readable; the PR description carries the why.
 - **Delete branch on merge** keeps the branch list bounded.
+- **Auto-merge** lets a pull request be set to merge once every rule in
+  section 3 is met; it bypasses none of them. `refresh.yml` sets it on the
+  `data-refresh/fields` pull request, which updates KEV, EPSS and NVD fields on
+  existing entries. A manual run over some of those sources uses its own branch,
+  such as `data-refresh/fields-rfc`, and a run that could not read every record
+  uses `data-refresh/fields-partial`. The `data-refresh/auto` pull request, which adds draft
+  entries, is never set to auto-merge.
 - **Discussions on** is where non-bug Q&A goes (the `config.yml` for
   issue templates points users there).
 - **Wiki off, projects off** — the project's documentation lives in the

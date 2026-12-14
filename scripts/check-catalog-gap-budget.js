@@ -70,11 +70,9 @@ const BUDGET = {
   "content-quality": 31,
   // temporal-staleness counts only the maintainer-controllable freshness fields,
   // which sit at 0 on fresh data; the headroom covers entries aging past a
-  // threshold between refreshes. 32 entries carry a source_verified date older
-  // than 180 days because their CVSS, EPSS or vector no longer matches NVD or
-  // they are MAL- package entries with no NVD record; each needs re-curation
-  // before its date moves, and the budget comes back down as they are fixed.
-  "temporal-staleness": 32,
+  // threshold between refreshes. scripts/reverify-cve-sources.js compares aging
+  // entries with NVD and KEV and dates the ones that still match.
+  "temporal-staleness": 10,
   "logical-consistency": 5,
   "cross-ref-completeness": 5,
   "schema-evolution": 0,
@@ -150,6 +148,11 @@ function main() {
     console.error("\n[check-catalog-gap-budget] REGRESSION beyond budget:");
     for (const r of regressions) {
       console.error(`  ${r.class}: actual=${r.actual} > budget=${r.allowed} (delta +${r.delta})`);
+    }
+    if (regressions.some((r) => r.class === "temporal-staleness")) {
+      console.error("\nFor aging verification dates, run: npm run reverify-cve-sources -- --apply");
+      console.error("It dates the entries that still match NVD and KEV and lists the ones to re-curate.");
+      console.error("Then run: npm run build-indexes && npm run refresh-sbom");
     }
     console.error("\nClose the gap in this PR (preferred) or update BUDGET in both:");
     console.error("  scripts/check-catalog-gap-budget.js");

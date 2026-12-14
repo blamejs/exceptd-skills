@@ -45,8 +45,9 @@ test("citation-hygiene: fabricated-cve-id evidence_locations carry a startLine",
 // dispute, or a reject/dispute word that refers to a DIFFERENT cross-referenced
 // CVE. This is a catalog-level guard: the collector's internal record-level
 // check is not unit-testable in isolation, so we replicate it verbatim against
-// the REAL data/cve-catalog.json and assert exactly one entry (CVE-2023-48022)
-// is record-level disputed while the six prior false positives are not.
+// the REAL data/cve-catalog.json and assert that exactly two entries
+// (CVE-2023-48022, disputed, and CVE-2026-0766, rejected) are flagged while the
+// six prior false positives are not.
 //
 // Without the qualifier-window + adjacent-id + self-id checks, the naive
 // `/reject|dispute|withdrawn/` scan flips on entries whose notes discuss a
@@ -55,7 +56,7 @@ test("citation-hygiene: fabricated-cve-id evidence_locations carry a startLine",
 // catalog. This test pins them shut.
 // ---------------------------------------------------------------------------
 
-test("citation-hygiene: rejected-or-disputed-cve is record-level — only CVE-2023-48022, not the 6 prior false positives", () => {
+test("citation-hygiene: rejected-or-disputed-cve is record-level: only CVE-2023-48022 and CVE-2026-0766, not the 6 prior false positives", () => {
   const cat = JSON.parse(
     fs.readFileSync(path.join(ROOT, "data", "cve-catalog.json"), "utf8"),
   );
@@ -82,11 +83,11 @@ test("citation-hygiene: rejected-or-disputed-cve is record-level — only CVE-20
     recordRejectedOrDisputed(note(cat[id]), id),
   );
 
-  // Exactly one record-level dispute in the whole catalog: CVE-2023-48022.
+  // CVE-2023-48022 is a disputed record and CVE-2026-0766 is a rejected one.
   assert.deepEqual(
-    flagged,
-    ["CVE-2023-48022"],
-    `expected exactly CVE-2023-48022 to be record-level disputed; got ${JSON.stringify(flagged)}`,
+    flagged.sort(),
+    ["CVE-2023-48022", "CVE-2026-0766"],
+    `expected exactly the disputed and the rejected record; got ${JSON.stringify(flagged)}`,
   );
 
   // And the six prior false positives are individually NOT flagged. (If any id

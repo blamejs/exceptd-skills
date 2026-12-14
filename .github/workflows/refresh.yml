@@ -35,26 +35,32 @@ concurrency:
 permissions:
   contents: read
 
-# v0.13.3: split the prior single `refresh` job into two — `refresh-data`
-# does the work with NO write credentials, then `open-pr` runs only when
-# diffs exist and only has the elevated scopes for the PR / issue creation
-# step. Pre-split the long-running data-parse + prefetch + apply steps
-# carried contents:write + pull-requests:write + issues:write at once;
-# a compromise of any of those steps had repo-write access during the
-# entire run. The new shape scopes write capability to the few-second
-# PR-creation window.
+# refresh-data parses upstream data and holds no write credentials. The other
+# two jobs hold them and only open pull requests and issues:
+#
+#   open-fields-pr  Branch data-refresh/fields: KEV, EPSS, NVD and RFC values on
+#                   entries the catalog already holds. It passes the same
+#                   required checks as any pull request and merges by itself
+#                   when they are green.
+#   open-pr         Branch data-refresh/auto: new entries as drafts. Their
+#                   judgment fields need a curator, so it never merges by itself.
 
 jobs:
   refresh-data:
     name: Refresh data (no write credentials)
     runs-on: ubuntu-latest
-    # A run takes about three hours, so this job keeps GitHub's six-hour limit
-    # instead of a timeout-minutes of its own.
+    # The Monday per-RFC sweep takes hours, so this job keeps GitHub's six-hour
+    # limit instead of a timeout-minutes of its own.
     # No contents:write / pull-requests:write / issues:write here. The
-    # downstream open-pr job carries those scopes only at PR-creation time.
+    # downstream jobs carry those scopes only at PR-creation time.
     permissions:
       contents: read
+      pull-requests: read
     outputs:
+      fields_outcome: ${{ steps.fields.outcome }}
+      fields_changed: ${{ steps.fields.outputs.changed }}
+      fields_branch: ${{ steps.fields.outputs.branch }}
+      fields_complete: ${{ steps.fields.outputs.complete }}
       upsert_diffs: ${{ steps.dry.outputs.upsert_diffs }}
       total_diffs: ${{ steps.dry.outputs.total_diffs }}
       pin_diffs: ${{ steps.dry.outputs.pin_diffs }}
@@ -71,9 +77,9 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Node.js 26
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
-          node-version: '26.13.1'
+          node-version: '26.15.0'
           # No `cache: 'npm'` — the repo has no package-lock.json (zero
           # dependencies), and setup-node v6 hard-fails when caching is
           # requested without a lock file.
@@ -156,9 +162,80 @@ jobs:
           fi
           node lib/prefetch.js --quiet --max-errors 50 $SOURCE_ARG
 
-      - name: Run refresh in dry-run mode (always first)
+      - name: Keep the RFC statuses of a pending field-update PR
+        if: (github.event_name == 'schedule' || inputs.apply == 'true') && contains(steps.scope.outputs.sources, 'kev') && contains(steps.scope.outputs.sources, 'epss') && contains(steps.scope.outputs.sources, 'nvd') && !contains(steps.scope.outputs.sources, 'rfc')
+        # A run without the RFC sweep replaces the pending PRs, so it merges their
+        # RFC changes into its own copy. On a conflict main wins, then the PR of
+        # the complete run. Only the working tree is written: the restore step
+        # below resets it.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          RFC_FILE=data/rfc-references.json
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          for head in data-refresh/fields data-refresh/fields-partial; do
+            # A closed PR can leave its branch behind; its changes were rejected.
+            OPEN=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$head" --state open --json number --jq length)
+            if [ "$OPEN" = "0" ]; then continue; fi
+            PENDING="refs/remotes/origin/$head"
+            if ! git rev-parse --verify --quiet "$PENDING" > /dev/null; then continue; fi
+            BASE=$(git merge-base HEAD "$PENDING")
+            git show "$BASE:$RFC_FILE" > /tmp/rfc-base.json
+            git show "$PENDING:$RFC_FILE" > /tmp/rfc-pending.json
+            git merge-file --ours "$RFC_FILE" /tmp/rfc-base.json /tmp/rfc-pending.json
+          done
+          node -e "JSON.parse(require('fs').readFileSync('$RFC_FILE', 'utf8'))"
+
+      - name: Update the fields of entries the catalog already holds
+        id: fields
+        if: github.event_name == 'schedule' || inputs.apply == 'true'
+        # Writes a tree that passes the data gates with no curator, or restores
+        # the catalogs and fails. A failure does not stop the draft import below;
+        # open-fields-pr reports it.
+        continue-on-error: true
+        env:
+          # Allowlist-validated by the scope step above.
+          SOURCE_INPUT: ${{ steps.scope.outputs.sources }}
+        run: |
+          node scripts/refresh-fields.js --out-dir /tmp/refresh-fields --source "${SOURCE_INPUT:-kev,epss,nvd,rfc}"
+          CHANGED=$(node -p "require('/tmp/refresh-fields/summary.json').changed")
+          # RFC statuses kept from a pending PR are a change the script did not make.
+          if ! git -c safe.directory='*' diff --quiet HEAD -- data/rfc-references.json; then CHANGED=true; fi
+          echo "changed=$CHANGED" >> "$GITHUB_OUTPUT"
+          echo "complete=$(node -p "require('/tmp/refresh-fields/summary.json').complete")" >> "$GITHUB_OUTPUT"
+          # A run over some of the CVE sources, or one that could not read every
+          # record, uses its own branch, so it does not replace the pending
+          # updates of a complete run.
+          BRANCH=data-refresh/fields
+          if [ "$(node -p "require('/tmp/refresh-fields/summary.json').full_scope")" != "true" ]; then
+            BRANCH="data-refresh/fields-$(printf '%s' "$SOURCE_INPUT" | tr ',' '-')"
+          elif [ "$(node -p "require('/tmp/refresh-fields/summary.json').complete")" != "true" ]; then
+            BRANCH=data-refresh/fields-partial
+          fi
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+          cat /tmp/refresh-fields/summary.json
+          if [ "$CHANGED" = "true" ]; then
+            git -c safe.directory='*' status --porcelain | awk '{print $2}' > /tmp/refresh-fields/files.txt
+            tar -czf /tmp/refresh-fields/changes.tar.gz -T /tmp/refresh-fields/files.txt
+          fi
+
+      - name: Upload the field-update bundle
+        if: steps.fields.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: refresh-fields-${{ github.run_id }}
+          path: /tmp/refresh-fields/
+          retention-days: 14
+
+      - name: Restore the checked-out tree
+        # The draft import starts from main, so its pull request holds no field
+        # updates and does not depend on the other one.
+        run: git -c safe.directory='*' checkout -- .
+
+      - name: Run refresh in dry-run mode (before any draft is written)
         id: dry
         env:
+          APPLY: ${{ github.event_name == 'schedule' || inputs.apply == 'true' }}
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
           # Resolved + allowlist-validated by the scope step above (dispatch
           # input never reaches this step unvalidated). The shape check here
@@ -182,14 +259,24 @@ jobs:
           # crosses a trust boundary; this one never leaves the ephemeral
           # runner, and everything applied from it reaches main only through
           # the auto-PR with full CI + review.
-          node lib/refresh-external.js --from-cache .cache/upstream --swarm --force-stale $SOURCE_ARG 2>&1 | tee refresh-dry.log
+          # --new-only: refresh-fields.js handles the entries the catalog holds. A
+          # dry-run dispatch does not run it, so that report covers every entry.
+          SCOPE_ARG=""
+          if [ "$APPLY" = "true" ]; then
+            SCOPE_ARG="--new-only"
+          fi
+          node lib/refresh-external.js $SCOPE_ARG --from-cache .cache/upstream --swarm --force-stale $SOURCE_ARG 2>&1 | tee refresh-dry.log
           DRY_EXIT=${PIPESTATUS[0]}
           echo "exit_code=$DRY_EXIT" >> "$GITHUB_OUTPUT"
           # Count diffs across all sources to drive PR-open decision.
           TOTAL_DIFFS=$(node -e "const r=require('./refresh-report.json'); let n=0; for (const s of Object.values(r.sources||{})) n+=s.diff_count||0; console.log(n)")
           PIN_DIFFS=$(node -e "const r=require('./refresh-report.json'); const p=r.sources?.pins; console.log(p?.diff_count||0)")
-          # Apply-mode diffs are everything that's NOT report_only.
-          UPSERT_DIFFS=$(node -e "const r=require('./refresh-report.json'); let n=0; for (const s of Object.values(r.sources||{})) if (!s.report_only) n+=s.diff_count||0; console.log(n)")
+          # The diffs an apply would write: not from a report-only source and not
+          # held for review. Zero on a dry-run dispatch, which writes nothing.
+          UPSERT_DIFFS=0
+          if [ "$APPLY" = "true" ]; then
+            UPSERT_DIFFS=$(node -e "const r=require('./refresh-report.json'); let n=0; for (const s of Object.values(r.sources||{})) if (!s.report_only) n+=(s.diffs||[]).filter(d => !d.review_only).length; console.log(n)")
+          fi
           echo "total_diffs=$TOTAL_DIFFS" >> "$GITHUB_OUTPUT"
           echo "pin_diffs=$PIN_DIFFS" >> "$GITHUB_OUTPUT"
           echo "upsert_diffs=$UPSERT_DIFFS" >> "$GITHUB_OUTPUT"
@@ -218,7 +305,7 @@ jobs:
           # same reason as the dry-run step: the same-job cache is unsigned by
           # design on a keyless runner, and the apply only ever lands on main
           # via the auto-PR.
-          node lib/refresh-external.js --apply --from-cache .cache/upstream --swarm --force-stale $SOURCE_ARG
+          node lib/refresh-external.js --apply --new-only --from-cache .cache/upstream --swarm --force-stale $SOURCE_ARG
 
       - name: Sync package.json description counts to the applied data
         if: |
@@ -272,15 +359,13 @@ jobs:
           node -e "
             const r = require('./refresh-report.json');
             const sources = r.sources || {};
-            let newEntries = [];
-            let updates = [];
+            const newEntries = [];
             for (const [name, src] of Object.entries(sources)) {
               for (const d of src.diffs || []) {
-                if (d.op === 'add') newEntries.push({ source: name, ...d });
-                else if (!src.report_only) updates.push({ source: name, ...d });
+                if (d.op === 'add' || d.field === '_new_entry') newEntries.push({ source: name, ...d });
               }
             }
-            let body = '## Automated external-data refresh\n\n';
+            let body = '## New catalog entries that need curation\n\nField updates to existing entries arrive in a separate pull request from the branch \`data-refresh/fields\`.\n\n';
             if (newEntries.length) {
               body += '### New entries (auto-imported — needs human curation)\n\n';
               body += '| Source | ID | Note |\n|---|---|---|\n';
@@ -290,18 +375,9 @@ jobs:
               }
               body += '\nEach carries an \`_auto_imported\` block with required analytical fields nulled. Curate \`framework_control_gaps\`, \`atlas_refs\`, \`attack_refs\`, \`type\`, and \`poc_*\` before merge or in a follow-up.\n\n';
             }
-            if (updates.length) {
-              body += '### Updates to existing entries (' + updates.length + ')\n\n';
-              body += '| Source | ID | Field | Before → After |\n|---|---|---|---|\n';
-              for (const u of updates.slice(0, 30)) {
-                body += '| ' + u.source + ' | \`' + u.id + '\` | ' + u.field + ' | ' + JSON.stringify(u.before) + ' → ' + JSON.stringify(u.after) + ' |\n';
-              }
-              if (updates.length > 30) body += '\n_(+' + (updates.length - 30) + ' more — see refresh-report.json artifact)_\n';
-              body += '\n';
-            }
             body += '### Gate status\n\n- [x] \`lint-skills\`\n- [x] \`validate-indexes\`\n- [x] \`validate-cve-catalog --strict\`\n- [x] \`validate-playbooks\`\n\nStructural validators only — the full \`tests/*.test.js\` suite gates the **merge** via required CI checks, not this PR\x27s creation (its curation-completeness checks cannot pass on the uncurated drafts this import produces).\n\n';
             body += 'Each upsert bumped \`last_verified\` to today and rebuilt \`data/_indexes/\`.\n\n';
-            body += '> 🤖 Auto-generated. Human review required before merge.\n';
+            body += 'A curator must complete the drafts before this pull request can merge.\n';
             require('fs').writeFileSync('/tmp/pr-body.md', body);
           "
           {
@@ -390,17 +466,146 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
 
-  open-pr:
-    name: Open auto-PR + version-pin issue (write credentials scoped here)
+  open-fields-pr:
+    name: Open the field-update PR and set it to merge when green
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: refresh-data
-    # Only run when the upstream refresh produced applied diffs OR a
-    # version-pin drift was detected. Skips entirely when there's
-    # nothing to push.
+    # Runs on the result of the field step alone, so a failed draft import later
+    # in refresh-data does not hold back a finished field update. The PR branches
+    # are based on main, so a run dispatched from another ref opens none.
     if: |
-      needs.refresh-data.outputs.upsert_diffs != '0' ||
-      needs.refresh-data.outputs.pin_diffs != '0'
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      (needs.refresh-data.outputs.fields_outcome == 'success' || needs.refresh-data.outputs.fields_outcome == 'failure')
+    permissions:
+      contents: read
+      issues: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Report a failed field update
+        if: needs.refresh-data.outputs.fields_outcome == 'failure'
+        run: |
+          echo "::error::scripts/refresh-fields.js failed. Its output is in the refresh-data job, step 'Update the fields of entries the catalog already holds'."
+          exit 1
+
+      - name: Download the field-update bundle
+        id: bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: refresh-fields-${{ github.run_id }}
+          path: /tmp/refresh-fields
+
+      - name: Unpack the field updates
+        if: needs.refresh-data.outputs.fields_changed == 'true'
+        # This PR merges by itself, so the bundle may hold regular files only:
+        # the catalogs, their indexes and the SBOM.
+        run: |
+          BUNDLE=/tmp/refresh-fields/changes.tar.gz
+          if tar -tvzf "$BUNDLE" | grep -v '^-' ||
+             tar -tzf "$BUNDLE" | grep -Evx '(data/([A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.json|sbom\.cdx\.json)'; then
+            echo "::error::the field-update bundle holds a path outside data/ and sbom.cdx.json"
+            exit 1
+          fi
+          tar -xzf "$BUNDLE"
+
+      - name: Mint a scoped GitHub App token
+        id: app-token
+        if: needs.refresh-data.outputs.fields_changed == 'true' || needs.refresh-data.outputs.fields_complete == 'true'
+        # A pull request opened with GITHUB_TOKEN does not trigger ci.yml, so it
+        # could never satisfy the required checks.
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        with:
+          client-id: ${{ secrets.REFRESH_APP_CLIENT_ID }}
+          private-key: ${{ secrets.REFRESH_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Open or update the field-update PR
+        id: pr
+        if: needs.refresh-data.outputs.fields_changed == 'true'
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1  # v8.1.3
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          branch: ${{ needs.refresh-data.outputs.fields_branch }}
+          sign-commits: true
+          title: "data: update KEV, EPSS and NVD fields"
+          commit-message: "data: update KEV, EPSS and NVD fields"
+          body-path: /tmp/refresh-fields/pr-body.md
+          labels: |
+            data-refresh
+            automation
+
+      - name: Merge the PR once the required checks pass
+        if: steps.pr.outputs.pull-request-number
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR_NUMBER: ${{ steps.pr.outputs.pull-request-number }}
+        run: gh pr merge "$PR_NUMBER" --auto --squash --repo "$GITHUB_REPOSITORY"
+
+      - name: Close earlier PRs a complete run replaces
+        # A complete run holds every update a partial one did. When it changed
+        # nothing, main already matches upstream and its own earlier PR would
+        # write an outdated value.
+        if: needs.refresh-data.outputs.fields_complete == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          CHANGED: ${{ needs.refresh-data.outputs.fields_changed }}
+        run: |
+          HEADS=data-refresh/fields-partial
+          if [ "$CHANGED" = "false" ]; then HEADS="$HEADS data-refresh/fields"; fi
+          for head in $HEADS; do
+            for n in $(gh pr list --repo "$GITHUB_REPOSITORY" --head "$head" --state open --json number --jq '.[].number'); do
+              gh pr close "$n" --repo "$GITHUB_REPOSITORY" --delete-branch
+            done
+          done
+
+      - name: Update the issue listing entries that need curation
+        if: always() && steps.bundle.outcome == 'success'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
+        env:
+          COMPLETE: ${{ needs.refresh-data.outputs.fields_complete }}
+        with:
+          script: |
+            const fs = require('fs');
+            const upsertIssue = require('./scripts/upsert-issue.js');
+            const labels = ['needs-curation', 'data-refresh'];
+            const read = (f) => fs.existsSync(f) ? fs.readFileSync(f, 'utf8').trim() : '';
+            const complete = process.env.COMPLETE === 'true';
+            // A run that did not read every source cannot clear the main issue,
+            // so the updates it held back go in an issue of their own. The next
+            // complete run lists them in the main issue and closes that one.
+            const held = complete ? '' : read('/tmp/refresh-fields/held.md');
+            if (complete || held) {
+              core.info(JSON.stringify(await upsertIssue({
+                github, context, labels,
+                prefix: '[data-held]',
+                title: '[data-held] Updates a partial refresh could not apply',
+                body: held || null,
+              })));
+            }
+            if (complete) {
+              core.info(JSON.stringify(await upsertIssue({
+                github, context, labels,
+                prefix: '[data]',
+                title: '[data] Entries the nightly refresh cannot update by itself',
+                // Throws when the file is missing: only an empty report closes the issue.
+                body: fs.readFileSync('/tmp/refresh-fields/review.md', 'utf8').trim() || null,
+              })));
+            }
+
+  open-pr:
+    name: Open draft-entry PR + version-pin issue (write credentials scoped here)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: refresh-data
+    # Runs after every refresh: the pin step also closes the version-pin issue
+    # once every pin matches upstream.
     permissions:
       contents: write
       pull-requests: write
@@ -427,13 +632,21 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: refresh-report-${{ github.run_id }}
-          path: .
+          path: /tmp/refresh-report
 
       - name: Apply data mutations from the refresh-data bundle
         if: needs.refresh-data.outputs.upsert_diffs != '0'
+        # package.json is allowed here because new entries change the counts in
+        # its description. A curator reviews this PR before it merges.
         run: |
-          if [ -f /tmp/refresh-bundle/changes.tar.gz ]; then
-            tar -xzf /tmp/refresh-bundle/changes.tar.gz
+          BUNDLE=/tmp/refresh-bundle/changes.tar.gz
+          if [ -f "$BUNDLE" ]; then
+            if tar -tvzf "$BUNDLE" | grep -v '^-' ||
+               tar -tzf "$BUNDLE" | grep -Evx '(data/([A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.json|sbom\.cdx\.json|package\.json)'; then
+              echo "::error::the refresh bundle holds a path outside data/, sbom.cdx.json and package.json"
+              exit 1
+            fi
+            tar -xzf "$BUNDLE"
             echo "Applied data mutations:"
             git status --porcelain
           else
@@ -449,7 +662,7 @@ jobs:
         # satisfy branch protection to merge. A GitHub App installation token
         # does both: it opens the PR, and the PR it opens runs ci.yml. The
         # token is minted per-run, scoped to this repo, and expires with the job.
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510  # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
         with:
           client-id: ${{ secrets.REFRESH_APP_CLIENT_ID }}
           private-key: ${{ secrets.REFRESH_APP_PRIVATE_KEY }}
@@ -461,13 +674,13 @@ jobs:
 
       - name: Open auto-PR with applied diffs
         if: needs.refresh-data.outputs.upsert_diffs != '0'
-        uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1  # v8.1.1
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1  # v8.1.3
         with:
           token: ${{ steps.app-token.outputs.token }}
           branch: data-refresh/auto
           title: "data-refresh: ${{ github.run_id }}"
           commit-message: |
-            data-refresh: KEV/EPSS/NVD/RFC upsert + auto-discovery
+            data-refresh: new entries from the upstream feeds, as drafts
 
             Auto-generated by .github/workflows/refresh.yml run ${{ github.run_id }}.
             See refresh-report.json artifact for the per-source diff breakdown.
@@ -477,15 +690,24 @@ jobs:
             automation
             needs-curation
 
-      - name: Open issue for version-pin drift
-        if: needs.refresh-data.outputs.pin_diffs != '0'
+      - name: Update the version-pin issue
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         with:
           script: |
             const fs = require('fs');
-            const report = JSON.parse(fs.readFileSync('refresh-report.json', 'utf8'));
-            const pinDiffs = report.sources?.pins?.diffs || [];
-            if (pinDiffs.length === 0) return;
+            const upsertIssue = require('./scripts/upsert-issue.js');
+            const report = JSON.parse(fs.readFileSync('/tmp/refresh-report/refresh-report.json', 'utf8'));
+            const pins = report.sources?.pins;
+            if (!pins) return;
+            const pinDiffs = pins.diffs || [];
+            const prefix = '[pin]';
+            const labels = ['version-pin', 'automation'];
+            // A run that did not reach every upstream may be missing a pending bump.
+            const partial = pins.status !== 'ok';
+            if (pinDiffs.length === 0) {
+              await upsertIssue({ github, context, prefix, body: null, labels, partial });
+              return;
+            }
 
             const rows = pinDiffs.map(d =>
               `| \`${d.id}\` | ${d.before || '?'} | ${d.after || '?'} | [release](${d.source_url || '#'}) | ${d.local_path_hint || ''} |`
@@ -512,31 +734,5 @@ jobs:
               '- [ ] Update `data/atlas-ttps.json` / `data/cwe-catalog.json` / `data/d3fend-catalog.json` entries if the upstream renamed/removed any cited id',
               '- [ ] Bump `last_threat_review` on affected skills',
               '- [ ] Run `npm run build-indexes` then `npm run predeploy`',
-              '',
-              `Run: <https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}>`,
             ].join('\n');
-
-            const existing = await github.rest.issues.listForRepo({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              state: 'open',
-              labels: 'version-pin',
-              per_page: 100,
-            });
-            const match = existing.data.find(i => i.title === title);
-            if (match) {
-              await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: match.number,
-                body,
-              });
-            } else {
-              await github.rest.issues.create({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                title,
-                body,
-                labels: ['version-pin', 'automation'],
-              });
-            }
+            core.info(JSON.stringify(await upsertIssue({ github, context, prefix, title, body, labels, partial })));

@@ -2332,7 +2332,8 @@
     "status": "open",
     "opened_date": "2026-05-17",
     "evidence_cves": [
-      "CVE-2024-21626"
+      "CVE-2024-21626",
+      "CVE-2024-40635"
     ],
     "atlas_refs": [],
     "attack_refs": [
@@ -5830,6 +5831,7 @@
       "CVE-2024-38107",
       "CVE-2024-38112",
       "CVE-2024-39722",
+      "CVE-2024-40635",
       "CVE-2024-40711",
       "CVE-2024-40766",
       "CVE-2024-42478",
@@ -6094,7 +6096,7 @@
     "misses": [
       "PW.4 assumes upstream components ARE secure — xz-utils was an upstream that compromised itself across two years of patient maintainer-account takeover; the SSDF has no compensating practice for upstream-maintainer-becomes-hostile",
       "Maintainer-account integrity is presumed; PW.4 does not require monitoring of registry-side MFA enforcement, maintainer-email-domain expiry, or post-publish freshness cooldowns on critical-path components",
-      "Compromised-maintainer-republish (Shai-Hulud worm class, MAL-2026-TANSTACK-MINI) ships through the legitimate update channel — PW.4 controls catch tampered upstream but not legitimately-authenticated malicious upstream",
+      "Release-pipeline compromise (Shai-Hulud worm class, MAL-2026-TANSTACK-MINI) ships through the legitimate update channel — PW.4 controls catch tampered upstream but not legitimately-authenticated malicious upstream",
       "Tier-3 transitive dependencies (libsystemd → liblzma, package-A → package-B → package-C) routinely escape PW.4 reuse-inventory because the inventory stops at the direct dependency layer"
     ],
     "real_requirement": "PW.4 implementations must add a maintainer-integrity monitoring tier: (1) registry-side MFA enforcement evidence for every critical-path upstream maintainer, (2) post-publish cooldown periods on consumption of fresh releases from systemically-important upstreams, (3) lockfile audit against known-malicious version sets during the active exposure window, (4) transitive-dependency enumeration to at least tier-3, (5) documented response procedure for compromised-maintainer-republish that does not assume the upstream channel is trustworthy.",
@@ -6834,7 +6836,6 @@
       "CVE-2024-39717",
       "CVE-2024-39891",
       "CVE-2024-4040",
-      "CVE-2024-40635",
       "CVE-2024-40766",
       "CVE-2024-40890",
       "CVE-2024-41713",
@@ -9193,7 +9194,7 @@
     ],
     "theater_test": {
       "claim": "We track and remediate vulnerable and outdated components per OWASP Top 10 A06:2021.",
-      "test": "Pull the A06 vulnerability-management procedure. Confirm it enumerates BOTH vendor-patch path AND configuration-side mitigation paths (operator-side configuration edits that retire the vulnerable code path without requiring a vendor release). Sample the most recent CVE on a deployed component where a configuration prerequisite governs exploitability (CVE-2026-42945 NGINX Rift reference case requires unnamed PCRE captures in a rewrite directive); verify the response surfaced the configuration-side mitigation before defaulting to vendor-patch waiting. Theater verdict if the procedure recognises only the vendor-patch path, if configuration-derived exposure is not in the prioritization filter, or if the sampled incident did not surface a faster mitigation path that was available.",
+      "test": "Pull the A06 vulnerability-management procedure. Confirm it enumerates BOTH vendor-patch path AND configuration-side mitigation paths (operator-side configuration edits that retire the vulnerable code path without requiring a vendor release). Sample the most recent CVE on a deployed component where a configuration prerequisite governs exploitability (CVE-2026-42945 NGINX Rift reference case requires a rewrite directive with an unnamed PCRE capture and a question mark in the replacement string, followed by a rewrite, if or set directive); verify the response surfaced the configuration-side mitigation before defaulting to vendor-patch waiting. Theater verdict if the procedure recognises only the vendor-patch path, if configuration-derived exposure is not in the prioritization filter, or if the sampled incident did not surface a faster mitigation path that was available.",
       "evidence_required": [
         "A06 vulnerability-management procedure document",
         "configuration-prerequisite check procedure for at least the top-5 deployed components",
@@ -9516,7 +9517,7 @@
     "designed_for": "SLSA v1.2 Source Track Level 3: the source control system enforces the organization's technical controls on named references, on top of Level 2's continuous, immutable and retained branch history and the source provenance attestations it issues. Level 2 says activities on the source control system SHOULD be attributed to authenticated identities and requires the system to document how actors are identified; neither level requires each revision to be signed. Anchored on the assumption that source-side integrity (signed commits + retained history) is achievable for projects whose source repositories are governed by the consuming organization or by a co-operative upstream.",
     "misses": [
       "Open-source packages distributed via npm / PyPI / RubyGems / crates.io with NO source-track provenance attestation are outside SLSA Source L3 coverage — the consuming organization has no source-track signal to verify against, and SLSA does not provide an alternative for the no-provenance-attestation case",
-      "Maintainer-account-compromise (Shai-Hulud worm class, MAL-2026-TANSTACK-MINI) can produce Source L3-compliant artifacts when the malicious commits are attributed to the compromised legitimate maintainer's authenticated identity — Source L3 attests authenticity, not benignness",
+      "A hijacked release pipeline (Shai-Hulud worm class, MAL-2026-TANSTACK-MINI) can publish malicious artifacts with valid provenance from a project whose own branches meet Source L3. Source L3 attests how the source is controlled, and it does not attest that the published package is benign",
       "Freshness-of-published-version is not a Source L3 concern — a worm pivoting through a compromised maintainer can publish 84 malicious versions within hours, and Source L3 has no cooldown-period concept that would let the consumer wait out the active exposure window",
       "Source L3 has no consumer-side workflow for the no-provenance-attestation case beyond 'do not consume' — operators who must consume packages without source-track provenance are left without a graduated control set"
     ],
@@ -9534,7 +9535,7 @@
     ],
     "theater_test": {
       "claim": "Our supply chain consumes only SLSA Source L3-compliant packages — source-track integrity is verified.",
-      "test": "Pull the SLSA Source L3 consumption policy. Confirm it enumerates the no-provenance-attestation case for npm / PyPI / RubyGems / crates.io packages, with a documented freshness-cooldown control (post-publish quarantine) for systemically-important upstreams without source-track provenance. Sample the most recent maintainer-account-compromise incident (MAL-2026-TANSTACK-MINI reference case); verify the consumer-side response covered lockfile audit against the malicious version set within the active exposure window. Theater verdict if the policy treats Source L3 attestation as sufficient signal of benignness, if there is no freshness-cooldown control for no-provenance upstreams, or if the sampled incident response did not include lockfile audit within the exposure window.",
+      "test": "Pull the SLSA Source L3 consumption policy. Confirm it enumerates the no-provenance-attestation case for npm / PyPI / RubyGems / crates.io packages, with a documented freshness-cooldown control (post-publish quarantine) for systemically-important upstreams without source-track provenance. Sample the most recent upstream publisher-compromise incident (MAL-2026-TANSTACK-MINI reference case, a hijacked release pipeline); verify the consumer-side response covered lockfile audit against the malicious version set within the active exposure window. Theater verdict if the policy treats Source L3 attestation as sufficient signal of benignness, if there is no freshness-cooldown control for no-provenance upstreams, or if the sampled incident response did not include lockfile audit within the exposure window.",
       "evidence_required": [
         "SLSA Source L3 consumption policy document",
         "freshness-cooldown control evidence for systemically-important upstreams without source-track provenance",
@@ -9975,7 +9976,6 @@
       "CVE-2025-20281",
       "CVE-2025-20337",
       "CVE-2025-20362",
-      "CVE-2025-21085",
       "CVE-2025-2746",
       "CVE-2025-2747",
       "CVE-2025-32433",
@@ -10508,6 +10508,7 @@
       "CVE-2022-0028",
       "CVE-2022-20821",
       "CVE-2023-50387",
+      "CVE-2025-21085",
       "CVE-2026-20349",
       "CVE-2026-34486",
       "CVE-2026-88779"
@@ -11649,7 +11650,6 @@
       "CVE-2025-12686",
       "CVE-2025-14611",
       "CVE-2025-14847",
-      "CVE-2025-21085",
       "CVE-2025-21333",
       "CVE-2025-21334",
       "CVE-2025-21335",
@@ -12335,6 +12335,7 @@
       "CVE-2024-38080",
       "CVE-2024-38094",
       "CVE-2024-38813",
+      "CVE-2024-40635",
       "CVE-2024-40711",
       "CVE-2024-41710",
       "CVE-2024-43468",
@@ -12737,7 +12738,7 @@
     "control_name": "Detonation Chambers",
     "designed_for": "Sandboxed pre-execution analysis of files, URLs, and email attachments to detect malicious behaviour before delivery to the user endpoint. Presumes the sandbox layer observes a meaningful execution context that mirrors the eventual user environment.",
     "misses": [
-      "MOTW-bypass class (CVE-2026-32202 LNK + APT28 weaponization): the sandbox layer is bypassed by the LNK file's protection-mechanism failure at the user-endpoint Shell-resolve stage, not at the sandbox detonation stage — SC-44 verdicts can be 'clean' while the endpoint-side resolution produces execution",
+      "Windows Shell protection-mechanism failure (CVE-2026-32202 LNK credential coercion): the LNK file runs no payload, and Windows Explorer sends the user's Net-NTLMv2 hash to a remote SMB server when it renders the folder. SC-44 verdicts can be 'clean' while the endpoint discloses a credential",
       "AV-as-sandbox-substitute fallacy: organisations rely on Defender's real-time-protection scanning as a sandbox-equivalent, but Defender's remediation pipeline itself can be coerced (CVE-2026-33825) — the sandbox layer is the attack surface",
       "LNK-shortcut detonation is structurally weak — sandbox typically detonates the LNK target, not the LNK's MOTW-handling code path; the bypass primitive is in the MOTW handling, invisible to target-detonation telemetry",
       "No requirement that SC-44 sandboxes test for protection-mechanism-bypass classes (MOTW, AMSI, SmartScreen) explicitly, not just observed behaviour of the detonated artifact"
@@ -12780,7 +12781,7 @@
     "control_name": "Deploy and Maintain Anti-Malware Software",
     "designed_for": "Deployment coverage + signature currency of anti-malware software on enterprise endpoints. Targets the deployment-and-update lifecycle; presumes a deployed-and-current AV is a functional defence.",
     "misses": [
-      "MOTW / AMSI / Defender-engine bypass surface (CVE-2026-32202 LNK + APT28 weaponization): AV is deployed and current, but the protection-mechanism path is functionally evaded — deployment-coverage metrics report 'compliant' while detection is voided",
+      "Windows Shell credential coercion (CVE-2026-32202 LNK): AV is deployed and current, but the LNK file runs no code for it to detect. Deployment-coverage metrics report 'compliant' while Windows discloses a Net-NTLMv2 hash to a remote server",
       "AV-as-exploit-primitive (CVE-2026-33825 Defender BlueHammer): the deployed AV's elevated remediation context is itself the exploit primitive — Control 10.1's deployment-coverage focus does not model the AV as an attack surface",
       "Platform-update-channel reliance: Defender platform updates close BlueHammer-class bugs without a Windows reboot; Control 10.1 doesn't differentiate between signature updates (passive) and platform updates (carry vulnerability fixes)",
       "Incomplete-patch re-exploit class (CVE-2026-32202 as the re-exploit of CVE-2026-21510's incomplete fix) is invisible to deployment-coverage metrics"
@@ -14572,11 +14573,11 @@
     "control_name": "Minimize the admission of containers with capabilities assigned (Kubelet / AppArmor profile guidance)",
     "designed_for": "Section 4.2.13 of the CIS Kubernetes Benchmark — restricting Linux capabilities and pairing pod admission with an AppArmor profile that constrains the workload's syscall surface. Anchored on the assumption that an AppArmor profile applied at admission time bounds the worst-case behavior of a compromised container to the profile's allow-list.",
     "misses": [
-      "AppArmor profile guidance in section 4.2.13 does not specifically require a deny-rule for kernel-module loading (deny capability sys_module + deny mount of /proc/sys/kernel/modules_disabled writes), leaving an arbitrary-module-load primitive available to any container whose runtime brokers the load path (CRI-O CVE-2024-3154 reference case)",
+      "AppArmor profile guidance in section 4.2.13 does not specifically require a deny-rule for kernel-module loading (deny capability sys_module + deny mount of /proc/sys/kernel/modules_disabled writes), and a profile cannot constrain actions that the host's systemd takes for the container runtime (in CRI-O CVE-2024-3154, a Pod annotation injected an arbitrary systemd property on the host)",
       "Profile authoring is operator-discretionary — the benchmark does not ship a reference AppArmor profile pinning kernel-module deny semantics, so a profile that meets section 4.2.13's letter can still permit kmod loading and full kernel-surface access",
-      "Section 4.2.13 is evaluated at admission, not continuously — runtime-binary CVEs that brokeR module-load behavior outside the profile boundary (handler in the runtime itself rather than the workload) are out of section 4.2.13's frame entirely"
+      "Section 4.2.13 does not check the Pod annotations that the container runtime forwards to the host, or the runtime version, so a Pod with minimal capabilities and an enforced AppArmor profile can still change the host through a runtime flaw"
     ],
-    "real_requirement": "Section 4.2.13 implementations must require an AppArmor reference profile that explicitly denies kernel-module load (deny capability sys_module, deny owner /sys/module/** rw, deny @{PROC}/sys/kernel/modules_disabled w), and pair the admission check with continuous runtime-binary currency monitoring against the container-escape CVE class. A pod-admission AppArmor profile that omits the module-load deny clause must be treated as section 4.2.13 non-compliant even when the rest of the capability allow-list is minimal.",
+    "real_requirement": "Section 4.2.13 implementations must require an AppArmor reference profile that explicitly denies kernel-module load (deny capability sys_module, deny owner /sys/module/** rw, deny @{PROC}/sys/kernel/modules_disabled w), must reject Pods that carry runtime-interpreted annotations such as org.systemd.property.* unless the annotation is on an allow-list, and must pair the admission check with continuous monitoring of container-runtime versions against published runtime CVEs. A pod-admission AppArmor profile that omits the module-load deny clause must be treated as section 4.2.13 non-compliant even when the rest of the capability allow-list is minimal.",
     "status": "open",
     "opened_date": "2026-05-18",
     "evidence_cves": [
@@ -14589,9 +14590,10 @@
     ],
     "theater_test": {
       "claim": "Our Kubernetes posture meets CIS Benchmark section 4.2.13 — admitted pods carry minimal Linux capabilities and an AppArmor profile is enforced.",
-      "test": "Sample the AppArmor profiles applied to admitted pods across production clusters. For each profile, confirm explicit deny rules for capability sys_module, /sys/module/** writes, and /proc/sys/kernel/modules_disabled writes. Cross-reference the container runtime (runc / containerd / CRI-O) inventory against the CISA KEV catalog for the past 12 months. Theater verdict if any admitted profile lacks the kernel-module deny clause, or if any KEV-listed container-runtime CVE exceeded a 24h mitigation SLA.",
+      "test": "Sample the AppArmor profiles applied to admitted pods across production clusters. For each profile, confirm explicit deny rules for capability sys_module, /sys/module/** writes, and /proc/sys/kernel/modules_disabled writes. On a CRI-O cluster, submit a test Pod that carries a harmless org.systemd.property.* annotation and confirm that admission rejects it, and confirm that every node runs CRI-O 1.27.6, 1.28.6, 1.29.4 or later (CVE-2024-3154). Cross-reference the container runtime (runc / containerd / CRI-O) inventory against the CISA KEV catalog for the past 12 months. Theater verdict if any admitted profile lacks the kernel-module deny clause, if the annotated Pod is admitted, if a node runs an affected CRI-O, or if any KEV-listed container-runtime CVE exceeded a 24h mitigation SLA.",
       "evidence_required": [
         "AppArmor profile inventory with kernel-module deny-rule audit",
+        "admission result for a Pod that carries a runtime-interpreted annotation",
         "container-runtime version inventory per cluster",
         "KEV-listed container-runtime CVE mitigation timeline"
       ],
@@ -14602,13 +14604,13 @@
     "framework": "CIS Kubernetes Benchmark v1.10.0",
     "control_id": "5.3",
     "control_name": "Network Policies and CNI",
-    "designed_for": "Section 5.3 of the CIS Kubernetes Benchmark — enforcing NetworkPolicy objects through a CNI plugin that supports them, with the assumption that pod-to-pod and pod-to-external traffic is constrained to declared flows. Anchored on the assumption that the CNI's IPAM allocations are correct and that declared CIDR boundaries match the CNI's actual filtering behavior.",
+    "designed_for": "Section 5.3 of the CIS Kubernetes Benchmark — enforcing NetworkPolicy objects through a CNI plugin that supports them, with the assumption that pod-to-pod and pod-to-external traffic is constrained to declared flows. Anchored on the assumption that the CNI filters traffic as declared and that the container runtime applies the identity a workload declares.",
     "misses": [
-      "Section 5.3 governs NetworkPolicy authoring and CNI feature support but does not require validation of the CNI's IPAM correctness — a container-runtime IPAM bug (containerd CVE-2024-40635 integer overflow leaking IP mask) silently broadens declared CIDR boundaries below the NetworkPolicy abstraction layer, invisible to the section's audit shape",
-      "NetworkPolicy effectiveness presumes the CNI's filtering decisions match the policy author's mental model; runtime IPAM defects invalidate that assumption without surfacing as a policy violation",
-      "Section 5.3 evidence collection is point-in-time policy audit; does not require continuous reconciliation of CNI / runtime-binary versions against the container-runtime networking CVE class"
+      "Section 5.3 governs NetworkPolicy authoring and CNI feature support and does not require a check of the container-runtime version, so a cluster that passes it can run an affected containerd (CVE-2024-40635, where a container launched with an oversized UID:GID runs as root)",
+      "A NetworkPolicy limits where a container can connect. It does not show whether the process inside the container runs as the non-root user the workload declares",
+      "Section 5.3 evidence is a point-in-time policy audit and does not require CNI and container-runtime versions to be compared with published CVEs between audits"
     ],
-    "real_requirement": "Section 5.3 implementations must add CNI / container-runtime IPAM correctness verification: continuous version inventory of containerd / runc / CRI-O / CNI plugin against CISA KEV + the container-runtime networking CVE class, with a 24h mitigation SLA for KEV-listed runtime CVEs and a 72h SLA for runtime CVEs with public PoC affecting IPAM or network-namespace handling. NetworkPolicy audit alone is insufficient; runtime IPAM correctness is the load-bearing control.",
+    "real_requirement": "Section 5.3 implementations must keep a continuous version inventory of containerd, runc, CRI-O and the CNI plugin and compare it with CISA KEV and published runtime CVEs, with a 24h mitigation SLA for KEV-listed runtime CVEs and a 72h SLA for runtime CVEs with a public PoC. They must also confirm, on running containers, that declared NetworkPolicies are enforced and that the process runs as the declared user. A NetworkPolicy audit alone does not show either.",
     "status": "open",
     "opened_date": "2026-05-18",
     "evidence_cves": [
@@ -14621,11 +14623,12 @@
     ],
     "theater_test": {
       "claim": "Our Kubernetes posture meets CIS Benchmark section 5.3 — NetworkPolicy is enforced through a supporting CNI and pod-to-pod traffic is constrained to declared flows.",
-      "test": "Pull the most recent CIS Kubernetes Benchmark assessment for section 5.3. Confirm it includes a container-runtime + CNI version inventory cross-referenced against the CISA KEV catalog and the container-runtime networking CVE class. Sample one declared NetworkPolicy and verify the CNI's actual filtering matches the policy's CIDR boundaries (no IPAM-side broadening). Theater verdict if the section-5.3 evidence pack stops at NetworkPolicy audits without a runtime-currency tier, if any KEV-listed runtime CVE exceeded a 24h mitigation SLA, or if the sampled NetworkPolicy's CIDR boundary is broader on the wire than in the declared policy.",
+      "test": "Pull the most recent CIS Kubernetes Benchmark assessment for section 5.3. Confirm it includes a container-runtime + CNI version inventory compared with the CISA KEV catalog and published runtime CVEs. Confirm that no node runs containerd before 1.6.38, 1.7.0 up to but not including 1.7.27, or 2.0.0 up to but not including 2.0.4 (CVE-2024-40635). Sample one declared NetworkPolicy and verify that the CNI blocks a connection the policy does not allow. Sample running containers that declare a non-root user and read the UID of the main process. Theater verdict if the section-5.3 evidence pack stops at NetworkPolicy audits without a runtime version inventory, if any KEV-listed runtime CVE exceeded a 24h mitigation SLA, if the CNI allows the blocked connection, or if a sampled container that declares a non-root user runs as UID 0.",
       "evidence_required": [
         "CIS Kubernetes Benchmark section 5.3 assessment report",
         "container-runtime + CNI version inventory per cluster",
-        "on-wire CIDR boundary verification for a sampled NetworkPolicy"
+        "connection test result for a sampled NetworkPolicy",
+        "process UID of sampled running containers that declare a non-root user"
       ],
       "verdict_when_failed": "compliance-theater"
     }
@@ -15260,7 +15263,6 @@
       "CVE-2024-39717",
       "CVE-2024-39891",
       "CVE-2024-4040",
-      "CVE-2024-40635",
       "CVE-2024-4358",
       "CVE-2024-50603",
       "CVE-2024-54085",
@@ -15402,6 +15404,7 @@
       "CVE-2018-0173",
       "CVE-2022-24990",
       "CVE-2022-26501",
+      "CVE-2025-21085",
       "CVE-2025-22224",
       "CVE-2025-59389",
       "CVE-2026-20349"
@@ -15810,7 +15813,7 @@
     "control_name": "Protection of Audit Information",
     "designed_for": "Protecting audit information and audit logging tools from unauthorized access, modification, and deletion. Anchored on the threat model that the adversary is trying to tamper with logs after the fact.",
     "misses": [
-      "AU-9 protects logs from tampering but does not classify what should never enter the log in the first place — credential disclosure inside log records (Cisco Duo Authentication Proxy CVE-2025-21085) is invisible to AU-9's audit-integrity controls because the log file is genuinely intact",
+      "AU-9 protects logs from tampering but does not classify what should never enter the log in the first place — credential disclosure inside log records (Cisco Duo Authentication Proxy CVE-2025-20345) is invisible to AU-9's audit-integrity controls because the log file is genuinely intact",
       "Log-content classification (PII, secrets, authenticators) is operator-defined and absent from most AU-9 evidence packs; identity-middleware vendors regularly ship code paths that emit cleartext credentials into otherwise-protected log streams",
       "AU-9 enhancements (-2 audit backup, -3 cryptographic protection, -4 access by subset) all assume the log content itself is non-sensitive — none address the scenario where the log IS the leak vector",
       "Downstream log aggregators (SIEM, log-management SaaS) inherit AU-9 protections but operator-side scrubbing of secret content before log shipment is not required by the control"
@@ -15826,16 +15829,15 @@
       "CVE-2021-34486",
       "CVE-2022-22960",
       "CVE-2022-23176",
-      "CVE-2025-21085",
       "CVE-2025-21391",
       "CVE-2026-41709"
     ],
     "theater_test": {
       "claim": "We are compliant with AU-9 (Protection of Audit Information) because we follow the documented requirement: Protecting audit information and audit logging tools from unauthorized access, modification, and deletion. Anchored on the threat model that the adversary is trying to tamper with logs after the fact.",
-      "test": "Pull the operational evidence supporting AU-9 for the last audit cycle. Confirm the program addresses the gap proven by CVE-2025-21085: AU-9 protects logs from tampering but does not classify what should never enter the log in the first place — credential disclosure inside log records (Cisco Duo Authentication Proxy CVE-2025-21085) is invisible to AU-9's audit-integrity controls because the log file is genuinely intact. Theater verdict if the operator cannot produce evidence-of-execution for the real requirement (AU-9 implementations must add a log-content-classification gate: every code path producing a log record is reviewed against a sensitive-content denylist (authenticator material, session tokens, KMS keys, PII), with autom), or if the only artifact is a written policy with no execution log.",
+      "test": "Pull the operational evidence supporting AU-9 for the last audit cycle. Confirm the program addresses the gap proven by CVE-2025-20345: AU-9 protects logs from tampering but does not classify what should never enter the log in the first place — credential disclosure inside log records (Cisco Duo Authentication Proxy CVE-2025-20345) is invisible to AU-9's audit-integrity controls because the log file is genuinely intact. Theater verdict if the operator cannot produce evidence-of-execution for the real requirement (AU-9 implementations must add a log-content-classification gate: every code path producing a log record is reviewed against a sensitive-content denylist (authenticator material, session tokens, KMS keys, PII), with autom), or if the only artifact is a written policy with no execution log.",
       "evidence_required": [
         "operational execution log demonstrating the gap is closed in practice, not just on paper",
-        "date-stamped artifact corresponding to the CVE-evidence findings (CVE-2025-21085)",
+        "date-stamped artifact corresponding to the CVE-evidence findings (CVE-2025-20345)",
         "sign-off from the control owner that the real_requirement is operative, not aspirational"
       ],
       "verdict_when_failed": "compliance-theater"
@@ -15847,7 +15849,7 @@
     "control_name": "Logging",
     "designed_for": "Annex A.8.15 — producing, storing, protecting, and analysing logs that record activities, exceptions, faults, and other relevant events on information systems. Implementation guidance focuses on log completeness, retention, and integrity.",
     "misses": [
-      "A.8.15 emphasises log production and protection but does not specify a content-classification regime — sensitive-data-in-logs (Cisco Duo Authentication Proxy credential disclosure CVE-2025-21085) is a recurring pattern in identity middleware that A.8.15 does not name",
+      "A.8.15 emphasises log production and protection but does not specify a content-classification regime — sensitive-data-in-logs (Cisco Duo Authentication Proxy credential disclosure CVE-2025-20345) is a recurring pattern in identity middleware that A.8.15 does not name",
       "Logging-integrity guidance is about the file/stream, not about what's allowed inside the record — credentials, session tokens, KMS materials, and PII routinely appear in logs that meet every A.8.15 integrity assertion",
       "Cross-control interaction with A.5.34 (PII protection) is not enumerated — operators implement A.8.15 with one team and A.5.34 with another, and the failure mode (PII inside a protected log) is precisely the seam where they meet",
       "Vendor-supplied logging defaults inside identity middleware are presumed safe; A.8.15 does not require operator-side review of what the vendor's log emitter writes"
@@ -15867,15 +15869,14 @@
       "CVE-2021-42321",
       "CVE-2022-22960",
       "CVE-2023-21492",
-      "CVE-2025-21085",
       "CVE-2026-41709"
     ],
     "theater_test": {
       "claim": "We are compliant with A.8.15 (Logging) because we follow the documented requirement: Annex A.8.15 — producing, storing, protecting, and analysing logs that record activities, exceptions, faults, and other relevant events on information systems. Implementation guidance focuses on log c",
-      "test": "Pull the operational evidence supporting A.8.15 for the last audit cycle. Confirm the program addresses the gap proven by CVE-2025-21085: A.8.15 emphasises log production and protection but does not specify a content-classification regime — sensitive-data-in-logs (Cisco Duo Authentication Proxy credential disclosure CVE-2025-21085) is a recurring pattern in identity middleware that A.8.15 does not name. Theater verdict if the operator cannot produce evidence-of-execution for the real requirement (A.8.15 implementations must couple logging integrity with logging content classification. A documented sensitive-content denylist (authenticator material, session tokens, encryption keys, PII categories) must be enforced), or if the only artifact is a written policy with no execution log.",
+      "test": "Pull the operational evidence supporting A.8.15 for the last audit cycle. Confirm the program addresses the gap proven by CVE-2025-20345: A.8.15 emphasises log production and protection but does not specify a content-classification regime — sensitive-data-in-logs (Cisco Duo Authentication Proxy credential disclosure CVE-2025-20345) is a recurring pattern in identity middleware that A.8.15 does not name. Theater verdict if the operator cannot produce evidence-of-execution for the real requirement (A.8.15 implementations must couple logging integrity with logging content classification. A documented sensitive-content denylist (authenticator material, session tokens, encryption keys, PII categories) must be enforced), or if the only artifact is a written policy with no execution log.",
       "evidence_required": [
         "operational execution log demonstrating the gap is closed in practice, not just on paper",
-        "date-stamped artifact corresponding to the CVE-evidence findings (CVE-2025-21085)",
+        "date-stamped artifact corresponding to the CVE-evidence findings (CVE-2025-20345)",
         "sign-off from the control owner that the real_requirement is operative, not aspirational"
       ],
       "verdict_when_failed": "compliance-theater"
@@ -15887,7 +15888,7 @@
     "control_name": "Audit log history is retained and available for analysis",
     "designed_for": "Requirement 10.5 — retain audit logs for at least 12 months with the most recent 3 months immediately available. Anchored on detecting and reconstructing cardholder-data-environment activity.",
     "misses": [
-      "10.5 ensures logs are retained and protected but does not prohibit log records that contain authenticators themselves — Cisco Duo Authentication Proxy (CVE-2025-21085) wrote cleartext credentials into structured logs that met every 10.5 retention and integrity assertion",
+      "10.5 ensures logs are retained and protected but does not prohibit log records that contain authenticators themselves — Cisco Duo Authentication Proxy (CVE-2025-20345) wrote cleartext credentials into structured logs that met every 10.5 retention and integrity assertion",
       "Logs containing authentication secrets are in-scope cardholder-data-environment systems by extension — they have the authenticators that gate access to in-scope systems, so they inherit scope without inheriting the scrubbing rigor of in-scope data classes",
       "Requirement 10's logging coverage is about what gets logged; 10.5 is about retention. The seam between them — what must never be logged — is not enumerated as a Requirement-10 control",
       "Vendor-supplied identity middleware sits inside the CDE perimeter; 10.5 does not require operator-side validation of the vendor's log-emission code paths before in-scope deployment"
@@ -15895,19 +15896,19 @@
     "real_requirement": "Requirement 10.5 implementations must classify log destinations that ingest CDE-system logs as in-scope cardholder-data systems. Every identity-middleware vendor in CDE-scope must have its log-emission code paths reviewed against an authenticator-material denylist before production deployment, re-reviewed on every vendor minor upgrade. Log records that contain credentials, session tokens, or KMS material must trigger a controlled-rotation incident within 24h regardless of whether the log destination's retention controls are sound.",
     "status": "open",
     "opened_at": "2026-05-18",
-    "evidence_cves": [
-      "CVE-2025-21085"
-    ],
+    "evidence_cves": [],
     "theater_test": {
       "claim": "We are compliant with 10.5 (Audit log history is retained and available for analysis) because we follow the documented requirement: Requirement 10.5 — retain audit logs for at least 12 months with the most recent 3 months immediately available. Anchored on detecting and reconstructing cardholder-data-environment activity.",
-      "test": "Pull the operational evidence supporting 10.5 for the last audit cycle. Confirm the program addresses the gap proven by CVE-2025-21085: 10.5 ensures logs are retained and protected but does not prohibit log records that contain authenticators themselves — Cisco Duo Authentication Proxy (CVE-2025-21085) wrote cleartext credentials into structured logs that met every 10.5 retention and integrity assertion. Theater verdict if the operator cannot produce evidence-of-execution for the real requirement (Requirement 10.5 implementations must classify log destinations that ingest CDE-system logs as in-scope cardholder-data systems. Every identity-middleware vendor in CDE-scope must have its log-emission code paths reviewe), or if the only artifact is a written policy with no execution log.",
+      "test": "Pull the operational evidence supporting 10.5 for the last audit cycle. Confirm the program addresses the gap proven by CVE-2025-20345: 10.5 ensures logs are retained and protected but does not prohibit log records that contain authenticators themselves — Cisco Duo Authentication Proxy (CVE-2025-20345) wrote cleartext credentials into structured logs that met every 10.5 retention and integrity assertion. Theater verdict if the operator cannot produce evidence-of-execution for the real requirement (Requirement 10.5 implementations must classify log destinations that ingest CDE-system logs as in-scope cardholder-data systems. Every identity-middleware vendor in CDE-scope must have its log-emission code paths reviewe), or if the only artifact is a written policy with no execution log.",
       "evidence_required": [
         "operational execution log demonstrating the gap is closed in practice, not just on paper",
-        "date-stamped artifact corresponding to the CVE-evidence findings (CVE-2025-21085)",
+        "date-stamped artifact corresponding to the CVE-evidence findings (CVE-2025-20345)",
         "sign-off from the control owner that the real_requirement is operative, not aspirational"
       ],
       "verdict_when_failed": "compliance-theater"
-    }
+    },
+    "forward_looking": true,
+    "forward_looking_reason": "the CVE that shows this gap, CVE-2025-20345 (Cisco Duo Authentication Proxy), has no catalog entry"
   },
   "PCI-DSS-4.0-6.2.4": {
     "framework": "PCI DSS v4.0.1",
@@ -15915,7 +15916,7 @@
     "control_name": "Software engineering techniques or other methods are defined and used by personnel to prevent or mitigate common software attacks",
     "designed_for": "Requirement 6.2.4 — software engineering practices that prevent injection, buffer overflow, insecure cryptographic storage, insecure communications, and similar canonical attack classes from reaching bespoke or custom software the entity develops. Anchored on developer-side prevention through coding practice.",
     "misses": [
-      "6.2.4 targets bespoke/custom software the entity develops; third-party-library injection paths inside the CDE (PostgreSQL psql invalid-UTF-8 SQL injection → ACE CVE-2025-1094) are governed by 6.3.3 patch SLAs, not 6.2.4 — and the 30-day critical-class patch window is incompatible with a KEV-listed +ACE +public-PoC vulnerability",
+      "6.2.4 targets bespoke/custom software the entity develops; third-party-library injection paths inside the CDE (PostgreSQL psql invalid-UTF-8 SQL injection → ACE CVE-2025-1094) are governed by 6.3.3 patch SLAs, not 6.2.4, and the 30-day critical-class patch window is too long for a flaw that allows command execution and has a public exploit module",
       "Injection-class flaws in client tooling (psql, mongo shell, redis-cli) are not enumerated as a CDE attack surface — Requirement 6.2.4 presumes the in-scope code is the entity's, not the database vendor's interactive shell",
       "Input-validation guidance assumes the operator can author the validator; byte-level malformation (invalid UTF-8) is a class most developer training does not name, even when 6.2.4 is otherwise rigorously implemented",
       "The seam between 6.2.4 (software practice) and 6.3.3 (patch SLA) leaves third-party-library KEV-class injection CVEs in a 30-day window when the operational reality is hours"
@@ -15931,7 +15932,7 @@
     ],
     "theater_test": {
       "claim": "We are compliant with 6.2.4 (Software engineering techniques or other methods are defined and used by personnel to prevent or mitigate common software attacks) because we follow the documented requirement: Requirement 6.2.4 — software engineering practices that prevent injection, buffer overflow, insecure cryptographic storage, insecure communications, and similar canonical attack classes from reaching",
-      "test": "Pull the operational evidence supporting 6.2.4 for the last audit cycle. Confirm the program addresses the gap proven by CVE-2025-1094: 6.2.4 targets bespoke/custom software the entity develops; third-party-library injection paths inside the CDE (PostgreSQL psql invalid-UTF-8 SQL injection → ACE CVE-2025-1094) are governed by 6.3.3 patch SLAs, not 6.2.4 — and the 30-day critical-class patch window is incompatible with a KEV-listed +ACE +public-PoC vulnerability. Theater verdict if the operator cannot produce evidence-of-execution for the real requirement (Requirement 6.2.4 implementations must extend defensive-engineering practice to third-party CDE-tooling components — database client shells, ORM libraries, encoding/decoding utilities — with KEV-grade patch SLAs that ove), or if the only artifact is a written policy with no execution log.",
+      "test": "Pull the operational evidence supporting 6.2.4 for the last audit cycle. Confirm the program addresses the gap proven by CVE-2025-1094: 6.2.4 targets bespoke/custom software the entity develops; third-party-library injection paths inside the CDE (PostgreSQL psql invalid-UTF-8 SQL injection → ACE CVE-2025-1094) are governed by 6.3.3 patch SLAs, not 6.2.4, and the 30-day critical-class patch window is too long for a flaw that allows command execution and has a public exploit module. Theater verdict if the operator cannot produce evidence-of-execution for the real requirement (Requirement 6.2.4 implementations must extend defensive-engineering practice to third-party CDE-tooling components — database client shells, ORM libraries, encoding/decoding utilities — with KEV-grade patch SLAs that ove), or if the only artifact is a written policy with no execution log.",
       "evidence_required": [
         "operational execution log demonstrating the gap is closed in practice, not just on paper",
         "date-stamped artifact corresponding to the CVE-evidence findings (CVE-2025-1094)",
@@ -16059,6 +16060,7 @@
       "CVE-2024-8957",
       "CVE-2024-9379",
       "CVE-2025-0108",
+      "CVE-2025-21085",
       "CVE-2025-49844",
       "CVE-2025-59529",
       "CVE-2025-62593",
@@ -16254,6 +16256,7 @@
       "CVE-2020-3569",
       "CVE-2022-0028",
       "CVE-2022-26143",
+      "CVE-2025-21085",
       "CVE-2025-59529",
       "CVE-2025-8671",
       "CVE-2026-20349",
@@ -16936,7 +16939,7 @@
     "control_name": "ENISA IoT Security Baseline / Good Practices for Security of IoT",
     "designed_for": "ENISA's published baseline for IoT security — covers device hardening, secure boot, network exposure minimisation, and lifecycle support. Anchored on the operator's ability to harden a device they manage.",
     "misses": [
-      "Baseline assumes the operator manages device-side service exposure (mDNS, SSDP, UPnP, Bonjour) — bundled service-discovery daemons (Avahi connection-limit DoS CVE-2025-59529, ZeroPath AI-discovered) ship with vendor defaults that the operator rarely audits",
+      "Baseline assumes the operator manages device-side service exposure (mDNS, SSDP, UPnP, Bonjour) — bundled service-discovery daemons (Avahi connection-limit DoS CVE-2025-59529, found by Joshua Rogers with the ZeroPath AI tool) ship with vendor defaults that the operator rarely audits",
       "Business-logic configuration limits inside service-discovery daemons (configured connection caps that the implementation doesn't actually enforce) are below the baseline's audit shape — the operator sees 'mDNS is configured' without per-implementation behaviour validation",
       "AI-assisted discovery of service-discovery business-logic bugs is not credited as a defensive contribution in the baseline; the operator's baseline-compliance posture would not change in response to the discovery without an explicit patch advisory",
       "IoT-fleet patch cadence is OEM-dependent; the baseline does not require a KEV-deadline-aligned patch SLA for service-discovery daemon CVEs"
@@ -16951,7 +16954,7 @@
     ],
     "theater_test": {
       "claim": "We are compliant with IoT-security-baseline (ENISA IoT Security Baseline / Good Practices for Security of IoT) because we follow the documented requirement: ENISA's published baseline for IoT security — covers device hardening, secure boot, network exposure minimisation, and lifecycle support. Anchored on the operator's ability to harden a device they man",
-      "test": "Pull the operational evidence supporting IoT-security-baseline for the last audit cycle. Confirm the program addresses the gap proven by CVE-2025-59529: Baseline assumes the operator manages device-side service exposure (mDNS, SSDP, UPnP, Bonjour) — bundled service-discovery daemons (Avahi connection-limit DoS CVE-2025-59529, ZeroPath AI-discovered) ship with vendor defaults that the operator rarely audits. Theater verdict if the operator cannot produce evidence-of-execution for the real requirement (ENISA IoT baseline implementations must enumerate bundled service-discovery daemons (Avahi, mDNSResponder, miniupnpd) as in-scope hardened components with KEV-grade patch SLAs. Operators must validate at runtime that con), or if the only artifact is a written policy with no execution log.",
+      "test": "Pull the operational evidence supporting IoT-security-baseline for the last audit cycle. Confirm the program addresses the gap proven by CVE-2025-59529: Baseline assumes the operator manages device-side service exposure (mDNS, SSDP, UPnP, Bonjour) — bundled service-discovery daemons (Avahi connection-limit DoS CVE-2025-59529, found by Joshua Rogers with the ZeroPath AI tool) ship with vendor defaults that the operator rarely audits. Theater verdict if the operator cannot produce evidence-of-execution for the real requirement (ENISA IoT baseline implementations must enumerate bundled service-discovery daemons (Avahi, mDNSResponder, miniupnpd) as in-scope hardened components with KEV-grade patch SLAs. Operators must validate at runtime that con), or if the only artifact is a written policy with no execution log.",
       "evidence_required": [
         "operational execution log demonstrating the gap is closed in practice, not just on paper",
         "date-stamped artifact corresponding to the CVE-evidence findings (CVE-2025-59529)",
@@ -16968,7 +16971,7 @@
     "misses": [
       "LLM05:2023 framing focuses on model/dataset provenance; IDE-resident agentic-AI integrations (Visual Studio Code agentic-AI command injection CVE-2025-55319) are LLM-consuming components inside the developer's editor — the supply-chain risk is the editor extension itself, not the model",
       "Editor extensions that consume LLM output and produce shell-executable artefacts represent a new supply-chain surface — the vendor's extension-store vetting does not extend to LLM-output-handling correctness inside the extension",
-      "AI-assisted discovery (ZeroPath finding the VS Code command-injection) is not enumerated as a defensive supply-chain modality — LLM05 implementations rely on vendor disclosure, which lags AI-defender discovery",
+      "LLM05 implementations rely on vendor disclosure for flaws in editor AI features such as the Visual Studio Code command injection, and the category does not ask for the organization's own review of those features",
       "Plugin / extension marketplace compromise of LLM-integrating components is a sub-class of LLM05 that the original taxonomy does not name"
     ],
     "real_requirement": "LLM05 implementations must enumerate LLM-consuming developer tooling (IDE extensions, CLI plugins, IDE-resident agentic harnesses) as in-scope supply-chain components requiring their own provenance review: vendor attestation of LLM-output handling boundaries, KEV-grade patch SLA for injection-class CVEs in LLM-integrating extensions, and a default-deny posture on extension auto-update. Evidence packs must include the extension inventory across developer workstations and the patch-currency timeline for any LLM-integrating extension in scope.",
@@ -17022,10 +17025,10 @@
     "control_name": "Information Flow Enforcement",
     "designed_for": "AC-4 — enforcing approved authorizations for controlling the flow of information within the system and between connected systems based on information flow policies. FedRAMP-tailored for cloud-tenant boundary enforcement.",
     "misses": [
-      "AC-4 information-flow controls assume tenant boundaries are sound — managed-AI-service SSRF (Azure OpenAI privilege escalation CVE-2025-53767, ZeroPath AI-discovered) crosses the cloud-tenant boundary by inducing the AI service's internal HTTP client to make calls inside the tenant's blast radius",
+      "AC-4 information-flow controls cover flows the operator can configure. A managed-AI-service SSRF (Azure OpenAI privilege escalation CVE-2025-53767) makes the AI service's own HTTP client send the request, which happens inside the provider's network",
       "Managed-AI-service control planes introduce east-west traffic that AC-4 baseline scoping rarely enumerates — the AI service's calls back into its own tenancy or adjacent tenancies escape AC-4 evidence packs that focus on north-south VPC boundaries",
       "SSRF in AI service control planes is novel enough that AC-4 implementation guidance does not specifically address it as an information-flow attack class",
-      "AI-as-defender contribution credit (ZeroPath discovery of the Azure OpenAI SSRF) is not enumerated in AC-4 ConMon outputs"
+      "AC-4 ConMon outputs do not record SSRF flaws that the provider fixes in a managed AI service, such as the Azure OpenAI flaw Microsoft disclosed on 2025-08-07"
     ],
     "real_requirement": "AC-4 implementations must extend information-flow enforcement to managed-AI-service east-west traffic: the AI service's internal HTTP client must be subject to explicit egress-allowlist policy (no metadata-service reachability, no in-tenant lateral reachability without policy), with provider-side attestation of allowlist enforcement available to the AO. AC-4 evidence packs must include the AI-service egress policy and the most recent SSRF-class CVE response timeline for any managed AI service in scope.",
     "status": "open",
@@ -17035,7 +17038,7 @@
     ],
     "theater_test": {
       "claim": "We are compliant with AC-4 (Information Flow Enforcement) because we follow the documented requirement: AC-4 — enforcing approved authorizations for controlling the flow of information within the system and between connected systems based on information flow policies. FedRAMP-tailored for cloud-tenant b",
-      "test": "Pull the operational evidence supporting AC-4 for the last audit cycle. Confirm the program addresses the gap proven by CVE-2025-53767: AC-4 information-flow controls assume tenant boundaries are sound — managed-AI-service SSRF (Azure OpenAI privilege escalation CVE-2025-53767, ZeroPath AI-discovered) crosses the cloud-tenant boundary by inducing the AI service's internal HTTP client to make calls inside the tenant's blast radius. Theater verdict if the operator cannot produce evidence-of-execution for the real requirement (AC-4 implementations must extend information-flow enforcement to managed-AI-service east-west traffic: the AI service's internal HTTP client must be subject to explicit egress-allowlist policy (no metadata-service reacha), or if the only artifact is a written policy with no execution log.",
+      "test": "Pull the operational evidence supporting AC-4 for the last audit cycle. Confirm the program addresses the gap proven by CVE-2025-53767: AC-4 information-flow controls cover flows the operator can configure. A managed-AI-service SSRF (Azure OpenAI privilege escalation CVE-2025-53767) makes the AI service's own HTTP client send the request, which happens inside the provider's network. Theater verdict if the operator cannot produce evidence-of-execution for the real requirement (AC-4 implementations must extend information-flow enforcement to managed-AI-service east-west traffic: the AI service's internal HTTP client must be subject to explicit egress-allowlist policy (no metadata-service reacha), or if the only artifact is a written policy with no execution log.",
       "evidence_required": [
         "operational execution log demonstrating the gap is closed in practice, not just on paper",
         "date-stamped artifact corresponding to the CVE-evidence findings (CVE-2025-53767)",
@@ -17052,7 +17055,7 @@
     "misses": [
       "A10:2021 mitigation guidance assumes the operator can audit and constrain server-side HTTP clients; managed-AI service control planes (Azure OpenAI SSRF CVE-2025-53767) introduce HTTP clients inside the vendor's control plane that the operator cannot reach to remediate",
       "AI-service SSRF is amplified by the AI workflow — prompt injection induces the AI service to make HTTP calls based on user-supplied content, expanding the attack surface beyond classical SSRF where the attacker had to supply a URL field",
-      "AI-discovered SSRF (ZeroPath finding the Azure OpenAI flaw) demonstrates that AI-defender tooling scales coverage beyond static analysis; A10 implementations rarely include AI-assisted discovery as a coverage modality",
+      "Microsoft found the Azure OpenAI flaw internally and fixed it before disclosure, so customers had no A10 test that could have detected it; A10 evidence rarely records which managed services depend on the provider's own SSRF review",
       "Vendor-side SSRF in managed services requires contractual breach-notification SLAs that A10 implementation guidance does not enumerate"
     ],
     "real_requirement": "A10 implementations must enumerate managed-vendor-service SSRF as a contractual control surface: vendor attestation of egress allowlisting on managed-service HTTP clients, breach-notification SLA at contract level (no greater than 72h from vendor-side awareness), and KEV-grade patch SLA for SSRF-class CVEs landing against managed services in scope. AI-as-defender contribution should be documented in A10 coverage evidence — which classes of SSRF review were AI-augmented and what the AI tooling's residual-risk posture is.",
@@ -17078,10 +17081,10 @@
     "control_name": "Access Enforcement",
     "designed_for": "AC-3 — enforcing approved authorizations for logical access to information and system resources. FedRAMP-tailored across Low / Moderate / High baselines for cloud-hosted federal information systems.",
     "misses": [
-      "AC-3 access enforcement is evaluated at the API-server / RBAC layer of the underlying platform; AI-platform overlays (Red Hat OpenShift AI privilege escalation CVE-2025-10725, ZeroPath AI-discovered) introduce additional control planes whose access enforcement is not the same code path as the underlying Kubernetes API server",
+      "AC-3 access enforcement is evaluated at the API-server / RBAC layer of the underlying platform; AI-platform operators (Red Hat OpenShift AI privilege escalation CVE-2025-10725) install their own cluster roles and bindings, and an evaluation that only checks enforcement does not show that such a role gives ordinary users too much",
       "Tenant-isolation evidence packs typically demonstrate Kubernetes RBAC and namespace boundaries; AI-platform overlay role-bindings, custom-resource-definition controllers, and AI-specific service-account scoping are out of frame",
       "Multi-overlay deployments (Kubernetes + OpenShift + OpenShift AI + namespaced AI-platform tenant) compound AC-3 surfaces; access enforcement at one overlay does not guarantee enforcement at the next",
-      "AI-as-defender contribution credit (ZeroPath discovery of the OpenShift AI privesc) is not enumerated in AC-3 ConMon outputs"
+      "AC-3 ConMon outputs do not list the cluster roles and bindings that an AI-platform operator creates, such as the Kueue binding behind the OpenShift AI privilege escalation"
     ],
     "real_requirement": "AC-3 implementations on platforms with AI-overlay layers must enumerate each overlay as a distinct access-enforcement surface requiring its own attestation: per-overlay RBAC mapping, service-account scoping, and KEV-grade patch SLA for privesc CVEs at any overlay layer. FedRAMP ConMon packages must include an AI-platform overlay inventory with the most recent CVE response timeline. AI-as-defender contribution should be documented in AC-3 coverage evidence.",
     "status": "open",
@@ -17091,7 +17094,7 @@
     ],
     "theater_test": {
       "claim": "We are compliant with AC-3 (Access Enforcement) because we follow the documented requirement: AC-3 — enforcing approved authorizations for logical access to information and system resources. FedRAMP-tailored across Low / Moderate / High baselines for cloud-hosted federal information systems.",
-      "test": "Pull the operational evidence supporting AC-3 for the last audit cycle. Confirm the program addresses the gap proven by CVE-2025-10725: AC-3 access enforcement is evaluated at the API-server / RBAC layer of the underlying platform; AI-platform overlays (Red Hat OpenShift AI privilege escalation CVE-2025-10725, ZeroPath AI-discovered) introduce additional control planes whose access enforcement is not the same code path as the underlying Kubernetes API server. Theater verdict if the operator cannot produce evidence-of-execution for the real requirement (AC-3 implementations on platforms with AI-overlay layers must enumerate each overlay as a distinct access-enforcement surface requiring its own attestation: per-overlay RBAC mapping, service-account scoping, and KEV-grad), or if the only artifact is a written policy with no execution log.",
+      "test": "Pull the operational evidence supporting AC-3 for the last audit cycle. Confirm the program addresses the gap proven by CVE-2025-10725: AC-3 access enforcement is evaluated at the API-server / RBAC layer of the underlying platform; AI-platform operators (Red Hat OpenShift AI privilege escalation CVE-2025-10725) install their own cluster roles and bindings, and an evaluation that only checks enforcement does not show that such a role gives ordinary users too much. Theater verdict if the operator cannot produce evidence-of-execution for the real requirement (AC-3 implementations on platforms with AI-overlay layers must enumerate each overlay as a distinct access-enforcement surface requiring its own attestation: per-overlay RBAC mapping, service-account scoping, and KEV-grad), or if the only artifact is a written policy with no execution log.",
       "evidence_required": [
         "operational execution log demonstrating the gap is closed in practice, not just on paper",
         "date-stamped artifact corresponding to the CVE-evidence findings (CVE-2025-10725)",

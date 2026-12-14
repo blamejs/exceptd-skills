@@ -391,9 +391,9 @@ test("DirtyDecrypt CVE-2026-31635 is present in the catalog with rxgk anchor", (
   assert.ok(entry, "DirtyDecrypt (CVE-2026-31635) must be in the catalog");
   assert.match(entry.name, /DirtyDecrypt/);
   assert.match(entry.vector, /rxgk_decrypt_skb|page-cache write/i,
-    "vector must name the rxgk page-cache write primitive");
-  assert.equal(entry.type, "LPE");
-  assert.equal(entry.poc_available, true);
+    "vector must name the rxgk_decrypt_skb code path");
+  assert.equal(entry.type, "DoS");
+  assert.equal(entry.poc_available, false);
   assert.ok(entry.intake_gap_note,
     "entry must carry an intake_gap_note explaining why this was added via manual triage");
   assert.match(entry.intake_gap_note, /v0\.13\.14/,
