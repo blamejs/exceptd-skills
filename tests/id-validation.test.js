@@ -33,7 +33,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
-const { validateIdComponent, assertIdComponent, SESSION_RE, PLAYBOOK_RE, FILENAME_RE } =
+const { validateIdComponent, assertIdComponent, isPluginId, splitPluginId, RESERVED_PLUGIN_ID_RE, SESSION_RE, PLAYBOOK_RE, FILENAME_RE } =
   require(path.join(ROOT, 'lib', 'id-validation.js'));
 
 // --- role:'session' --------------------------------------------------------
@@ -153,6 +153,30 @@ test('assertIdComponent throws on invalid input', () => {
 test('assertIdComponent returns value on valid input', () => {
   const v = assertIdComponent('kernel', 'playbook');
   assert.equal(v, 'kernel', 'returns the input unchanged on success');
+});
+
+// --- plugin ids -------------------------------------------------------------
+
+test('splitPluginId: <plugin>--<name> splits into its two parts', () => {
+  const x = (n) => 'x'.repeat(n);
+  assert.deepEqual(splitPluginId('acme--bucket-exposure'), { plugin: 'acme', name: 'bucket-exposure' });
+  assert.deepEqual(splitPluginId('a1-b2--c'), { plugin: 'a1-b2', name: 'c' });
+  const longest = `${x(24)}--${x(38)}`;
+  assert.deepEqual(splitPluginId(longest), { plugin: x(24), name: x(38) });
+  assert.equal(longest.length, 64);
+  assert.equal(validateIdComponent(longest, 'playbook').ok, true);
+});
+
+test('splitPluginId: every other id gives null', () => {
+  const x = (n) => 'x'.repeat(n);
+  for (const id of [
+    'secrets', '', '--', 'acme--', '--name', 'acme---name', 'acme--a--b', 'a--name', `${x(25)}--a`, `acme--${x(39)}`,
+    'Acme--name', 'acme--Name', '1acme--name', 'acme--1name', '-acme--name', 'acme--name-', 'acme--na_me', 'acme--../x', 'acme--x\n',
+    'exceptd--x', 'blamejs--x', 'builtin--x', 'exceptd-tools--x', 'blamejs-tools--x', null, undefined, 42, {},
+  ]) assert.equal(splitPluginId(id), null, JSON.stringify(id));
+  assert.equal(isPluginId('exceptdx'), true);
+  assert.equal(isPluginId('exceptd'), false);
+  assert.deepEqual(['builtin', 'blamejs', 'exceptd-x', 'builtin-x', 'acme'].map((id) => RESERVED_PLUGIN_ID_RE.test(id)), [true, true, true, false, false]);
 });
 
 // --- exported regexes are the canonical patterns ----------------------------

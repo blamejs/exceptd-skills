@@ -12,7 +12,7 @@ const PKG_ROOT = path.resolve(__dirname, "..");
 
 // `doctor --exit-codes` dumps EXIT_CODES, so help text and runtime share one source.
 const { EXIT_CODES, listExitCodes, safeExit } = require(path.join(PKG_ROOT, "lib", "exit-codes.js"));
-const { validateIdComponent } = require(path.join(PKG_ROOT, "lib", "id-validation.js"));
+const { validateIdComponent, splitPluginId } = require(path.join(PKG_ROOT, "lib", "id-validation.js"));
 const { renameWithRetry } = require(path.join(PKG_ROOT, "lib", "fs-atomic.js"));
 const { suggestFlag, flagsFor, VERB_FLAG_ALLOWLIST } = require(path.join(PKG_ROOT, "lib", "flag-suggest.js"));
 const codepointClass = require(path.join(PKG_ROOT, "vendor", "blamejs", "codepoint-class.js"));
@@ -22,6 +22,129 @@ const codepointClass = require(path.join(PKG_ROOT, "vendor", "blamejs", "codepoi
 const ALL_KNOWN_FLAGS = new Set(
   Object.values(VERB_FLAG_ALLOWLIST).flat()
 );
+
+/** The loader of operator plugins, required on first use. */
+const plugins = () => require(path.join(PKG_ROOT, "lib", "plugins.js"));
+
+/** `{ plugin: identity }` for an item id whose plugin loads, else `{}`. */
+function pluginField(id) {
+  if (splitPluginId(id) === null) return {};
+  const identity = plugins().identity(id);
+  return identity ? { plugin: identity } : {};
+}
+
+/** `{ plugin }` for the stored attestation of a plugin playbook, else `{}`. */
+function recordedPluginField(attestation) {
+  if (!attestation || splitPluginId(attestation.playbook_id) === null) return {};
+  return { plugin: plugins().recordedIdentity(attestation.playbook_id, attestation.plugin) };
+}
+
+/**
+ * `{ plugin_changed, prior_plugin_digest, [currentKey] }` when the stored
+ * attestation `prior` does not have the digest of `plugin`, the plugin of the
+ * playbook now. `{}` when the digests are equal and for a built-in playbook.
+ */
+function pluginChange(prior, plugin, currentKey) {
+  const priorDigest = recordedPluginField(prior).plugin?.digest ?? null;
+  if (!plugin || plugin.digest === priorDigest) return {};
+  return { plugin_changed: true, prior_plugin_digest: priorDigest, [currentKey]: plugin.digest };
+}
+
+const pluginLine = (p) => `plugin: ${p.id} ${p.version || "(version not known)"} (not signed by exceptd)`;
+
+/** The end of a text line for a row that comes from a plugin. */
+const fromPlugin = (row) => (row.plugin ? `  (from plugin ${row.plugin.id})` : "");
+
+/**
+ * A copy of `value` in which every result, row or event of a plugin holds
+ * one-line strings, so that no plugin text can start a line of text output.
+ */
+function oneLinePluginText(value) {
+  if (Array.isArray(value)) return value.map(oneLinePluginText);
+  if (value === null || typeof value !== "object") return value;
+  if (value.plugin && value.plugin.signed_by_exceptd === false) return plugins().singleLine(value);
+  return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, oneLinePluginText(v)]));
+}
+
+/**
+ * For a verb that covers built-in playbooks only: `{ plugin_playbooks_not_run }`
+ * with the plugin playbooks in the operator's record, after one stderr note, or
+ * `{}` when there are none.
+ */
+function pluginPlaybooksNotRun() {
+  const ids = plugins().recordedPlaybookIds();
+  if (ids.length === 0) return {};
+  process.stderr.write(`[exceptd] note: ${ids.length} plugin playbook(s) were not run: ${ids.join(", ")}. This command selects built-in playbooks only. Name a plugin playbook to run it.\n`);
+  return { plugin_playbooks_not_run: ids };
+}
+
+/**
+ * The playbooks of the plugins that are on, as `{ plugin_playbooks }`, with
+ * `plugin_errors` when a plugin did not load. `{}` when neither exists.
+ * `accepts(playbook)` filters the rows.
+ */
+function pluginPlaybookRows(accepts = () => true) {
+  const { ids, errors } = plugins().listPlaybooks();
+  const rows = [];
+  for (const id of ids) {
+    const playbook = plugins().playbook(id);
+    if (!accepts(playbook)) continue;
+    rows.push({
+      id,
+      domain: playbook.domain,
+      scope: playbook._meta.scope || null,
+      threat_currency_score: playbook._meta.threat_currency_score,
+      directives: playbook.directives.map((d) => ({ id: d.id, title: d.title })),
+      plugin: plugins().identity(id),
+    });
+  }
+  return {
+    ...(rows.length ? { plugin_playbooks: rows } : {}),
+    ...(errors.length ? { plugin_errors: errors } : {}),
+  };
+}
+
+/**
+ * The skills of the plugins that are on, as `{ plugin_skills }`, with
+ * `plugin_errors` when a plugin did not load. `{}` when neither exists.
+ */
+function pluginSkillRows() {
+  const { ids, errors } = plugins().listSkills();
+  const rows = ids.map((id) => {
+    const { description, plugin } = plugins().skill(id);
+    return { id, description: plugins().singleLine(String(description || "")), plugin };
+  });
+  return {
+    ...(rows.length ? { plugin_skills: rows } : {}),
+    ...(errors.length ? { plugin_errors: errors } : {}),
+  };
+}
+
+/** Text lines for the fields that pluginSkillRows() returns. */
+function pluginSkillLines({ plugin_skills: rows = [], plugin_errors: errors = [] }) {
+  return [
+    ...(rows.length ? ["", `Plugin skills (${rows.length}, not signed by exceptd):`] : []),
+    ...rows.map((s) => `  ${s.id.padEnd(36)} ${s.description.slice(0, 64)}  (from plugin ${s.plugin.id} ${s.plugin.version})`),
+    ...(errors.length ? ["", `Plugin errors (${errors.length}):`] : []),
+    ...errors.map((e) => `  ${e.reason}`),
+  ];
+}
+
+/** Text lines for the fields that pluginPlaybookRows() returns. */
+function pluginPlaybookLines(obj) {
+  const lines = [];
+  if (obj.plugin_playbooks) {
+    lines.push(`[plugins]  (${obj.plugin_playbooks.length}, not signed by exceptd)`);
+    for (const row of obj.plugin_playbooks) lines.push(`  ${row.id.padEnd(28)}  from plugin ${row.plugin.id} ${row.plugin.version}`);
+    lines.push("");
+  }
+  if (obj.plugin_errors) {
+    lines.push(`[!!] plugin errors (${obj.plugin_errors.length}):`);
+    for (const e of obj.plugin_errors) lines.push(`  ${e.reason}`);
+    lines.push("");
+  }
+  return lines;
+}
 
 /**
  * Returns null when the pin passes or no pin file exists; an error string when
@@ -92,6 +215,7 @@ const COMMANDS = {
   cve:             () => path.join(PKG_ROOT, "lib", "cve-cli.js"),
   rfc:             () => path.join(PKG_ROOT, "lib", "rfc-cli.js"),
   mcp:             null,                                                       // in-process: lib/mcp-server.js
+  plugin:          null,                                                       // in-process: lib/plugin-cli.js
   // Seven-phase playbook verbs — handled in-process via lib/playbook-runner.js.
   run:      null,
   reattest: null,
@@ -143,7 +267,7 @@ function suggestVerb(cmd, known) {
 const PLAYBOOK_VERBS = new Set([
   "brief", "run", "ai-run", "attest", "discover", "doctor", "ci", "ask",
   "verify-attestation", "run-all", "lint", "collect",
-  "reattest", "list-attestations", "recipes",
+  "reattest", "list-attestations", "recipes", "plugin",
 ]);
 
 // Removed verb → its replacement. Refused with the hint and a non-zero exit, so a
@@ -342,6 +466,14 @@ Canonical verbs
                              assistant over the Model Context Protocol (stdio).
                              Read-only and offline. \`exceptd mcp --help\` shows
                              the client configuration.
+  plugin <subverb>           Playbooks, skills and collectors of your own, from a
+                             local directory. \`exceptd plugin --help\` has details.
+                             plugin check <dir>   validate; turns nothing on
+                             plugin enable <dir>  turn on this version of the files
+                             plugin allow-collectors <id> --digest <sha256:...>
+                                                  let its collectors run as programs
+                             plugin disable <id>  turn off
+                             plugin list          what is on, and what did not load
   watchlist [--alerts]       Forward-watch aggregator across skills (one-shot).
   watch                      Long-running forward-watch daemon (blocks; Ctrl-C).
   report [executive]         Structured posture report.
@@ -427,6 +559,11 @@ Project rules:      ${PKG_ROOT}/AGENTS.md
 
 function main() {
   const argv = process.argv.slice(2);
+
+  // Windows looks for a program such as `git` in the working directory first,
+  // which can be a repository that nobody has checked. This variable turns that
+  // off for this process and for every process it starts.
+  if (process.platform === "win32") process.env.NoDefaultCurrentDirectoryInExePath = "1";
 
   // --json-stdout-only silences ALL stderr, at the top of main so the deprecation
   // banner and unsigned-attestation warning never fire.
@@ -562,6 +699,18 @@ function main() {
     return;
   }
 
+  // In-process, so the loader sees the directory of the caller: the orchestrator
+  // child runs with the package as its working directory.
+  let pluginSkills = {};
+  if (cmd === "skill") {
+    const name = rest.find((a) => !a.startsWith("-"));
+    if (splitPluginId(name) !== null && !rest.includes("--help") && !rest.includes("-h")) {
+      printPluginSkill(name, rest);
+      return;
+    }
+    if (rest.every((a) => ["--json", "--air-gap", "--offline", "--no-network"].includes(a))) pluginSkills = pluginSkillRows();
+  }
+
   // refresh.js knows none of these flags; translate to the script that does.
   let effectiveCmd = cmd;
   let effectiveRest = rest;
@@ -617,7 +766,7 @@ function main() {
   // The orchestrator forwards `--help` as a positional, so these verbs would try to
   // resolve a skill named "--help". Only verbs with no help handler of their own.
   const SPAWN_HELP_USAGE = {
-    skill: "exceptd skill <name>          Show the full context document for one skill. Run `exceptd skill` with no arguments to list all skill IDs.",
+    skill: "exceptd skill <name>          Show the full context document for one skill. Run `exceptd skill` with no arguments to list all skill IDs, the skills of plugins that are on included.",
     "framework-gap": "exceptd framework-gap <framework> <cve-or-scenario>   One-framework gap analysis.",
     "framework-gap-analysis": "exceptd framework-gap <framework> <cve-or-scenario>   One-framework gap analysis.",
     cve: "exceptd cve <CVE-ID> [--json] [--air-gap|--no-network]   Resolve a CVE: published/rejected/disputed/fabricated/nonexistent (catalog -> cache -> NVD). Exit 2 when the citation won't stand up (rejected/fabricated/nonexistent/withdrawn).",
@@ -640,14 +789,39 @@ function main() {
   // Orchestrator subcommands need the name preserved as argv[0] for
   // orchestrator/index.js's switch statement.
   const finalArgs = ORCHESTRATOR_PASSTHROUGH.has(effectiveCmd) ? [script, effectiveCmd, ...effectiveRest] : [script, ...effectiveRest];
-  const res = spawnSync(process.execPath, finalArgs, { stdio: "inherit", cwd: PKG_ROOT });
+  const mergeSkills = Object.keys(pluginSkills).length > 0;
+  const captureJson = mergeSkills && rest.includes("--json");
+  const res = spawnSync(process.execPath, finalArgs, {
+    stdio: captureJson ? ["inherit", "pipe", "inherit"] : "inherit", cwd: PKG_ROOT, maxBuffer: 64 * 1024 * 1024,
+  });
   if (res.error) {
     emitError(`failed to run ${cmd}: ${res.error.message}`, { verb: cmd });
     process.exitCode = EXIT_CODES.UNKNOWN_COMMAND;
     return;
   }
+  if (captureJson) process.stdout.write(JSON.stringify({ ...JSON.parse(res.stdout.toString("utf8")), ...pluginSkills }) + "\n");
+  else if (mergeSkills) process.stderr.write(pluginSkillLines(pluginSkills).join("\n") + "\n");
   // `process.exitCode`, not `process.exit()` — the child's output must drain.
   process.exitCode = typeof res.status === "number" ? res.status : 1;
+}
+
+/** `exceptd skill <plugin>--<name>`: the skill text of a plugin that is on. */
+function printPluginSkill(name, rest) {
+  const pretty = rest.includes("--pretty");
+  global.__exceptdWantJson = pretty || rest.includes("--json");
+  const accepted = ["--json", "--pretty", "--air-gap", "--offline", "--no-network"];
+  const unknown = rest.find((a) => a.startsWith("-") && !accepted.includes(a));
+  if (unknown) {
+    emitError(`skill: unknown flag ${unknown}`, { verb: "skill", known_flags: accepted }, pretty);
+    return;
+  }
+  try {
+    const { text, ...skill } = plugins().skill(name);
+    emit({ verb: "skill", ...skill, text }, pretty, (obj) =>
+      `Skill: ${obj.name} v${obj.version}\nDescription: ${obj.description}\n\n${text}`);
+  } catch (e) {
+    emitError(`skill: ${e.message}`, { verb: "skill", skill: name, type: plugins().itemErrorType(e) || "internal_error" }, pretty);
+  }
 }
 
 /**
@@ -702,7 +876,12 @@ function emit(obj, pretty, humanRenderer) {
   }
   const wantJson = !!global.__exceptdWantJson || !!process.env.EXCEPTD_RAW_JSON;
   if (humanRenderer && !wantJson && !pretty) {
-    process.stdout.write(humanRenderer(obj) + "\n");
+    // Text output for plugin content starts with the plugin it came from.
+    const rowsOf = (key) => (obj && Array.isArray(obj[key]) ? obj[key] : []);
+    const sources = [obj, ...rowsOf("results"), ...rowsOf("playbooks"), ...rowsOf("attestations")]
+      .flatMap((r) => (r && typeof r === "object" ? [r.plugin, r.b_plugin] : [])).filter(Boolean);
+    const shown = sources.length ? oneLinePluginText(obj) : obj;
+    process.stdout.write([...new Set(sources.map((p) => pluginLine(p) + "\n"))].join("") + humanRenderer(shown) + "\n");
     return;
   }
   const interactive = process.stdout.isTTY && !process.env.EXCEPTD_RAW_JSON;
@@ -740,6 +919,9 @@ function emitError(msg, extra, pretty) {
     process.stdout.write(s + "\n");
   } else {
     process.stderr.write(s + "\n");
+    // `run --evidence -` reads an empty stdin as a run without evidence, so a
+    // failed `collect` also writes its envelope to a piped stdout. The runner refuses it.
+    if (extra && extra.verb === "collect" && !process.stdout.isTTY) process.stdout.write(JSON.stringify(body) + "\n");
   }
   process.exitCode = EXIT_CODES.GENERIC_FAILURE;
 }
@@ -996,6 +1178,7 @@ function dispatchPlaybook(cmd, argv) {
     "publisher-namespace", "mode", "scope", "playbook", "phase", "tlp",
     "against", "since", "bundle-epoch", "attestation-root", "format",
     "cwd",  // exceptd collect <pb> --cwd <path>
+    "digest",  // exceptd plugin allow-collectors <id> --digest <sha256:...>
     "limit",  // exceptd attest list --limit <n>
     "required",  // exceptd ci --required <pb,pb> — value-less form must refuse, not `true.split(",")`
   ]);
@@ -1356,6 +1539,7 @@ function dispatchPlaybook(cmd, argv) {
     "diff-from-latest": ["run"],
     "upstream-check": ["run"],
     "cwd": ["collect", "discover"],
+    "digest": ["plugin"],
   };
   for (const [flag, relevantVerbs] of Object.entries(SINGLE_VERB_PASSTHROUGH)) {
     // Gate on presence: a boolean parses as `true`, a value-bearing one as string.
@@ -1393,8 +1577,10 @@ function dispatchPlaybook(cmd, argv) {
       case "recipes": return cmdRecipes(runner, args, runOpts, pretty);
       case "ci":     return cmdCi(runner, args, runOpts, pretty);
       case "collect": return cmdCollect(runner, args, runOpts, pretty);
+      case "plugin": return require(path.join(PKG_ROOT, "lib", "plugin-cli.js")).run(args, { emit, emitError, pretty });
     }
   } catch (e) {
+    if (refusePluginItem(cmd, e, pretty)) return;
     // Playbooks and skills both read as runnable, so a skill name typed as a
     // playbook gets the playbooks loading it, not a bare "Playbook not found".
     const m = e && e.message && e.message.match(/^Playbook not found: ([^\s(]+)/);
@@ -1422,6 +1608,13 @@ function dispatchPlaybook(cmd, argv) {
       pretty
     );
   }
+}
+
+/** Reports why a plugin did not load, or which item it does not have. Returns false for any other error. */
+function refusePluginItem(verb, e, pretty) {
+  if (!e || !String(e.code).startsWith("EXCEPTD_PLUGIN_")) return false;
+  emitError(`${verb}: ${e.message}`, { verb, type: plugins().itemErrorType(e) }, pretty);
+  return true;
 }
 
 function buildSkillToPlaybookHint(runner, wanted) {
@@ -1502,6 +1695,45 @@ With <id>:  expands that recipe's ordered skill_chain and notes.
 
 Flags:
   --json   Machine-readable output.`,
+    plugin: `plugin: use your own playbooks, skills and collectors from a local directory.
+
+  exceptd plugin check <directory>
+      Validate the plugin and print every problem, its files and its digest.
+      This command does not turn anything on and does not run plugin code.
+  exceptd plugin enable <directory>
+      Validate the plugin, then record its directory and the SHA-256 of every
+      file in it. Run this command again after you change the plugin.
+  exceptd plugin allow-collectors <id> --digest <sha256:...>
+      Let the collectors of the plugin run. Collectors are programs that run
+      with your user permissions, and exceptd does not sandbox them. Without
+      --digest this command prints what you are about to allow, and changes
+      nothing.
+  exceptd plugin disable <id>
+      Turn the plugin off. Its own files stay as they are.
+  exceptd plugin list
+      Show each plugin, whether it loaded, and what it contains.
+
+Flags:
+  --digest <sha256:...>   The digest of the plugin, for allow-collectors.
+  --json                  Machine-readable output.
+  --pretty                Indented JSON.
+
+A plugin is a directory with exceptd-plugin.json and playbooks/, skills/ or
+collectors/. Every id in it has the form <plugin id>--<name>, for example
+acme--bucket-exposure:
+
+  exceptd brief acme--bucket-exposure
+  exceptd run acme--bucket-exposure --evidence evidence.json
+  exceptd skill acme--bucket-triage
+  exceptd collect acme--bucket-exposure
+
+The record of plugins is plugins.json in EXCEPTD_HOME, or in ~/.exceptd. A
+plugin stops loading when a file in its directory is added, changed or removed.
+A plugin or a record inside the directory that exceptd scans does not load.
+run --all, ci --all, --scope and auto-detection select built-in playbooks only.
+Set EXCEPTD_PLUGINS=off to turn off every plugin, for example in CI.
+
+Exit codes: 0 when the command worked, 1 for every failure.`,
     mcp: `mcp: serve exceptd to an AI assistant over the Model Context Protocol (stdio).
 
 An MCP client starts this command and talks to it on stdin and stdout. It takes
@@ -1531,10 +1763,13 @@ Tools:
   lookup_reference   A CWE, ATT&CK or ATLAS id with its related CVEs.
   framework_gap      Compliance controls that fall short for a CVE or threat.
   lookup_rfc         RFC title and status, with an optional title check.
-  list_skills        The signed analysis skills.
-  read_skill         One skill, after its signature is checked.
+  list_skills        The analysis skills.
+  read_skill         One skill. The signature of a built-in skill is checked.
 
-The server does not write files, start processes or use the network.
+The server does not write files, start processes or use the network. It lists
+and reads the plugins that you turned on with \`exceptd plugin enable\`, apart from
+the built-in content. It has no tool that turns a plugin on, and it does not run
+plugin collectors.
 run_playbook does not save anything. With include_evidence_package set to true it
 returns the evidence package of that run, or says that the package is too large.
 Review and save the package from the same result: every call, and every
@@ -1626,6 +1861,8 @@ Flags:
   --diff-from-latest      Compare evidence_hash against the most recent prior
                           attestation for the same playbook in
                           .exceptd/attestations/. Emits status: unchanged | drifted.
+                          For a plugin playbook, plugin_changed: true means that
+                          the prior run used other files of the plugin.
   --ci                    Machine-readable verdict for CI gates. Exits non-zero
                           (code 2) when phases.detect.classification === 'detected'
                           OR phases.analyze.rwep.adjusted >= rwep_threshold.escalate.
@@ -2050,6 +2287,9 @@ Flags (selected — see \`exceptd run --help\` for the full list):
   return false;
 }
 
+/** How to submit evidence for a playbook that has no collector. */
+const ownEvidenceGuidance = (id) => `The AI-evidence path remains: see \`exceptd lint ${id} -\` for the submission shape and supply your own evidence to \`exceptd run ${id} --evidence -\`.`;
+
 /** Runs a playbook's collector, emitting submission JSON for `run --evidence -`. */
 async function cmdCollect(runner, args, runOpts, pretty) {
   const playbookId = args._[0];
@@ -2057,12 +2297,17 @@ async function cmdCollect(runner, args, runOpts, pretty) {
     return emitError(
       "collect: usage: exceptd collect <playbook>",
       {
+        verb: "collect",
         hint: "Run `exceptd doctor --collectors` to see which playbooks have collectors, or `exceptd discover` to see which apply to this cwd.",
       },
       pretty,
     );
   }
   if (refuseInvalidPlaybookId("collect", playbookId, pretty)) return;
+  if (splitPluginId(playbookId) !== null) {
+    collectFromPlugin(runner, playbookId, args, runOpts, pretty);
+    return;
+  }
 
   const collectorPath = path.join(PKG_ROOT, "lib", "collectors", `${playbookId}.js`);
   if (!fs.existsSync(collectorPath)) {
@@ -2074,7 +2319,7 @@ async function cmdCollect(runner, args, runOpts, pretty) {
         .map(f => f.replace(/\.js$/, ""));
     } catch {}
     return emitError(
-      `collect: no companion collector for "${playbookId}". The AI-evidence path remains: see \`exceptd lint ${playbookId} -\` for the submission shape and supply your own evidence to \`exceptd run ${playbookId} --evidence -\`.`,
+      `collect: no companion collector for "${playbookId}". ${ownEvidenceGuidance(playbookId)}`,
       {
         verb: "collect",
         playbook_id: playbookId,
@@ -2095,23 +2340,8 @@ async function cmdCollect(runner, args, runOpts, pretty) {
     return emitError(`collect: collector at ${path.relative(PKG_ROOT, collectorPath)} does not export a collect() function`, { verb: "collect", playbook_id: playbookId }, pretty);
   }
 
-  let cwd = process.cwd();
-  // `--cwd ""` is falsy: without this branch it scans process.cwd() instead.
-  if (args.cwd === "") {
-    return emitError(`collect: --cwd was given an empty value; pass an existing directory path`, { verb: "collect", playbook_id: playbookId }, pretty);
-  }
-  if (args.cwd) {
-    const resolved = path.resolve(String(args.cwd));
-    let stat;
-    try { stat = fs.statSync(resolved); }
-    catch (e) {
-      return emitError(`collect: --cwd "${args.cwd}" does not exist (${e.message})`, { verb: "collect", playbook_id: playbookId, provided_cwd: args.cwd }, pretty);
-    }
-    if (!stat.isDirectory()) {
-      return emitError(`collect: --cwd "${args.cwd}" is not a directory`, { verb: "collect", playbook_id: playbookId, provided_cwd: args.cwd }, pretty);
-    }
-    cwd = resolved;
-  }
+  const cwd = resolveCollectCwd(args, playbookId, pretty);
+  if (cwd === null) return;
 
   let submission;
   try {
@@ -2124,20 +2354,7 @@ async function cmdCollect(runner, args, runOpts, pretty) {
     );
   }
 
-  // An empty signal_overrides is indistinguishable from "ran and found nothing",
-  // so a failed precondition gets one stderr line.
-  const failedPre = Object.entries(submission.precondition_checks || {})
-    .filter(([, v]) => v === false)
-    .map(([k]) => k);
-  if (failedPre.length > 0) {
-    // Any failed precondition, not just an empty submission: a collector failing a
-    // consent gate still emits artifacts that `run` blocks at preflight.
-    const emptySignals = !submission.signal_overrides || Object.keys(submission.signal_overrides).length === 0;
-    const tail = emptySignals
-      ? "empty submission emitted (collector skipped on this host)"
-      : "submission emitted, but `run` will block at preflight until this precondition is satisfied";
-    process.stderr.write(`[collect ${playbookId}] precondition not satisfied: ${failedPre.join(", ")} — ${tail}\n`);
-  }
+  reportFailedPreconditions(playbookId, submission);
 
   // air_gap_mode rides on the collect envelope so a downstream `run --evidence -`
   // sees the same disposition. A playbook's own _meta.air_gap_mode counts: `run`
@@ -2169,51 +2386,124 @@ async function cmdCollect(runner, args, runOpts, pretty) {
   }
 
   // `...submission` first: a collector's own `air_gap_mode` must not clobber the marker.
-  const collectBody = { verb: "collect", playbook_id: playbookId, ...submission, air_gap_mode: collectAirGap };
+  emitSubmission({ verb: "collect", playbook_id: playbookId, ...submission, air_gap_mode: collectAirGap }, pretty);
+}
+
+/** The directory that `collect` scans, or null after an error was emitted. */
+function resolveCollectCwd(args, playbookId, pretty) {
+  const refuse = (message, extra) => {
+    emitError(`collect: ${message}`, { verb: "collect", playbook_id: playbookId, ...extra }, pretty);
+    return null;
+  };
+  // `--cwd ""` is falsy: without this branch it scans process.cwd() instead.
+  if (args.cwd === "") return refuse("--cwd was given an empty value; pass an existing directory path");
+  if (!args.cwd) return process.cwd();
+  const resolved = path.resolve(String(args.cwd));
+  let stat;
+  try { stat = fs.statSync(resolved); }
+  catch (e) {
+    return refuse(`--cwd "${args.cwd}" does not exist (${e.message})`, { provided_cwd: args.cwd });
+  }
+  if (!stat.isDirectory()) return refuse(`--cwd "${args.cwd}" is not a directory`, { provided_cwd: args.cwd });
+  return resolved;
+}
+
+/** One stderr line for a submission with a failed precondition. */
+function reportFailedPreconditions(playbookId, submission) {
+  // An empty signal_overrides is indistinguishable from "ran and found nothing",
+  // so a failed precondition gets one stderr line.
+  const failedPre = Object.entries(submission.precondition_checks || {})
+    .filter(([, v]) => v === false)
+    .map(([k]) => k);
+  if (failedPre.length > 0) {
+    // Any failed precondition, not just an empty submission: a collector failing a
+    // consent gate still emits artifacts that `run` blocks at preflight.
+    const emptySignals = !submission.signal_overrides || Object.keys(submission.signal_overrides).length === 0;
+    const tail = emptySignals
+      ? "empty submission emitted (collector skipped on this host)"
+      : "submission emitted, but `run` will block at preflight until this precondition is satisfied";
+    process.stderr.write(`[collect ${playbookId}] precondition not satisfied: ${failedPre.join(", ")} — ${tail}\n`);
+  }
+}
+
+/**
+ * Runs the collector of a plugin whose collectors the operator allowed. The
+ * collector runs in its own process with the operator's permissions.
+ */
+function collectFromPlugin(runner, playbookId, args, runOpts, pretty) {
+  const context = { verb: "collect", playbook_id: playbookId };
+  const cwd = resolveCollectCwd(args, playbookId, pretty);
+  if (cwd === null) return;
+  if (args.resolve) {
+    emitError("collect: --resolve is not supported for the collector of a plugin.", context, pretty);
+    return;
+  }
+  if (args.cwd) plugins().addScanDir(cwd);
+  const { collect, oneLineText } = require(path.join(PKG_ROOT, "lib", "plugin-collector.js"));
+  let playbook = null;
+  try {
+    playbook = runner.loadPlaybook(playbookId);
+    const airGap = !!(runOpts.airGap || playbook._meta.air_gap_mode);
+    const { submission, plugin } = collect(playbookId, { cwd, args, airGap, quiet: !!args["json-stdout-only"] });
+    reportFailedPreconditions(playbookId, oneLineText(submission));
+    emitSubmission({ ...submission, verb: "collect", playbook_id: playbookId, plugin, air_gap_mode: airGap }, pretty, oneLineText);
+  } catch (e) {
+    if (playbook !== null && e.code === "EXCEPTD_PLUGIN_ITEM_NOT_FOUND") {
+      emitError(`collect: ${e.message} ${ownEvidenceGuidance(playbookId)}`, { ...context, ...pluginField(playbookId), type: "collector_not_found", exit_code: 1 }, pretty);
+      return;
+    }
+    if (refusePluginItem("collect", e, pretty)) return;
+    emitError(`collect: ${e.message}`, { ...context, ...(playbook !== null ? pluginField(playbookId) : {}), type: e.code === "EXCEPTD_COLLECTORS_NOT_ALLOWED" ? "collectors_not_allowed" : "plugin_collector_failed" }, pretty);
+  }
+}
+
+/** Emits a collector's submission. `clean` changes what the text output shows. */
+function emitSubmission(body, pretty, clean = (obj) => obj) {
   // The human summary is TTY-only: off a TTY the output feeds
   // `| exceptd run <pb> --evidence -`, where prose fails to parse.
-  const collectHuman = process.stdout.isTTY ? (obj) => {
-    const lines = [];
-    const meta = obj.collector_meta || {};
-    lines.push(`collect: ${obj.playbook_id}  (${meta.collector_version || "?"} on ${meta.platform || "?"})`);
-    if (meta.duration_ms != null) lines.push(`  duration: ${meta.duration_ms}ms`);
-    const pre = obj.precondition_checks || {};
-    if (Object.keys(pre).length) {
-      lines.push(`\nPreconditions:`);
-      for (const [k, v] of Object.entries(pre)) {
-        const icon = v ? "[ok]" : "[!!]";
-        lines.push(`  ${icon} ${k} = ${v}`);
-      }
+  emit(body, pretty, process.stdout.isTTY ? (obj) => submissionText(clean(obj)) : undefined);
+}
+
+function submissionText(obj) {
+  const lines = [];
+  const meta = obj.collector_meta || {};
+  lines.push(`collect: ${obj.playbook_id}  (${meta.collector_version || "?"} on ${meta.platform || "?"})`);
+  if (meta.duration_ms != null) lines.push(`  duration: ${meta.duration_ms}ms`);
+  const pre = obj.precondition_checks || {};
+  if (Object.keys(pre).length) {
+    lines.push(`\nPreconditions:`);
+    for (const [k, v] of Object.entries(pre)) {
+      const icon = v ? "[ok]" : "[!!]";
+      lines.push(`  ${icon} ${k} = ${v}`);
     }
-    const artifacts = obj.artifacts || {};
-    if (Object.keys(artifacts).length) {
-      lines.push(`\nArtifacts:`);
-      for (const [k, a] of Object.entries(artifacts)) {
-        const icon = a.captured ? "[ok]" : "[skip]";
-        const val = (a.value || "").length > 120 ? (a.value || "").slice(0, 117) + "..." : (a.value || "");
-        lines.push(`  ${icon} ${k}: ${val}`);
-        if (!a.captured && a.reason) lines.push(`         reason: ${a.reason}`);
-      }
+  }
+  const artifacts = obj.artifacts || {};
+  if (Object.keys(artifacts).length) {
+    lines.push(`\nArtifacts:`);
+    for (const [k, a] of Object.entries(artifacts)) {
+      const icon = a.captured ? "[ok]" : "[skip]";
+      const val = (a.value || "").length > 120 ? (a.value || "").slice(0, 117) + "..." : (a.value || "");
+      lines.push(`  ${icon} ${k}: ${val}`);
+      if (!a.captured && a.reason) lines.push(`         reason: ${a.reason}`);
     }
-    const signals = obj.signal_overrides || {};
-    const hits = Object.entries(signals).filter(([, v]) => v === "hit");
-    if (hits.length) {
-      lines.push(`\nIndicators that fired (${hits.length}):`);
-      for (const [k] of hits) lines.push(`  [hit]  ${k}`);
+  }
+  const signals = obj.signal_overrides || {};
+  const hits = Object.entries(signals).filter(([, v]) => v === "hit");
+  if (hits.length) {
+    lines.push(`\nIndicators that fired (${hits.length}):`);
+    for (const [k] of hits) lines.push(`  [hit]  ${k}`);
+  }
+  const errs = obj.collector_errors || [];
+  if (errs.length) {
+    lines.push(`\nCollector warnings (${errs.length}):`);
+    for (const e of errs.slice(0, 5)) {
+      lines.push(`  [${e.kind || "warning"}] ${e.artifact_id ? e.artifact_id + ": " : ""}${e.reason || "(no detail)"}`);
     }
-    const errs = obj.collector_errors || [];
-    if (errs.length) {
-      lines.push(`\nCollector warnings (${errs.length}):`);
-      for (const e of errs.slice(0, 5)) {
-        lines.push(`  [${e.kind || "warning"}] ${e.artifact_id ? e.artifact_id + ": " : ""}${e.reason || "(no detail)"}`);
-      }
-      if (errs.length > 5) lines.push(`  … ${errs.length - 5} more`);
-    }
-    lines.push(`\n→ next: exceptd collect ${obj.playbook_id} | exceptd run ${obj.playbook_id} --evidence -`);
-    lines.push(`Full structured result: --json (or --pretty for indented JSON).`);
-    return lines.join("\n");
-  } : undefined;
-  emit(collectBody, pretty, collectHuman);
+    if (errs.length > 5) lines.push(`  … ${errs.length - 5} more`);
+  }
+  lines.push(`\n→ next: exceptd collect ${obj.playbook_id} | exceptd run ${obj.playbook_id} --evidence -`);
+  lines.push(`Full structured result: --json (or --pretty for indented JSON).`);
+  return lines.join("\n");
 }
 
 function cmdLint(runner, args, runOpts, pretty) {
@@ -2226,6 +2516,7 @@ function cmdLint(runner, args, runOpts, pretty) {
   let pb;
   try { pb = runner.loadPlaybook(playbookId); }
   catch (e) {
+    if (refusePluginItem("lint", e, pretty)) return;
     // Same skill-id hint dispatchPlaybook gives cmdRun.
     const m = e && e.message && e.message.match(/^Playbook not found: ([^\s(]+)/);
     if (m) {
@@ -2356,6 +2647,7 @@ function cmdLint(runner, args, runOpts, pretty) {
     verb: "lint",
     ok,
     playbook_id: playbookId,
+    ...pluginField(playbookId),
     directive_id: directiveId,
     submission_shape: flat ? "flat (v0.11.0)" : "nested (v0.10.x)",
     summary: {
@@ -2418,6 +2710,7 @@ function cmdBrief(runner, args, runOpts, pretty) {
   emit({
     verb: "brief",
     playbook_id: playbookId,
+    ...pluginField(playbookId),
     directive_id: directiveId,
     scope: pb._meta?.scope || null,
     threat_currency_score: pb._meta?.threat_currency_score,
@@ -2538,6 +2831,11 @@ function cmdPlan(runner, args, runOpts, pretty) {
       });
     }
   }
+  for (const pb of plan.playbooks) Object.assign(pb, pluginField(pb.id));
+  if (!args.playbook) {
+    const scope = args.scope && args.scope !== "all" ? args.scope : null;
+    Object.assign(plan, pluginPlaybookRows((pb) => scope === null || pb._meta.scope === scope));
+  }
   emit(plan, pretty, (obj) => {
     const lines = [];
     const summary = obj.scope_summary || {};
@@ -2594,11 +2892,12 @@ function cmdPlan(runner, args, runOpts, pretty) {
         const sc = pb.scope ? `[${pb.scope}]` : "[?]";
         const dom = pb.domain?.name || "";
         const truncDom = dom.length > 80 ? dom.slice(0, 77) + "..." : dom;
-        lines.push(`  ${sc.padEnd(16)} ${(pb.id || "?").padEnd(28)}${tcs.padEnd(8)}  ${truncDom}`);
+        lines.push(`  ${sc.padEnd(16)} ${(pb.id || "?").padEnd(28)}${tcs.padEnd(8)}  ${truncDom}${fromPlugin(pb)}`);
         renderDirectives(pb);
       }
       lines.push("");
     }
+    lines.push(...pluginPlaybookLines(obj));
 
     lines.push(`Next:`);
     lines.push(`  exceptd brief <playbook>          # full info doc (jurisdictions + threat + indicators + artifacts)`);
@@ -2791,6 +3090,7 @@ function cmdRun(runner, args, runOpts, pretty) {
       verb: "run",
       mode: "explain",
       playbook_id: playbookId,
+      ...pluginField(playbookId),
       directive_id: directiveId,
       scope: pb._meta?.scope || null,
       preconditions: lookPhase.preconditions,
@@ -2817,6 +3117,7 @@ function cmdRun(runner, args, runOpts, pretty) {
       verb: "run",
       mode: "signal-list",
       playbook_id: playbookId,
+      ...pluginField(playbookId),
       directive_id: directiveId,
       signal_overrides_keys: (detectResolved?.indicators || []).map(i => i.id),
       signal_value_grammar: "hit | miss | inconclusive",
@@ -2845,6 +3146,7 @@ function cmdRun(runner, args, runOpts, pretty) {
       return emitError(`run: failed to read evidence: ${e.message}`, { evidence: args.evidence }, pretty);
     }
   }
+  if (runner.collectedOffline(submission)) runOpts.airGap = true;
 
   // precondition_checks stay OUT of runOpts: run() derives them from the submission,
   // and copying them in reports every one as provenance "merged", not "submission".
@@ -2910,7 +3212,8 @@ function cmdRun(runner, args, runOpts, pretty) {
   // --upstream-check queries npm before detect to warn when the local catalog is
   // behind. Opt-in, bounded by an 8s timeout.
   let upstreamCheck = null;
-  if (args["upstream-check"]) {
+  // The run refuses evidence with a collectedProblem, so nothing is queried for it.
+  if (args["upstream-check"] && !runner.collectedProblem(playbookId, submission)) {
     // The helper has no air-gap awareness of its own, so the refusal lives here.
     // A playbook declaring _meta.air_gap_mode refuses egress without the flag too.
     if (runOpts.airGap || process.env.EXCEPTD_AIR_GAP === "1" || pb._meta?.air_gap_mode) {
@@ -2938,7 +3241,7 @@ function cmdRun(runner, args, runOpts, pretty) {
     }
   }
 
-  const result = runner.run(playbookId, directiveId, submission, runOpts);
+  let result = runner.run(playbookId, directiveId, submission, runOpts);
   if (result && upstreamCheck) result.upstream_check = upstreamCheck;
 
   // Hoisted to the envelope top so a consumer sees the air-gap disposition
@@ -3079,6 +3382,8 @@ function cmdRun(runner, args, runOpts, pretty) {
         prior_evidence_hash: priorHash,
         new_evidence_hash: result.evidence_hash,
         status: priorHash === result.evidence_hash ? "unchanged" : "drifted",
+        // The evidence hashes, and so the status, do not cover the plugin digest.
+        ...pluginChange(prior.parsed, result.plugin, "new_plugin_digest"),
       };
     } else {
       result.diff_from_latest = { status: "no_prior_attestation_for_playbook", playbook_id: playbookId };
@@ -3094,7 +3399,7 @@ function cmdRun(runner, args, runOpts, pretty) {
       const refs = startedClocks
         .map(n => `${n.obligation_ref || n.jurisdiction || "?"}@${n.clock_started_at}`)
         .join("; ");
-      process.stderr.write(`[exceptd run --block-on-jurisdiction-clock] CLOCK_STARTED: ${startedClocks.length} jurisdiction clock(s) running and unacked: ${refs}. Exit ${EXIT_CODES.JURISDICTION_CLOCK_STARTED}.\n`);
+      process.stderr.write(`[exceptd run --block-on-jurisdiction-clock] CLOCK_STARTED: ${startedClocks.length} jurisdiction clock(s) running and unacked: ${result.plugin ? plugins().singleLine(refs) : refs}. Exit ${EXIT_CODES.JURISDICTION_CLOCK_STARTED}.\n`);
       emit(result, pretty);
       process.exitCode = EXIT_CODES.JURISDICTION_CLOCK_STARTED;
       return;
@@ -3178,11 +3483,13 @@ function cmdRun(runner, args, runOpts, pretty) {
         ok: result.ok, playbook: result.playbook_id, session_id: result.session_id,
         classification: cls, rwep, blast_radius: blast, matched_cves: cves,
         feeds_into: next, jurisdiction_clocks: clocks, evidence_hash: result.evidence_hash,
+        ...(result.plugin ? { plugin: result.plugin } : {}),
       }, pretty);
       return;
     }
     if (requested === "markdown") {
-      const lines = [];
+      if (result.plugin) result = oneLinePluginText(result);
+      const lines = result.plugin ? [pluginLine(result.plugin), `plugin-digest: ${result.plugin.digest}`, ""] : [];
       lines.push(`# exceptd run: ${result.playbook_id}`);
       lines.push(`session-id: ${result.session_id}`);
       lines.push(`evidence-hash: ${result.evidence_hash}`);
@@ -3271,6 +3578,9 @@ function cmdRun(runner, args, runOpts, pretty) {
         lines.push(`> drift vs prior: DRIFTED — evidence_hash differs from session ${dfl.prior_session_id}`);
       } else if (dfl.status === "no_prior_attestation_for_playbook") {
         lines.push(`> drift vs prior: no prior attestation found for ${dfl.playbook_id || obj.playbook_id} — this run becomes the baseline`);
+      }
+      if (dfl.plugin_changed) {
+        lines.push(`> plugin changed: ${dfl.prior_plugin_digest || "(no digest in the attestation)"} -> ${dfl.new_plugin_digest}`);
       }
     }
     // --upstream-check fired a network call; the operator who asked "am I current?"
@@ -3402,7 +3712,8 @@ function cmdRun(runner, args, runOpts, pretty) {
  * Collapses per-playbook notification_actions into one entry per (jurisdiction,
  * regulation, obligation, window) — the operator owes one notification, not ten.
  * Contributors land in `triggered_by_playbooks[]`; the earliest clock_started_at
- * and deadline win, so what shows is the strictest deadline.
+ * and deadline win, so what shows is the strictest deadline. The obligations of
+ * one plugin have entries of their own, with a `plugin` field.
  */
 function buildJurisdictionClockRollup(results) {
   const m = new Map();
@@ -3412,6 +3723,7 @@ function buildJurisdictionClockRollup(results) {
     for (const n of actions) {
       if (!n || n.clock_started_at == null) continue;
       const key = [
+        r.plugin ? r.plugin.id : "",
         n.jurisdiction || "?",
         n.regulation || "?",
         n.obligation_ref || "?",
@@ -3441,6 +3753,7 @@ function buildJurisdictionClockRollup(results) {
           clock_started_at: n.clock_started_at,
           deadline: n.deadline || null,
           triggered_by_playbooks: [r.playbook_id],
+          ...(r.plugin ? { plugin: r.plugin } : {}),
         });
       }
     }
@@ -3653,6 +3966,7 @@ function cmdRunMulti(runner, ids, args, runOpts, pretty, meta) {
 
   emit({
     ok: results.every(r => r.ok !== false),
+    ...pluginPlaybooksNotRun(),
     session_id: sessionId,
     trigger: meta.trigger,
     detected_scopes: meta.detected_scopes || null,
@@ -3716,6 +4030,12 @@ function cmdRunMulti(runner, ids, args, runOpts, pretty, meta) {
   if (anyBlocked) { process.exitCode = EXIT_CODES.GENERIC_FAILURE; return; }
 }
 
+/** Creates the exceptd home for this user only, whatever the umask is: it also holds the plugin record. */
+function createExceptdHome() {
+  const home = process.env.EXCEPTD_HOME || path.join(require("os").homedir(), ".exceptd");
+  fs.mkdirSync(home, { recursive: true, mode: 0o700 });
+}
+
 /**
  * Attestation root, most-specific first:
  *   1. runOpts.attestationRoot (--attestation-root)
@@ -3731,6 +4051,7 @@ function resolveAttestationRoot(runOpts) {
   if (!home) return path.join(process.cwd(), ".exceptd", "attestations");
   const root = path.join(home, ".exceptd", "attestations", deriveRunTag());
   try {
+    createExceptdHome();
     fs.mkdirSync(root, { recursive: true });
     return root;
   } catch {
@@ -3794,11 +4115,13 @@ function persistAttestation(args) {
   }
 
   try {
+    if (process.env.EXCEPTD_HOME && !(runOpts && runOpts.attestationRoot)) createExceptdHome();
     fs.mkdirSync(dir, { recursive: true });
     const writeAttestation = (priorEvidenceHash, priorCapturedAt, flag) => {
       const attestation = {
         session_id: sessionId,
         playbook_id: playbookId,
+        ...pluginField(playbookId),
         directive_id: directiveId,
         evidence_hash: evidenceHash,
         operator: operator || null,
@@ -4498,6 +4821,7 @@ function cmdReattest(runner, args, runOpts, pretty) {
     : { artifacts: {}, signal_overrides: {}, signals: {} };
   const replayOpts = Object.assign({}, runOpts, {
     airGap: !!(prior.run_opts && prior.run_opts.airGap) || runOpts.airGap,
+    anyPluginVersion: true, // the result reports a changed plugin as plugin_changed
     forceStale: true, // bypass currency block on reattest — drift comparison is the point
   });
   if (prior.submission && prior.submission.precondition_checks) {
@@ -4547,6 +4871,13 @@ function cmdReattest(runner, args, runOpts, pretty) {
     }
   }
 
+  // The plugin that supplied the playbook now, and whether its files are the
+  // ones that were there when the attestation was written.
+  const pluginFields = {
+    ...(replay.plugin ? { plugin: replay.plugin } : {}),
+    ...pluginChange(prior, replay.plugin, "replay_plugin_digest"),
+  };
+
   const replayedAt = new Date().toISOString();
   const sidecarVerifyClass = classifySidecarVerify(verify);
   const forceReplay = !!args["force-replay"];
@@ -4561,6 +4892,7 @@ function cmdReattest(runner, args, runOpts, pretty) {
     session_id: sessionId,
     playbook_id: prior.playbook_id,
     directive_id: prior.directive_id,
+    ...pluginFields,
     status,
     prior_evidence_hash: priorHash,
     replay_evidence_hash: newHash,
@@ -4623,6 +4955,7 @@ function cmdReattest(runner, args, runOpts, pretty) {
     session_id: sessionId,
     playbook_id: prior.playbook_id,
     directive_id: prior.directive_id,
+    ...pluginFields,
     status,
     prior_evidence_hash: priorHash,
     replay_evidence_hash: newHash,
@@ -4650,6 +4983,9 @@ function cmdReattest(runner, args, runOpts, pretty) {
     }
     if (obj.sidecar_verify_class) {
       lines.push(`  sidecar verify: ${obj.sidecar_verify_class}`);
+    }
+    if (obj.plugin_changed) {
+      lines.push(`  plugin changed: ${obj.prior_plugin_digest || "(no digest in the attestation)"} -> ${obj.replay_plugin_digest}`);
     }
     if (obj.replay_persisted && obj.replay_persisted.ok && obj.replay_persisted.path) {
       lines.push(`  replay record: ${obj.replay_persisted.path}`);
@@ -4704,6 +5040,19 @@ function classifySidecarVerify(verify) {
   return "unknown";
 }
 
+/**
+ * The plugin fields of `attest diff`: `plugin` for the first session and
+ * `b_plugin` for the other one, with `plugin_changed` when either playbook is
+ * from a plugin. A digest that is not known counts as changed.
+ */
+function diffPluginFields(self, other) {
+  const { plugin: a = null } = recordedPluginField(self);
+  const { plugin: b = null } = recordedPluginField(other);
+  if (!a && !b) return {};
+  const same = a && b && a.id === b.id && a.digest !== null && a.digest === b.digest;
+  return { ...(a ? { plugin: a } : {}), b_plugin: b, plugin_changed: !same };
+}
+
 // The one `attest diff` renderer, shared by the --against and most-recent-prior
 // branches. Reads only fields off the emitted object, so both render identically.
 function renderAttestDiff(obj) {
@@ -4716,6 +5065,10 @@ function renderAttestDiff(obj) {
   const sd = obj.signal_override_diff || {};
   lines.push(`  artifact diff:  ${ad.added?.length ?? 0} added, ${ad.removed?.length ?? 0} removed, ${ad.changed?.length ?? 0} changed, ${ad.unchanged_count ?? 0} unchanged (of ${ad.total_compared ?? 0})`);
   lines.push(`  signal diff:    ${sd.changed?.length ?? 0} changed, ${sd.unchanged_count ?? 0} unchanged (of ${sd.total_compared ?? 0})`);
+  if (obj.plugin_changed) {
+    const name = (p) => (p ? `${p.id} ${p.version || "(version not known)"} ${p.digest || "(digest not known)"}` : "no plugin");
+    lines.push(`  plugin changed: ${name(obj.b_plugin)} -> ${name(obj.plugin)}`);
+  }
   if (obj.sidecar_verify) {
     // classifySidecarVerify, never an inline reason-string match: an unsigned-
     // substitution reason also contains "explicitly unsigned" and reads as benign.
@@ -4881,6 +5234,7 @@ function cmdAttest(runner, args, runOpts, pretty) {
         a_session: sessionId,
         a_playbook: self.playbook_id,
         b_session: args.against,
+        ...diffPluginFields(self, other),
         a_captured: self.captured_at,
         b_captured: other.captured_at,
         a_evidence_hash: self.evidence_hash,
@@ -4928,6 +5282,7 @@ function cmdAttest(runner, args, runOpts, pretty) {
       emit({
         verb: "attest diff",
         a_session: sessionId,
+        ...recordedPluginField(self),
         a_captured: self.captured_at,
         a_evidence_hash: self.evidence_hash,
         status: "no-prior",
@@ -4968,6 +5323,7 @@ function cmdAttest(runner, args, runOpts, pretty) {
       a_session: sessionId,
       a_playbook: self.playbook_id,
       b_session: prior.sessionId,
+      ...diffPluginFields(self, other),
       a_captured: self.captured_at,
       b_captured: other.captured_at,
       a_evidence_hash: self.evidence_hash,
@@ -5096,9 +5452,9 @@ function cmdAttest(runner, args, runOpts, pretty) {
       catch { /* unparseable JSON — treat as attestation so tamper detection still surfaces */ }
       const verdict = verifySidecar(f);
       if (parsed && parsed.kind === "replay") {
-        replayResults.push(Object.assign({ replayed_at: parsed.replayed_at || null }, verdict));
+        replayResults.push(Object.assign({ replayed_at: parsed.replayed_at || null }, verdict, recordedPluginField(parsed)));
       } else {
-        attResults.push(Object.assign({ captured_at: parsed && parsed.captured_at || null }, verdict));
+        attResults.push(Object.assign({ captured_at: parsed && parsed.captured_at || null }, verdict, recordedPluginField(parsed)));
       }
     }
     // Deterministic ordering so the output diffs cleanly across runs.
@@ -5204,6 +5560,7 @@ function cmdAttest(runner, args, runOpts, pretty) {
     const redacted = attestations.map(a => ({
       session_id: a.session_id,
       playbook_id: a.playbook_id,
+      ...recordedPluginField(a),
       directive_id: a.directive_id,
       evidence_hash: a.evidence_hash,
       operator: a.operator,
@@ -5228,11 +5585,16 @@ function cmdAttest(runner, args, runOpts, pretty) {
     }));
 
     if (format === "csaf") {
+      const { csafPublisher, csafPluginNote } = runner;
+      const fromPlugins = [...new Map(redacted.filter((a) => a.plugin).map((a) => [a.playbook_id, a])).values()];
       emit({
         document: {
           category: "csaf_security_advisory",
           csaf_version: "2.0",
-          publisher: { category: "vendor", name: "exceptd", namespace: "https://exceptd.com" },
+          ...(fromPlugins.length ? { notes: fromPlugins.map((a) => csafPluginNote(a.playbook_id, a.plugin)) } : {}),
+          publisher: fromPlugins.length
+            ? csafPublisher(fromPlugins[0].plugin, "urn:exceptd:operator:unknown")
+            : csafPublisher(null, "https://exceptd.com"),
           title: `Auditor export — session ${sessionId}`,
           tracking: { id: `exceptd-export-${sessionId}`, status: "final", version: "1", initial_release_date: new Date().toISOString() },
         },
@@ -5450,6 +5812,7 @@ function cmdDiscover(runner, args, runOpts, pretty) {
   if (args.cwd === "") {
     return emitError(`discover: --cwd was given an empty value; pass an existing directory path`, { verb: "discover" }, pretty);
   }
+  if (args.cwd) plugins().addScanDir(String(args.cwd));
   if (args.cwd) {
     const resolved = path.resolve(String(args.cwd));
     let stat;
@@ -5653,6 +6016,7 @@ function cmdDiscover(runner, args, runOpts, pretty) {
     },
     recommended_playbooks: recs,
     next_steps: nextSteps,
+    ...pluginPlaybookRows(),
   };
 
   // The orchestrator runs as a subprocess, so one bad scanner cannot kill discover.
@@ -5700,6 +6064,7 @@ function cmdDiscover(runner, args, runOpts, pretty) {
     }
   }
   lines.push("");
+  lines.push(...pluginPlaybookLines(out));
   lines.push("Next steps:");
   for (const s of nextSteps) lines.push(`  ${s}`);
   if (out.legacy_scan) {
@@ -5707,6 +6072,19 @@ function cmdDiscover(runner, args, runOpts, pretty) {
     lines.push(`legacy scan: ${out.legacy_scan.ok === false ? "FAILED" : "ok"}`);
   }
   process.stdout.write(lines.join("\n") + "\n");
+}
+
+/** The `plugins` check of doctor, or null when there is no plugin record. With plugins off it does not look for a record. Runs no collector. */
+function checkPlugins() {
+  const record = plugins().record();
+  if (record.state === "none") return null;
+  if (record.state === "off" || record.state === "unknown") {
+    return { ok: true, severity: "info", state: record.state, reason: record.reason, signed_by_exceptd: false, plugins: [] };
+  }
+  if (record.state !== "ok") return { ok: false, severity: "error", state: record.state, reason: record.reason, signed_by_exceptd: false, plugins: [] };
+  const rows = plugins().status();
+  const ok = rows.every((p) => p.loaded);
+  return { ok, severity: ok ? "info" : "error", state: "ok", signed_by_exceptd: false, plugins: rows };
 }
 
 // One-shot health check: signatures + currency + cve/rfc catalogs + signing status.
@@ -6298,6 +6676,13 @@ function cmdDoctor(runner, args, runOpts, pretty) {
     }
   }
 
+  // In the default set, and only when the operator has a plugin record. The
+  // signature, skill and collector totals above cover built-in content only.
+  if (!anySelected) {
+    const pluginCheck = checkPlugins();
+    if (pluginCheck) checks.plugins = pluginCheck;
+  }
+
   // Checks split into errors and warnings; all_green requires zero of both. The rule
   // is severity-first and lives in lib/doctor-bucketing.js: a check with `ok: false`
   // and `severity: "warn"` routes to warning_checks. Checking `ok === false` first
@@ -6541,6 +6926,15 @@ function cmdDoctor(runner, args, runOpts, pretty) {
       if (c.load_errors.length > 5) lines.push(`       … and ${c.load_errors.length - 5} more (use --json for full list)`);
     }
   }
+  if (checks.plugins) {
+    const c = checks.plugins;
+    if (c.reason) lines.push(`  ${c.ok ? "[info]" : "[!!]"} plugins: ${c.reason}`);
+    for (const p of c.plugins) {
+      lines.push(p.loaded
+        ? `  [ok] plugin: ${p.id} ${p.version} (not signed by exceptd), collectors ${p.collectors.length === 0 ? "none" : p.collectors_allowed ? "allowed" : "not allowed"}`
+        : `  [!!] plugin: ${p.id} ${p.version} (not signed by exceptd): ${p.reason}`);
+    }
+  }
   if (checks.ai_config) {
     const c = checks.ai_config;
     const findings = Array.isArray(c.findings) ? c.findings : [];
@@ -6639,6 +7033,7 @@ function cmdListAttestations(runner, args, runOpts, pretty) {
           entries.push({
             session_id: sid,
             playbook_id: j.playbook_id,
+            ...recordedPluginField(j),
             directive_id: j.directive_id,
             evidence_hash: j.evidence_hash ? j.evidence_hash.slice(0, 16) + "..." : null,
             captured_at: j.captured_at || null,
@@ -6725,12 +7120,18 @@ function cmdAiRun(runner, args, runOpts, pretty) {
   if (refuseInvalidPlaybookId("ai-run", playbookId, pretty)) return;
   let pb;
   try { pb = runner.loadPlaybook(playbookId); }
-  catch (e) { return emitError(`ai-run: ${e.message}`, { playbook: playbookId }, pretty); }
+  catch (e) {
+    if (refusePluginItem("ai-run", e, pretty)) return;
+    return emitError(`ai-run: ${e.message}`, { playbook: playbookId }, pretty);
+  }
   const directiveId = args.directive || (pb.directives[0] && pb.directives[0].id);
   if (!directiveId) {
     return refuseNoDirectives("ai-run", playbookId, pretty);
   }
 
+  const source = pluginField(playbookId);
+  const evaluate = (submission) => runner.run(playbookId, directiveId, submission,
+    source.plugin ? { ...runOpts, expectedPluginDigest: source.plugin.digest } : runOpts);
   // Both stream and no-stream modes share the informational phases.
   let governPhase, directPhase, lookPhase;
   try {
@@ -6740,7 +7141,7 @@ function cmdAiRun(runner, args, runOpts, pretty) {
   } catch (e) {
     // A framed event, not bare text: a host AI reading this stream sees structured
     // frames or nothing. `process.exitCode` — the frame has to drain.
-    process.stdout.write(JSON.stringify({ event: "error", reason: e.message, phase: "info", playbook_id: playbookId, directive_id: directiveId }) + "\n");
+    process.stdout.write(JSON.stringify({ event: "error", reason: e.message, phase: "info", playbook_id: playbookId, ...source, directive_id: directiveId }) + "\n");
     process.exitCode = EXIT_CODES.GENERIC_FAILURE;
     return;
   }
@@ -6748,6 +7149,7 @@ function cmdAiRun(runner, args, runOpts, pretty) {
   const governEvent = {
     phase: "govern",
     playbook_id: playbookId,
+    ...(governPhase.plugin ? { plugin: governPhase.plugin } : {}),
     directive_id: directiveId,
     jurisdiction_obligations: governPhase.jurisdiction_obligations || [],
     theater_fingerprints: governPhase.theater_fingerprints || [],
@@ -6762,14 +7164,15 @@ function cmdAiRun(runner, args, runOpts, pretty) {
     skill_chain: directPhase.skill_chain || [],
     token_budget: directPhase.token_budget || null,
   };
-  const lookEvent = {
+  const lookEventOf = (look) => ({
     phase: "look",
-    artifacts_required: (lookPhase.artifacts || []).filter(a => a.required),
-    artifacts_optional: (lookPhase.artifacts || []).filter(a => !a.required),
-    preconditions: lookPhase.preconditions || [],
-    precondition_submission_shape: lookPhase.precondition_submission_shape || null,
-    collection_scope: lookPhase.collection_scope || null,
-  };
+    artifacts_required: (look.artifacts || []).filter(a => a.required),
+    artifacts_optional: (look.artifacts || []).filter(a => !a.required),
+    preconditions: look.preconditions || [],
+    precondition_submission_shape: look.precondition_submission_shape || null,
+    collection_scope: look.collection_scope || null,
+  });
+  const lookEvent = lookEventOf(lookPhase);
   const submissionShape = {
     observations: {},
     verdict: {},
@@ -6804,9 +7207,6 @@ function cmdAiRun(runner, args, runOpts, pretty) {
           } else {
             try { payload = asEvidenceObject(single); }
             catch (e) { return emitError(`ai-run: failed to read evidence from stdin: ${e.message}`, null, pretty); }
-            if (!payload.observations && (payload.artifacts || payload.signal_overrides || payload.signals)) {
-              payload = { observations: { ...(payload.artifacts || {}), ...(payload.signal_overrides || {}) }, verdict: payload.signals || {} };
-            }
           }
         } else {
           // JSONL: scan for the first evidence event or bare submission, ignoring
@@ -6820,10 +7220,8 @@ function cmdAiRun(runner, args, runOpts, pretty) {
                 payload = parsed.payload;
                 break;
               }
-              if (parsed && (parsed.observations || parsed.artifacts || parsed.signal_overrides)) {
-                payload = parsed.observations
-                  ? parsed
-                  : { observations: { ...(parsed.artifacts || {}), ...(parsed.signal_overrides || {}) }, verdict: parsed.signals || {} };
+              if (parsed && (parsed.observations || parsed.artifacts || parsed.signal_overrides || parsed.verb === "collect")) {
+                payload = parsed;
                 break;
               }
             } catch { /* skip non-JSON lines */ }
@@ -6834,7 +7232,7 @@ function cmdAiRun(runner, args, runOpts, pretty) {
     const submission = buildSubmissionFromPayload(payload);
     let result;
     try {
-      result = runner.run(playbookId, directiveId, submission, runOpts);
+      result = evaluate(submission);
     } catch (e) {
       return emitError(
         `ai-run: internal error (${e && e.message ? e.message : String(e)}). Re-run with --pretty for context; file at https://github.com/blamejs/exceptd-skills/issues if reproducible.`,
@@ -6877,6 +7275,7 @@ function cmdAiRun(runner, args, runOpts, pretty) {
         const eventBody = {
           event: "error", reason: persistResult.error,
           existing_attestation: persistResult.existingPath,
+          ...(source.plugin ? { playbook_id: playbookId, ...source } : {}),
         };
         if (persistResult.lock_contention) {
           eventBody.lock_contention = true;
@@ -6900,13 +7299,16 @@ function cmdAiRun(runner, args, runOpts, pretty) {
       verb: "ai-run",
       mode: "no-stream",
       playbook_id: playbookId,
+      ...(result.plugin ? { plugin: result.plugin } : {}),
       directive_id: directiveId,
       session_id: result.session_id,
       evidence_hash: result.evidence_hash,
+      ...(result.collector_warnings ? { collector_warnings: result.collector_warnings } : {}),
       phases: {
         govern: governEvent,
         direct: directEvent,
-        look: lookEvent,
+        // Evidence that was collected offline is evaluated offline, with the offline sources.
+        look: runner.collectedOffline(submission) ? lookEventOf(runner.look(playbookId, directiveId, { ...runOpts, airGap: true })) : lookEvent,
         detect: result.phases?.detect || null,
         analyze: result.phases?.analyze || null,
         validate: result.phases?.validate || null,
@@ -6916,7 +7318,8 @@ function cmdAiRun(runner, args, runOpts, pretty) {
     return;
   }
 
-  const writeLine = (obj) => process.stdout.write(JSON.stringify(obj) + "\n");
+  // Every event for a plugin playbook names the playbook and the plugin.
+  const writeLine = (obj) => process.stdout.write(JSON.stringify(source.plugin ? { ...obj, playbook_id: playbookId, ...source } : obj) + "\n");
   writeLine(governEvent);
   writeLine(directEvent);
   writeLine(lookEvent);
@@ -6949,7 +7352,7 @@ function cmdAiRun(runner, args, runOpts, pretty) {
     const submission = buildSubmissionFromPayload(parsed.payload);
     let result;
     try {
-      result = runner.run(playbookId, directiveId, submission, runOpts);
+      result = evaluate(submission);
     } catch (e) {
       writeLine({ event: "error", reason: `runner threw: ${e.message}` });
       return finish(EXIT_CODES.GENERIC_FAILURE);
@@ -6999,7 +7402,10 @@ function cmdAiRun(runner, args, runOpts, pretty) {
         return finish(EXIT_CODES.SESSION_ID_COLLISION);
       }
     }
-    writeLine({ event: "done", ok: true, session_id: result.session_id, evidence_hash: result.evidence_hash });
+    writeLine({
+      event: "done", ok: true, session_id: result.session_id, evidence_hash: result.evidence_hash,
+      ...(result.collector_warnings ? { collector_warnings: result.collector_warnings } : {}),
+    });
     return finish(EXIT_CODES.SUCCESS);
   };
 
@@ -7054,12 +7460,16 @@ function cmdAiRun(runner, args, runOpts, pretty) {
 /**
  * Coerces a stdin payload into the runner submission shape. Accepts the flat ai-run
  * shape (observations + verdict) and the nested one (artifacts + signal_overrides
- * + signals).
+ * + signals). Keeps the other fields of a `collect` output that the runner reads.
  */
 function buildSubmissionFromPayload(payload) {
   if (!payload || typeof payload !== "object") return { artifacts: {}, signal_overrides: {}, signals: {} };
+  const source = payload.verb === "collect"
+    ? Object.fromEntries(["verb", "ok", "playbook_id", "plugin", "air_gap_mode", "evidence_locations", "collector_errors"].filter((k) => k in payload).map((k) => [k, payload[k]]))
+    : {};
   if (payload.artifacts || payload.signal_overrides || payload.signals) {
     return {
+      ...source,
       artifacts: payload.artifacts || {},
       signal_overrides: payload.signal_overrides || {},
       signals: payload.signals || {},
@@ -7069,6 +7479,7 @@ function buildSubmissionFromPayload(payload) {
   // Flat shape: observations feeds BOTH artifacts and signal_overrides (the runner
   // sorts them in normalizeSubmission), and verdict becomes signals.
   return {
+    ...source,
     artifacts: payload.observations || {},
     signal_overrides: payload.observations || {},
     signals: payload.verdict || {},
@@ -7332,6 +7743,19 @@ function cmdAsk(runner, args, runOpts, pretty) {
   else if (lowConfidence) process.stdout.write(`  note: ${result.fallback_hint}\n`);
 }
 
+/**
+ * The ids that name neither a built-in playbook nor a plugin playbook. Throws the
+ * error of the plugin loader for a plugin id that has no loaded playbook.
+ */
+function unknownPlaybookIds(runner, ids) {
+  const builtIn = runner.listPlaybooks();
+  return ids.filter((id) => {
+    if (splitPluginId(id) === null) return !builtIn.includes(id);
+    runner.loadPlaybook(id);
+    return false;
+  });
+}
+
 /** Top-level CI gate — `run --all --ci` as a verb. Exit codes: `exceptd ci --help`. */
 function cmdCi(runner, args, runOpts, pretty) {
   const scope = args.scope;
@@ -7390,7 +7814,7 @@ function cmdCi(runner, args, runOpts, pretty) {
       );
     }
     const all = runner.listPlaybooks();
-    const unknown = positional.filter(r => !all.includes(r));
+    const unknown = unknownPlaybookIds(runner, positional);
     if (unknown.length > 0) {
       return emitError(
         `ci: unknown playbook ID(s) ${JSON.stringify(unknown)} on positional args. Known: ${all.join(", ")}. Pass --all for every playbook, --scope <type> for a class, or omit positional args to auto-detect from cwd.`,
@@ -7422,7 +7846,7 @@ function cmdCi(runner, args, runOpts, pretty) {
       );
     }
     const all = runner.listPlaybooks();
-    const unknown = requested.filter(r => !all.includes(r));
+    const unknown = unknownPlaybookIds(runner, requested);
     if (unknown.length > 0) {
       return emitError(`ci --required: unknown playbook ID(s) ${JSON.stringify(unknown)}. Known: ${all.join(", ")}.`, null, pretty);
     }
@@ -7456,6 +7880,7 @@ function cmdCi(runner, args, runOpts, pretty) {
     ids = scopes.flatMap(s => filterPlaybooksByScope(runner, s, { includeJudgementShaped }));
     ids = [...new Set(ids)];
   }
+  const notRun = positional.length === 0 && args.required === undefined ? pluginPlaybooksNotRun() : {};
   if (!ids || ids.length === 0) {
     return emitError("ci: no playbooks matched. Pass --all, --scope <type>, or run from a repo/Linux-host context.", null, pretty);
   }
@@ -7489,7 +7914,7 @@ function cmdCi(runner, args, runOpts, pretty) {
   // With one playbook in scope and no id key, the bundle IS its evidence.
   if (ids.length === 1 && Object.keys(bundle).length > 0 && !(ids[0] in bundle)) {
     const allIds = new Set(runner.listPlaybooks());
-    const looksLikeBundle = Object.keys(bundle).some(k => allIds.has(k));
+    const looksLikeBundle = Object.keys(bundle).some(k => allIds.has(k) || splitPluginId(k) !== null);
     if (!looksLikeBundle) bundle = { [ids[0]]: bundle };
   }
 
@@ -7547,7 +7972,8 @@ function cmdCi(runner, args, runOpts, pretty) {
     results.push(result);
     if (!result || result.ok === false) {
       fail = true;
-      failReasons.push(`${id}: blocked (${result?.reason || result?.error || "unknown"})`);
+      const reason = `${id}: blocked (${result?.reason || result?.error || "unknown"})`;
+      failReasons.push(splitPluginId(id) === null ? reason : plugins().singleLine(reason));
       continue;
     }
     const cls = result.phases?.detect?.classification;
@@ -7603,12 +8029,13 @@ function cmdCi(runner, args, runOpts, pretty) {
           : "PASS";
 
   // Per-playbook framework_gap mappings rolled up to one entry per (framework,
-  // claimed_control), carrying the playbooks that flagged it.
+  // claimed_control), carrying the playbooks that flagged it. The gaps of one
+  // plugin have entries of their own, with a `plugin` field.
   const gapRollupMap = new Map();
   for (const r of results) {
     const gaps = r.phases?.analyze?.framework_gap_mapping || [];
     for (const g of gaps) {
-      const key = `${g.framework || "unknown"}::${g.claimed_control || "unspecified"}`;
+      const key = `${r.plugin ? r.plugin.id : ""}::${g.framework || "unknown"}::${g.claimed_control || "unspecified"}`;
       const existing = gapRollupMap.get(key);
       if (existing) {
         if (!existing.playbooks.includes(r.playbook_id)) existing.playbooks.push(r.playbook_id);
@@ -7620,6 +8047,7 @@ function cmdCi(runner, args, runOpts, pretty) {
           why_insufficient: g.actual_gap || g.why_insufficient || null,
           required_control: g.required_control || null,
           playbooks: [r.playbook_id],
+          ...(r.plugin ? { plugin: r.plugin } : {}),
         });
       }
     }
@@ -7658,6 +8086,7 @@ function cmdCi(runner, args, runOpts, pretty) {
         kind: e.kind || null,
         reason: e.reason || null,
         remediation: e.remediation || null,
+        ...(r.plugin ? { plugin: r.plugin } : {}),
       });
     }
   }
@@ -7680,10 +8109,11 @@ function cmdCi(runner, args, runOpts, pretty) {
   let formatRaw = args.format;
   if (Array.isArray(formatRaw)) formatRaw = formatRaw[0];
   const fmt = formatRaw === "csaf-2.0" ? "csaf" : formatRaw;
+  const pluginsRun = [...new Map(results.filter(r => r && r.plugin).map(r => [r.plugin.id, r.plugin])).values()];
   if (fmt === "summary") {
-    emit({ verb: "ci", session_id: sessionId, playbooks_run: ids, summary }, pretty);
+    emit({ verb: "ci", session_id: sessionId, playbooks_run: ids, ...notRun, ...(pluginsRun.length ? { plugins: pluginsRun } : {}), summary }, pretty);
   } else if (fmt === "markdown") {
-    const lines = [`# exceptd ci summary`, `session-id: ${sessionId}`, `verdict: **${summary.verdict}**`, ``];
+    const lines = [...pluginsRun.map(pluginLine), `# exceptd ci summary`, `session-id: ${sessionId}`, `verdict: **${summary.verdict}**`, ``];
     lines.push(`**Playbooks run:** ${summary.total} (${summary.detected} detected, ${summary.inconclusive} inconclusive, ${summary.not_detected} clean, ${summary.blocked} blocked)`);
     lines.push(`**Max RWEP observed:** ${summary.max_rwep_observed}`);
     lines.push(`**Jurisdiction clocks started:** ${summary.jurisdiction_clocks_started}`);
@@ -7711,7 +8141,7 @@ function cmdCi(runner, args, runOpts, pretty) {
     );
     return;
   } else {
-    emit({ verb: "ci", session_id: sessionId, playbooks_run: ids, summary, results }, pretty, (obj) => {
+    emit({ verb: "ci", session_id: sessionId, playbooks_run: ids, ...notRun, summary, results }, pretty, (obj) => {
       const s = obj.summary;
       const lines = [];
       lines.push(`ci: ${obj.playbooks_run.length} playbook(s)  session-id: ${obj.session_id}`);
@@ -7762,7 +8192,7 @@ function cmdCi(runner, args, runOpts, pretty) {
         lines.push(`\nSession warnings (${s.runtime_warnings_count}):`);
         for (const w of s.runtime_warnings) {
           const reason = (w.reason || "").length > 200 ? (w.reason || "").slice(0, 197) + "..." : (w.reason || "");
-          lines.push(`  [${w.kind || "warning"}] ${reason}`);
+          lines.push(`  [${w.kind || "warning"}] ${reason}${fromPlugin(w)}`);
           if (w.remediation) lines.push(`    → ${w.remediation}`);
         }
       }
@@ -7776,7 +8206,7 @@ function cmdCi(runner, args, runOpts, pretty) {
         lines.push(`\nJurisdiction clocks started: ${s.jurisdiction_clocks_started}`);
         const clocks = s.jurisdiction_clock_rollup || [];
         for (const n of clocks.slice(0, 5)) {
-          lines.push(`  ${n.jurisdiction || "?"}/${n.regulation || "?"} → deadline ${n.deadline || "?"}`);
+          lines.push(`  ${n.jurisdiction || "?"}/${n.regulation || "?"} → deadline ${n.deadline || "?"}${fromPlugin(n)}`);
         }
         if (clocks.length > 5) lines.push(`  … ${clocks.length - 5} more (--json for all)`);
       }
@@ -7785,7 +8215,7 @@ function cmdCi(runner, args, runOpts, pretty) {
         lines.push(`\nFramework gaps (${s.framework_gap_count}):`);
         const fgaps = s.framework_gap_rollup || [];
         for (const g of fgaps.slice(0, 5)) {
-          lines.push(`  ${g.framework || "?"} :: ${g.claimed_control || "?"}  (${g.playbooks.length} playbook(s))`);
+          lines.push(`  ${g.framework || "?"} :: ${g.claimed_control || "?"}  (${g.playbooks.length} playbook(s))${fromPlugin(g)}`);
         }
         if (fgaps.length > 5) lines.push(`  … ${fgaps.length - 5} more (--json for all)`);
       }

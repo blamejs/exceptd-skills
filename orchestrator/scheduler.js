@@ -54,7 +54,7 @@ function _loadLastFired() {
 function _saveLastFired(store) {
   const p = _lastFiredStorePath();
   try {
-    fs.mkdirSync(path.dirname(p), { recursive: true });
+    fs.mkdirSync(path.dirname(p), { recursive: true, mode: 0o700 });
     fs.writeFileSync(p, JSON.stringify(store, null, 2));
   } catch (err) {
     // Best-effort: a failed write only costs the next start its last-fired knowledge.

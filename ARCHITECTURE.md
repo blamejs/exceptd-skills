@@ -249,7 +249,7 @@ Framework lag scoring and gap report generation.
 
 ### `lib/mcp-server.js`
 
-The Model Context Protocol server behind `exceptd mcp`. It has no dependencies, reads the installed package only, and offers a fixed list of read-only tools.
+The Model Context Protocol server behind `exceptd mcp`. It has no dependencies, reads the installed package and the plugins that the operator turned on, and offers a fixed list of read-only tools.
 
 - `serve()` connects a session to stdin and stdout, and redirects every other write to stdout to stderr.
 - `createSession({ send, schedule, ready, onAnswered })` implements the protocol. It answers MCP 2026-07-28 requests from the version in their `_meta`, and 2025-11-25 and 2025-06-18 requests after `initialize`.
@@ -259,6 +259,17 @@ The Model Context Protocol server behind `exceptd mcp`. It has no dependencies, 
 `run_playbook` calls `run()` in `lib/playbook-runner.js` with `readOnly: true`, which reads lock files without creating or removing them and starts no command lookup. A run stops when another live process holds the lock of the playbook or of one in its mutex set.
 
 Each tool call runs inside `trackLoads()` in `lib/cross-ref-api.js`, which reports the catalogs and indexes the call loads that are missing, unreadable or empty. A file that holds only `_meta` is empty. The call then fails. Other tools are not affected, and a repaired file is read again on the next call.
+
+### `lib/plugins.js`
+
+Loads operator plugins. `splitPluginId()` in `lib/id-validation.js` recognizes an id of the form `<plugin id>--<name>`, and `loadPlaybook()` in `lib/playbook-runner.js` passes such an id to this module. `listPlaybooks()` returns built-in ids only.
+
+- `record()` reads `plugins.json` from `EXCEPTD_HOME` or `~/.exceptd`, and refuses it when it is inside a scanned directory or, on POSIX, when another user can write it. On Windows it refuses a record behind a link to a network path without following the link.
+- `load(pluginId)` reads every file of the plugin once, compares the SHA-256 hashes with the record, validates the content and keeps the result until `reset()`. `run()` in `lib/playbook-runner.js` calls `reset()` when it starts a plugin playbook, and all phases of that run use the same files.
+- `inspect(dir)` validates a directory that is not turned on, for `plugin check` and `plugin enable`.
+- `identity(id)` returns the plugin id, version and digest that each result carries.
+
+This module does not write the record and does not run plugin code. `lib/plugin-cli.js` implements the `exceptd plugin` commands and writes the record. `lib/plugin-collector.js` runs an allowed collector in a separate process, `lib/plugin-collector-host.js`, and checks what it returns. The manifest schema is `lib/schemas/plugin.schema.json`.
 
 ### `scripts/check-test-coverage.js`
 

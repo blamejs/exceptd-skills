@@ -143,6 +143,119 @@ describe('listPlaybooks / loadPlaybook / plan', () => {
     }
   });
 
+  it('a playbook file whose name contains "--" is not listed as built-in', () => {
+    const dir = tmpDir('plugin-names');
+    try {
+      writePlaybook(dir, 'p', synthPlaybook());
+      writePlaybook(dir, 'acme--p', synthPlaybook());
+      const own = freshRunner(dir);
+      assert.deepEqual(own.listPlaybooks(), ['p']);
+      assert.throws(() => own.loadPlaybook('a--b--c'), /Playbook not found: a--b--c/);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+      runner = freshRunner(REAL_PLAYBOOK_DIR);
+    }
+  });
+
+  it('a mutex entry with path separators does not reach a file outside the lock directory', () => {
+    const dir = tmpDir('mutex-path');
+    const saved = process.env.EXCEPTD_LOCK_DIR;
+    process.env.EXCEPTD_LOCK_DIR = path.join(dir, 'locks');
+    fs.mkdirSync(process.env.EXCEPTD_LOCK_DIR);
+    const lockfile = path.join(dir, 'yarn.lock');
+    fs.writeFileSync(lockfile, '{"pid": 999999999, "started_at": "2020-01-01T00:00:00.000Z"}');
+    try {
+      const pre = runner.preflight(synthPlaybook({ _meta: { mutex: ['../yarn', '..\\yarn'] } }));
+      assert.equal(pre.ok, true);
+      assert.equal(runner._foreignLockHolder('../yarn'), null);
+      assert.equal(runner._lockFilePath('../yarn'), null);
+      assert.equal(runner._lockFilePath('kernel'), path.join(process.env.EXCEPTD_LOCK_DIR, 'kernel.lock'));
+      assert.equal(fs.existsSync(lockfile), true);
+    } finally {
+      if (saved === undefined) delete process.env.EXCEPTD_LOCK_DIR; else process.env.EXCEPTD_LOCK_DIR = saved;
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('agent_has_command finds an executable file in an absolute directory of PATH and starts no process', (t) => {
+    const childProcess = require('node:child_process');
+    const started = [];
+    t.mock.method(childProcess, 'spawnSync', (file) => { started.push(file); return { status: 0 }; });
+    const root = tmpDir('on-path');
+    const windows = process.platform === 'win32';
+    const program = (dir, name, mode = 0o755) => {
+      fs.mkdirSync(path.join(root, dir), { recursive: true });
+      fs.writeFileSync(path.join(root, dir, windows ? `${name}.exe` : name), '', { mode });
+    };
+    program('bin', 'tool');
+    program('work', 'here');
+    program('work/sub', 'below');
+    program('bin', 'no-mode', 0o644);
+    fs.mkdirSync(path.join(root, 'bin', windows ? 'folder.exe' : 'folder'));
+    const { PATH: pathBefore } = process.env;
+    const cwdBefore = process.cwd();
+    t.after(() => { process.chdir(cwdBefore); process.env.PATH = pathBefore; fs.rmSync(root, { recursive: true, force: true }); });
+    process.chdir(path.join(root, 'work'));
+    process.env.PATH = ['', '.', 'sub', ...(windows ? [`${process.cwd().slice(0, 2)}sub`, process.cwd().slice(2)] : []), path.join(root, 'missing'), path.join(root, 'bin')].join(path.delimiter);
+
+    const check = (name) => runner.autoDetectPreconditions({}, synthPlaybook({
+      _meta: { preconditions: [{ id: 'cmd', description: 'x', check: `agent_has_command('${name}') == true`, on_fail: 'warn' }] },
+    })).precondition_checks.cmd;
+    assert.equal(check('tool'), true);
+    if (windows) assert.equal(check('tool.exe'), true);
+    else assert.equal(check('no-mode'), false);
+    for (const name of ['here', 'below', 'folder', 'not-there']) assert.equal(check(name), false, name);
+    for (const name of ['/r C:\\ calc.exe', 'a b', '$env:x', '../x']) assert.equal(check(name), undefined, name);
+    assert.deepEqual(started, []);
+  });
+
+  it('csafPublisher and csafPluginNote name a plugin and leave the built-in publisher as it is', () => {
+    assert.deepEqual(runner.csafPublisher(null, 'https://exceptd.com'), { category: 'vendor', name: 'exceptd', namespace: 'https://exceptd.com' });
+    assert.deepEqual(runner.csafPublisher({ id: 'acme' }, 'urn:x'), { category: 'other', name: 'exceptd plugin acme', namespace: 'urn:x' });
+    const note = (plugin) => runner.csafPluginNote('acme--a', plugin).text;
+    assert.equal(note({ id: 'acme', version: '1.0.0', digest: 'sha256:ab' }), 'The playbook acme--a comes from the plugin acme 1.0.0 (digest sha256:ab). exceptd did not review or sign this plugin.');
+    assert.match(note({ id: 'acme', version: null, digest: null }), /acme \(version not known\) \(digest not known\)/);
+  });
+
+  it('a custom playbook whose file name has two hyphens in a row gets an error that names the file', () => {
+    const custom = tmpDir('reserved');
+    try {
+      writePlaybook(custom, 'team--secrets', synthPlaybook());
+      const own = freshRunner(custom);
+      assert.throws(() => own.loadPlaybook('team--secrets'), /two hyphens in a row are reserved for the playbooks of plugins\. Rename the file and its _meta\.id, for example to team-secrets\./);
+      assert.throws(() => own.loadPlaybook('team--other'), { code: 'EXCEPTD_PLUGIN_NOT_LOADED' });
+    } finally {
+      fs.rmSync(custom, { recursive: true, force: true });
+    }
+  });
+
+  it('a condition with a long run of spaces is evaluated at once', () => {
+    const spaces = ' '.repeat(200000);
+    const started = Date.now();
+    for (const condition of [`a = ${spaces}'x`, `any${spaces}\nx`, `any ${spaces}x\ny`]) {
+      const ctx = { a: 'x', _runErrors: [] };
+      assert.equal(runner._evalCondition(condition, ctx, {}), false);
+    }
+    assert.ok(Date.now() - started < 3000, `${Date.now() - started} ms`);
+  });
+
+  it('the value of a comparison can be quoted, unquoted or padded', () => {
+    const ctx = () => ({ s: 'x y', n: 5, t: true, pad: ' x', 'a-b': 'x', _runErrors: [] });
+    for (const [condition, expected] of [
+      ["s == 'x y'", true], ['s == "x y"', true], ['s == x y', true], ['n >= 5', true], ['n>4', true], ['n <   6', true],
+      ['t == true', true], ["t == 'true'", false], ["pad == ' x'", true], ["a-b = 'x'", true], ["s != 'x y'", false], ['any n > 4', true],
+    ]) {
+      const c = ctx();
+      assert.equal(runner._evalCondition(condition, c, {}), expected, condition);
+      assert.deepEqual(c._runErrors, [], condition);
+    }
+    for (const condition of ["s == 'x", "s == ''", 's == x"y']) {
+      const c = ctx();
+      assert.equal(runner._evalCondition(condition, c, {}), false, condition);
+      assert.deepEqual(c._runErrors.map((e) => e.kind), ['condition_unparsed'], condition);
+    }
+  });
+
   it('plan returns the seven-phase contract banner and per-playbook summaries', () => {
     const p = runner.plan({ playbookIds: ['kernel'], session_id: 'fixed-test-session' });
     assert.match(p.contract, /seven-phase/);

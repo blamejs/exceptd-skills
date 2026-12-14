@@ -52,6 +52,23 @@ test('B: lint-skills body-scan flipped from warning to hard error', () => {
 });
 
 
+test('lintSkillText gives each finding a severity and a kind', () => {
+  const { lintSkillText, loadContext } = require('../lib/lint-skills.js');
+  const ctx = loadContext();
+  const text = fs.readFileSync(path.join(ROOT, 'skills', 'kernel-lpe-triage', 'skill.md'), 'utf8');
+  const clean = lintSkillText('kernel-lpe-triage', text, ctx);
+  assert.equal(clean.frontmatter.name, 'kernel-lpe-triage');
+  assert.deepEqual(clean.findings.filter((f) => f.severity === 'error'), []);
+
+  const broken = lintSkillText('kernel-lpe-triage', `${text.replace(/^last_threat_review: .*$/m, 'last_threat_review: "2001-01-01"')}\nCVE-1999-99999\n`, ctx);
+  const kinds = broken.findings.filter((f) => f.severity === 'error').map((f) => f.kind);
+  assert.deepEqual([...new Set(kinds)].sort(), ['catalog_ref', 'stale']);
+
+  const none = lintSkillText('x', 'no front matter', ctx);
+  assert.equal(none.frontmatter, null);
+  assert.deepEqual(none.findings.map((f) => [f.severity, f.kind]), [['error', 'frontmatter']]);
+});
+
 // ---- routed from manifest-cover-ref-resolution ----
 require("node:test").describe("manifest-cover-ref-resolution", () => {
 const __t = require("node:test"); const __preEnv = Object.assign({}, process.env); const __preCwd = process.cwd();
