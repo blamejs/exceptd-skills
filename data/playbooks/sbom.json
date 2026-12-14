@@ -1693,7 +1693,7 @@
     },
     {
       "id": "compromised-model-weight-aml-t0018",
-      "title": "ATLAS AML.T0018: manipulated AI model artifact",
+      "title": "ATLAS AML.T0018: manipulated model weight file (configuration, tokenizer and template files are not checked)",
       "applies_to": {
         "atlas_ttp": "AML.T0018"
       }

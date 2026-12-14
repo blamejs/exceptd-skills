@@ -3,8 +3,8 @@
     "schema_version": "1.0.0",
     "tokenizer_note": "Character-density approximation: 1 token ≈ 4 chars. This is the canonical rule-of-thumb for OpenAI tokenizers on English+technical text. Claude's tokenizer is typically more efficient on prose; treat this as an upper-bound budget for both. Consumers with stricter precision needs should re-tokenize with their own tokenizer.",
     "approx_chars_per_token": 4,
-    "total_chars": 1804061,
-    "total_approx_tokens": 451022,
+    "total_chars": 1805375,
+    "total_approx_tokens": 451350,
     "skill_count": 51
   },
   "skills": {
@@ -520,10 +520,10 @@
     },
     "policy-exception-gen": {
       "path": "skills/policy-exception-gen/skill.md",
-      "bytes": 37708,
-      "chars": 37598,
+      "bytes": 38086,
+      "chars": 37976,
       "lines": 479,
-      "approx_tokens": 9400,
+      "approx_tokens": 9494,
       "approx_chars_per_token": 4,
       "sections": {
         "frontmatter-scope": {
@@ -542,9 +542,9 @@
           "approx_tokens": 1397
         },
         "ttp-mapping": {
-          "bytes": 2083,
-          "chars": 2069,
-          "approx_tokens": 517
+          "bytes": 2318,
+          "chars": 2304,
+          "approx_tokens": 576
         },
         "exploit-availability-matrix": {
           "bytes": 2219,
@@ -572,9 +572,9 @@
           "approx_tokens": 795
         },
         "defensive-countermeasure-mapping": {
-          "bytes": 5109,
-          "chars": 5079,
-          "approx_tokens": 1270
+          "bytes": 5252,
+          "chars": 5222,
+          "approx_tokens": 1306
         }
       }
     },
@@ -1240,10 +1240,10 @@
     },
     "supply-chain-integrity": {
       "path": "skills/supply-chain-integrity/skill.md",
-      "bytes": 43369,
-      "chars": 43237,
+      "bytes": 43941,
+      "chars": 43809,
       "lines": 333,
-      "approx_tokens": 10809,
+      "approx_tokens": 10952,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
@@ -1257,19 +1257,19 @@
           "approx_tokens": 2616
         },
         "ttp-mapping": {
-          "bytes": 3152,
-          "chars": 3142,
-          "approx_tokens": 786
+          "bytes": 3283,
+          "chars": 3273,
+          "approx_tokens": 818
         },
         "exploit-availability-matrix": {
-          "bytes": 4651,
-          "chars": 4599,
-          "approx_tokens": 1150
+          "bytes": 4859,
+          "chars": 4807,
+          "approx_tokens": 1202
         },
         "analysis-procedure": {
-          "bytes": 7456,
-          "chars": 7452,
-          "approx_tokens": 1863
+          "bytes": 7556,
+          "chars": 7552,
+          "approx_tokens": 1888
         },
         "output-format": {
           "bytes": 2753,
@@ -1277,9 +1277,9 @@
           "approx_tokens": 688
         },
         "compliance-theater-check": {
-          "bytes": 2288,
-          "chars": 2286,
-          "approx_tokens": 572
+          "bytes": 2421,
+          "chars": 2419,
+          "approx_tokens": 605
         },
         "defensive-countermeasure-mapping": {
           "bytes": 2693,
@@ -2350,10 +2350,10 @@
     },
     "age-gates-child-safety": {
       "path": "skills/age-gates-child-safety/skill.md",
-      "bytes": 70367,
-      "chars": 70079,
+      "bytes": 70731,
+      "chars": 70443,
       "lines": 456,
-      "approx_tokens": 17520,
+      "approx_tokens": 17611,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
@@ -2367,9 +2367,9 @@
           "approx_tokens": 3984
         },
         "ttp-mapping": {
-          "bytes": 3320,
-          "chars": 3307,
-          "approx_tokens": 827
+          "bytes": 3684,
+          "chars": 3671,
+          "approx_tokens": 918
         },
         "exploit-availability-matrix": {
           "bytes": 8112,

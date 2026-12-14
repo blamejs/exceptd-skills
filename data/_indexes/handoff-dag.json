@@ -114,7 +114,9 @@
       "incident-response-playbook",
       "mcp-agent-trust"
     ],
-    "policy-exception-gen": [],
+    "policy-exception-gen": [
+      "mlops-security"
+    ],
     "threat-model-currency": [
       "ai-attack-surface",
       "framework-gap-analysis",
@@ -581,7 +583,7 @@
     "log-injection-telemetry": 0,
     "mail-server-hardening": 0,
     "mcp-agent-trust": 24,
-    "mlops-security": 8,
+    "mlops-security": 9,
     "multitenancy-isolation": 0,
     "network-trust": 0,
     "ot-ics-security": 4,
@@ -638,7 +640,7 @@
     "multitenancy-isolation": 0,
     "network-trust": 0,
     "ot-ics-security": 14,
-    "policy-exception-gen": 0,
+    "policy-exception-gen": 1,
     "pqc-first": 3,
     "privacy-consent-ops": 0,
     "rag-pipeline-security": 6,
