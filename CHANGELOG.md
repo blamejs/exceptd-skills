@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.22.5 — 2026-12-14
+
+`exceptd plugin` adds your own playbooks, skills and collectors from a local directory. Run `exceptd plugin check <directory>` to validate a plugin and `exceptd plugin enable <directory>` to turn it on. The ids in a plugin have the form `<plugin>--<name>`, so a plugin cannot replace built-in content. Every result for a plugin playbook names the plugin, its version and its digest. The Plugins section of the README describes the directory layout and the commands.
+
+- exceptd does not review or sign plugins. It records the SHA-256 of every file when you turn a plugin on, and stops loading the plugin when a file is added, changed or removed.
+- A plugin, or the record of plugins, does not load from the directory that exceptd scans or from a Git work tree around it. `SECURITY.md` lists the two exceptions for a checkout without `.git`.
+- Collectors run with your user permissions and are not sandboxed. They need a separate `exceptd plugin allow-collectors <id> --digest <sha256:...>`.
+- `run --all`, `ci --all`, `--scope`, `ask` and auto-detection select built-in playbooks only.
+- The MCP server lists, reads and evaluates plugin playbooks and reads plugin skills. It cannot turn a plugin on or run a plugin collector.
+- `EXCEPTD_PLUGINS=off` turns off every plugin, for example in CI.
+
+**Changed: evidence from `exceptd collect`.** These changes also apply to the built-in collectors.
+
+- `run` and `ai-run` refuse the output of a `collect` that failed, and the output of a `collect` for another playbook. Before, they evaluated it and could report `not_detected`.
+- Evidence that was collected with `--air-gap` is evaluated offline, also when `run` does not have the flag.
+- A `collect` that fails also writes its error as JSON to standard output when the output is piped. The exit code is still 1.
+- `ai-run` keeps the file locations and the warnings of a collector, and reports the warnings in `collector_warnings`.
+
+**Fixed.**
+
+- A `mutex` entry that contains a path separator no longer makes exceptd read or remove a file outside of its lock directory.
+- The playbook check no longer accepts inherited property names such as `toString` as known fields.
+- A file name that contains `--` in `EXCEPTD_PLAYBOOK_DIR` is refused, because that form is reserved for plugins.
+
 ## 0.22.4 — 2026-12-14
 
 The catalogs now follow the current releases of three MITRE references: ATLAS 2026.11 (it was 2026.10), D3FEND 1.6.0 (it was 1.3.0) and CWE 5.0 (it was 4.20). The skills and playbooks that cite them are updated.
