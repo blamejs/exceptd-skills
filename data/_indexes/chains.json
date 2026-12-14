@@ -882497,7 +882497,7 @@
   },
   "CVE-2025-34291": {
     "name": "Langflow Account Takeover + RCE (CORS / refresh-token chain)",
-    "rwep": 80,
+    "rwep": 75,
     "cvss": 8.8,
     "cisa_kev": true,
     "epss_score": 0.92234,

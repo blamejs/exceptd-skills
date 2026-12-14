@@ -884,12 +884,13 @@ describe('close', () => {
     assert.equal(c.evidence_package.signature_algorithm, 'HMAC-SHA256-session-key');
   });
 
-  it('evidence_package signature_pending when no session_key provided', () => {
+  it('evidence_package without a session_key is reported as unsigned', () => {
     const { an, v } = detected();
     const c = runner.close('kernel', 'all-catalogued-kernel-cves', an, v, {});
-    assert.equal(c.evidence_package.signed, true);
+    assert.equal(c.evidence_package.signed, false);
     assert.equal(c.evidence_package.signature, null);
-    assert.match(c.evidence_package.signature_pending, /Ed25519/);
+    assert.match(c.evidence_package.signature_pending, /--session-key/);
+    assert.doesNotMatch(c.evidence_package.signature_pending, /sign-evidence/);
   });
 
   it('notification_actions deadlines computed as clock_start + window_hours when event fired', () => {
@@ -3245,6 +3246,22 @@ describe('acquireLock / acquireLockDiagnostic — same-PID stale-lockfile reclai
     assert.equal(diag.holder_pid, process.pid);
     assert.equal(diag.lock_path, lockFile);
     try { fs.unlinkSync(lockFile); } catch {}
+    } finally { restoreLockDirEnv(); }
+  });
+
+  it('foreignLockHolder names only another live process, and leaves the lockfile as it is', () => {
+    try {
+      const dir = makeLockDir();
+      const playbookId = 'pb-foreign-holder-' + process.pid;
+      const lockFile = path.join(dir, `${playbookId}.lock`);
+      assert.equal(playbookRunner._foreignLockHolder(playbookId), null);
+      for (const [pid, holder] of [[process.ppid, process.ppid], [process.pid, null], [2 ** 30, null]]) {
+        const content = JSON.stringify({ pid, started_at: new Date().toISOString(), playbook: playbookId });
+        fs.writeFileSync(lockFile, content);
+        assert.equal(playbookRunner._foreignLockHolder(playbookId), holder, `pid ${pid}`);
+        assert.equal(fs.readFileSync(lockFile, 'utf8'), content);
+      }
+      fs.unlinkSync(lockFile);
     } finally { restoreLockDirEnv(); }
   });
 });

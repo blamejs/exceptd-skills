@@ -719,17 +719,17 @@ function cmdRelease() {
   _section("verify npm");
   // npm accepts a publish before the registry serves it ("Your package is being
   // processed and may take a few minutes"), so `npm view` can report the
-  // previous version for ten minutes or more after release.yml succeeds. Each
-  // read revalidates npm's cached packument (--prefer-online), and the phase
-  // polls for up to twenty minutes before reading a mismatch as a failed publish.
+  // previous version for up to an hour after release.yml succeeds. Each read
+  // revalidates npm's cached packument (--prefer-online), and the phase polls
+  // for up to ninety minutes before reading a mismatch as a failed publish.
   var npmVersion = "";
-  for (var _n = 0; _n < 120; _n++) {
+  for (var _n = 0; _n < 180; _n++) {
     npmVersion = _capture("npm", ["view", PKG_NAME, "version", "--prefer-online"]).stdout;
     if (npmVersion === next) break;
-    if (_n < 119) {
+    if (_n < 179) {
       console.log("npm " + PKG_NAME + ": " + (npmVersion || "(unable to query)") +
-        ", waiting for " + next + " (" + (_n + 1) + "/120)");
-      _spawn(process.execPath, ["-e", "setTimeout(function(){},10000)"], { stdio: "ignore" });
+        ", waiting for " + next + " (" + (_n + 1) + "/180)");
+      _spawn(process.execPath, ["-e", "setTimeout(function(){},30000)"], { stdio: "ignore" });
     }
   }
   console.log("npm " + PKG_NAME + ": " + (npmVersion || "(unable to query)") + "   (expected " + next + ")");

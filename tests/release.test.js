@@ -332,10 +332,10 @@ require("node:test").describe("release separates a failed publish from a failed 
     // job succeeds. One read reports the previous version and fails a good release.
     const npm = SRC.slice(SRC.indexOf('_section("verify npm")'), SRC.indexOf('_section("fresh-tarball signature verify")'));
     assert.ok(npm.length > 0, "the npm section must exist");
-    assert.match(npm, /for \(var _n = 0; _n < 120; _n\+\+\)/, "the registry read must be retried for up to twenty minutes");
+    assert.match(npm, /for \(var _n = 0; _n < 180; _n\+\+\)/, "the registry read must be retried for up to ninety minutes");
     assert.match(npm, /\["view", PKG_NAME, "version", "--prefer-online"\]/, "each read must revalidate npm's cached packument");
     assert.match(npm, /if \(npmVersion === next\) break;/, "only the expected version ends the poll early");
-    assert.match(npm, /setTimeout\(function\(\)\{\},10000\)/, "the retries must be spaced out, not a tight loop");
+    assert.match(npm, /setTimeout\(function\(\)\{\},30000\)/, "the retries must be thirty seconds apart, not a tight loop");
   });
 
   test("a version still wrong after polling fails the phase", () => {

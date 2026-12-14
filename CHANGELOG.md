@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.22.2 — 2026-12-14
+
+`exceptd mcp` starts a Model Context Protocol server on standard input and output, so an assistant that supports MCP can use the playbooks, catalogs and skills as tools. To add it to Claude Code, run `claude mcp add exceptd -- exceptd mcp`. The README section "Connect over MCP" has the configuration for other clients and for Windows.
+
+The server has ten tools: `list_playbooks`, `brief_playbook`, `run_playbook`, `lookup_cve`, `search_cves`, `lookup_reference`, `framework_gap`, `lookup_rfc`, `list_skills` and `read_skill`. It reads the installed package only. It does not write files, use the network, send notifications or start other programs, and it adds no dependencies. It supports the protocol versions 2025-06-18, 2025-11-25 and 2026-07-28.
+
+`run_playbook` returns `not_detected` only when the assistant submits every indicator as a miss and reports every artifact as captured. Without a hit, any gap in the evidence gives `inconclusive`, and `evidence_coverage` names what is missing. The assistant receives each indicator's false-positive checks and benign patterns before it reports a hit, and a hit counts as inconclusive until the assistant confirms each of those tests. A result holds at most 48,000 characters, so some evidence packages do not fit; the result then says so and gives the size.
+
+An evidence package without a signature now has `signed: false`. It had `signed: true` with `signature: null`, and it referred to a `sign-evidence` command that does not exist. To get an HMAC-SHA256 signature, pass `--session-key <hex>` to `exceptd run`.
+
+`exceptd prefetch` retries a bulk download that fails with a server error or a lost connection. One failed request made it read every CVE from the rate-limited NVD API, which takes about three hours without an API key. If one yearly NVD feed still fails, only the entries of that year are requested one by one.
+
+CVE-2025-34291 (Langflow account takeover) no longer states that an upgrade to 1.7 closes the chain. The advisory lists 1.7.0 as fixed, but releases 1.7.0 through 1.10.0 still allow credentialed requests from any origin by default, and releases before 1.11.1 send the refresh cookie with `SameSite=None`. Upgrade to 1.11.1 or later, and set `LANGFLOW_CORS_ORIGINS` and `LANGFLOW_REFRESH_SAME_SITE` explicitly. Its RWEP score is 75 instead of 80, because the fix needs a service restart and not a reboot.
+
 ## 0.22.1 — 2026-12-14
 
 The minimum supported Node.js is now 26.15.0, the current Node.js 26 LTS release, so `engines.node` reads `>=26.15.0`. Releases after 26.13.1 fix CVE-2026-143884, CVE-2026-143936, CVE-2026-143937, CVE-2026-143938, CVE-2026-143940 and CVE-2026-123873. Upgrade Node.js to 26.15.0 or later before upgrading exceptd.

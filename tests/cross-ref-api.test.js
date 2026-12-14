@@ -138,6 +138,61 @@ test('#13 byCwe/byTtp/bySkill exclude _auto_imported drafts but keep curated CVE
   }
 });
 
+test('trackLoads reports the unusable files its function loads, and reads a repaired file', () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'track-loads-'));
+  const script = [
+    `const x = require(${JSON.stringify(path.resolve(ROOT, 'lib', 'cross-ref-api.js'))});`,
+    'const fs = require("fs"); const path = require("path");',
+    'const p = (f) => path.join(process.env.EXCEPTD_DATA_DIR, f);',
+    'const track = (...files) => { const failed = []; const values = x.trackLoads((f) => failed.push(f), () => files.map((f) => x._loadCatalog(f))); return { failed, values }; };',
+    'const GOOD = JSON.stringify({ a: 1 }); const BAD = "[".repeat(GOOD.length);',
+    'const time = new Date(1700000000000);',
+    'const write = (f, text) => { fs.writeFileSync(p(f), text); fs.utimesSync(p(f), time, time); };',
+    'write("good.json", GOOD); write("bad.json", BAD); write("null.json", "null"); write("empty.json", "{}");',
+    'const out = {};',
+    'out.first = track("good.json", "bad.json", "null.json", "empty.json", "missing.json");',
+    'out.unrelated = track("good.json");',
+    'write("meta.json", JSON.stringify({ _meta: { a: 1 }, _notes: "x" })); write("hollow.json", JSON.stringify({ _meta: {}, rows: {}, list: [], none: null })); write("index.json", JSON.stringify({ rows: {}, list: ["x"] }));',
+    'out.noData = track("meta.json", "hollow.json", "index.json");',
+    'const inner = []; out.outer = []; x.trackLoads((f) => out.outer.push(f.file), () => x.trackLoads((f) => inner.push(f.file), () => x._loadCatalog("bad.json"))); out.inner = inner;',
+    'out.again = track("bad.json").failed.length;',
+    // The repaired file has the size and modification time of the damaged one.
+    'write("bad.json", GOOD); write("missing.json", GOOD);',
+    'out.repaired = track("bad.json", "missing.json");',
+    'write("blank.json", JSON.stringify({ _: 1 })); track("blank.json"); write("blank.json", GOOD); out.filled = track("blank.json");',
+    // A healthy file is replaced, and removed and replaced, by one with its size and modification time.
+    'const next = (n) => { write("next.json", JSON.stringify({ a: n })); fs.renameSync(p("next.json"), p("good.json")); return track("good.json").values[0]; };',
+    'out.replaced = [next(2)]; fs.rmSync(p("good.json")); track("good.json"); out.replaced.push(next(3), next(1));',
+    'fs.rmSync(p("good.json")); out.deleted = track("good.json"); out.deletedUntracked = x._loadCatalog("good.json");',
+    'out.history = x.getLoadErrors().map((e) => e.file);',
+    'out.untracked = [x._loadCatalog("empty.json"), x._loadCatalog("null.json")];',
+    'process.stdout.write(JSON.stringify(out));',
+  ].join('\n');
+  try {
+    const out = JSON.parse(cp.execFileSync(process.execPath, ['-e', script], {
+      env: { ...process.env, EXCEPTD_DATA_DIR: d }, encoding: 'utf8',
+    }));
+    assert.deepEqual(out.first.failed.map((f) => [f.kind, f.file]),
+      ['bad.json', 'null.json', 'empty.json', 'missing.json'].map((f) => ['catalog', f]));
+    for (const f of out.first.failed) assert.ok(typeof f.error === 'string' && f.error.length > 0);
+    assert.deepEqual(out.first.values, [{ a: 1 }, {}, {}, {}, {}]);
+    assert.deepEqual(out.unrelated, { failed: [], values: [{ a: 1 }] });
+    assert.deepEqual(out.noData.failed.map((f) => [f.file, f.error]),
+      ['meta.json', 'hollow.json'].map((f) => [f, 'the file is missing or has no entries']));
+    assert.deepEqual(out.noData.values, [{}, {}, { rows: {}, list: ['x'] }]);
+    assert.deepEqual([out.inner, out.outer, out.again], [['bad.json'], [], 1]);
+    assert.deepEqual(out.repaired, { failed: [], values: [{ a: 1 }, { a: 1 }] });
+    assert.deepEqual(out.filled, { failed: [], values: [{ a: 1 }] }, 'a file without entries is read again too');
+    assert.deepEqual(out.replaced, [{ a: 2 }, { a: 3 }, { a: 1 }]);
+    assert.deepEqual([out.deleted.failed.map((f) => f.file), out.deleted.values], [['good.json'], [{}]], 'a cached copy does not stand in for a deleted file');
+    assert.deepEqual(out.deletedUntracked, { a: 1 });
+    assert.deepEqual(out.history, ['bad.json'], 'the history keeps each distinct failure once');
+    assert.deepEqual(out.untracked, [{}, null]);
+  } finally {
+    fs.rmSync(d, { recursive: true, force: true });
+  }
+});
+
 // ---------------------------------------------------------------------------
 // #7 byFramework resolves framework_meta from the region-nested
 // global-frameworks.json — a flat global[frameworkId] lookup always returned
