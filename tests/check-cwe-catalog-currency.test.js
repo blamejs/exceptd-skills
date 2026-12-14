@@ -315,6 +315,19 @@ test("the gate fails when the release has no Top 25 view it can read", () => {
   assert.ok(problems.includes("the release has no CWE Top 25 view that this check can read, so the ranks cannot be checked"));
 });
 
+test("the gate fails when a Top 25 view has no members or lists an id twice", () => {
+  const problem = "the 2030 CWE Top 25 view of the release is empty or lists an id twice, so its ranks cannot be checked";
+  const noMembers = parseRelease(FIXTURE.replace(/<Has_Member CWE_ID="1[01]" View_ID="1500"\/>/g, ""));
+  const unranked = catalogOf();
+  delete unranked["CWE-10"].top_25_rank_2030;
+  delete unranked["CWE-11"].top_25_rank_2030;
+  for (const catalog of [catalogOf(), unranked]) {
+    assert.ok(checkCatalog(catalog, noMembers, null, "9.1").problems.includes(problem));
+  }
+  const repeated = parseRelease(FIXTURE.replace('<Has_Member CWE_ID="10" View_ID="1500"/>', '<Has_Member CWE_ID="11" View_ID="1500"/>'));
+  assert.ok(checkCatalog(catalogOf(), repeated, null, "9.1").problems.includes(problem));
+});
+
 test("the gate fails on a view the id is not in, and on a missing tracked view", () => {
   assert.deepEqual(check(with11({ view_memberships: ["CWE-1000", "CWE-1500", "CWE-1003"] })),
     ["CWE-11 lists CWE-1003 in view_memberships; the release does not put it in that view"]);

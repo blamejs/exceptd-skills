@@ -3,8 +3,8 @@
     "schema_version": "1.0.0",
     "tokenizer_note": "Character-density approximation: 1 token ≈ 4 chars. This is the canonical rule-of-thumb for OpenAI tokenizers on English+technical text. Claude's tokenizer is typically more efficient on prose; treat this as an upper-bound budget for both. Consumers with stricter precision needs should re-tokenize with their own tokenizer.",
     "approx_chars_per_token": 4,
-    "total_chars": 1803044,
-    "total_approx_tokens": 450768,
+    "total_chars": 1804061,
+    "total_approx_tokens": 451022,
     "skill_count": 51
   },
   "skills": {
@@ -1240,10 +1240,10 @@
     },
     "supply-chain-integrity": {
       "path": "skills/supply-chain-integrity/skill.md",
-      "bytes": 43251,
-      "chars": 43117,
+      "bytes": 43369,
+      "chars": 43237,
       "lines": 333,
-      "approx_tokens": 10779,
+      "approx_tokens": 10809,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
@@ -1262,9 +1262,9 @@
           "approx_tokens": 786
         },
         "exploit-availability-matrix": {
-          "bytes": 4533,
-          "chars": 4479,
-          "approx_tokens": 1120
+          "bytes": 4651,
+          "chars": 4599,
+          "approx_tokens": 1150
         },
         "analysis-procedure": {
           "bytes": 7456,
@@ -2130,10 +2130,10 @@
     },
     "mlops-security": {
       "path": "skills/mlops-security/skill.md",
-      "bytes": 47534,
-      "chars": 47258,
+      "bytes": 48431,
+      "chars": 48155,
       "lines": 336,
-      "approx_tokens": 11815,
+      "approx_tokens": 12039,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
@@ -2147,9 +2147,9 @@
           "approx_tokens": 1439
         },
         "ttp-mapping": {
-          "bytes": 4975,
-          "chars": 4953,
-          "approx_tokens": 1238
+          "bytes": 5048,
+          "chars": 5026,
+          "approx_tokens": 1257
         },
         "exploit-availability-matrix": {
           "bytes": 5539,
@@ -2157,9 +2157,9 @@
           "approx_tokens": 1370
         },
         "analysis-procedure": {
-          "bytes": 9073,
-          "chars": 9013,
-          "approx_tokens": 2253
+          "bytes": 9617,
+          "chars": 9557,
+          "approx_tokens": 2389
         },
         "output-format": {
           "bytes": 3422,
@@ -2167,9 +2167,9 @@
           "approx_tokens": 855
         },
         "compliance-theater-check": {
-          "bytes": 2931,
-          "chars": 2907,
-          "approx_tokens": 727
+          "bytes": 3211,
+          "chars": 3187,
+          "approx_tokens": 797
         },
         "defensive-countermeasure-mapping": {
           "bytes": 4221,

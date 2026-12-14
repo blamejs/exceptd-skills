@@ -4,7 +4,7 @@
 
 The catalogs now follow the current releases of three MITRE references: ATLAS 2026.11 (it was 2026.10), D3FEND 1.6.0 (it was 1.3.0) and CWE 5.0 (it was 4.20). The skills and playbooks that cite them are updated.
 
-**ATLAS.** 17 techniques are added, for a total of 187. Training-time poisoning is now its own technique, AML.T0147 Poison AI Model, and malicious code in a model file is AML.T0148 Embed Malicious Code in AI Artifacts. ATLAS removed AML.T0018.002 Embed Malware: use AML.T0148. AML.T0018 is now named Manipulate AI Model Artifact, and AML.T0018.000 is now Modify AI Model Weights. If your own rules use AML.T0018 or AML.T0018.000 for training-time poisoning, change them to AML.T0147.
+**ATLAS.** 17 techniques are added, for a total of 187. Training-time poisoning is now its own technique, AML.T0147 Poison AI Model, and malicious code in a model file is AML.T0148 Embed Malicious Code in AI Artifacts. ATLAS removed AML.T0018.002 Embed Malware: use AML.T0148. AML.T0018 is now named Manipulate AI Model Artifact, and AML.T0018.000 is now Modify AI Model Weights. If your own rules use AML.T0018 or AML.T0018.000 for training-time poisoning, change them to AML.T0147. The detection advice for AML.T0018 now says to verify the whole model artifact at deployment and at each load, and not only the weights after training. The `mlops-security` skill now asks for a signature that covers the configuration, tokenizer and prompt templates as well as the weights.
 
 **D3FEND.** Nine techniques are added, for a total of 466. User Group Permissions changes its id from D3F-UGPH to D3-UGPH.
 

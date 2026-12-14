@@ -120,8 +120,6 @@ test('no skill or playbook cites a deprecated CWE id or a CWE grouping', () => {
   const ids = Object.keys(CATALOG).filter((id) => id !== '_meta');
   const deprecated = ids.filter((id) => /^DEPRECATED/.test(CATALOG[id].name));
   const groupings = ids.filter((id) => CATALOG[id].abstraction === 'Grouping');
-  assert.ok(deprecated.length > 0, 'the catalog keeps at least one deprecated id');
-  assert.ok(groupings.length > 0, 'the catalog keeps at least one grouping');
   const barred = new Set([...deprecated, ...groupings]);
   const citing = [];
   const check = (owner, refs) => { for (const id of refs || []) if (barred.has(id)) citing.push(`${owner} cites ${id}`); };

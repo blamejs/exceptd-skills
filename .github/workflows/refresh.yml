@@ -733,7 +733,7 @@ jobs:
               '',
               '- [ ] Read the upstream changelog at the release link for each pin',
               '- [ ] Inventory affected skills (grep for `atlas_refs` / `attack_refs` / `cwe_refs` / `d3fend_refs`)',
-              '- [ ] Update `manifest.json` (`atlas_version`, `attack_version`) or catalog `_meta.version`',
+              '- [ ] Update each field in the "Update target" column',
               '- [ ] Update `data/atlas-ttps.json` / `data/cwe-catalog.json` / `data/d3fend-catalog.json` entries if the upstream renamed/removed any cited id',
               '- [ ] Bump `last_threat_review` on affected skills',
               '- [ ] Run `npm run build-indexes` then `npm run predeploy`',

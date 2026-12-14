@@ -2138,7 +2138,7 @@
     },
     "supply-chain-integrity": {
       "path": "skills/supply-chain-integrity/skill.md",
-      "total_bytes": 43251,
+      "total_bytes": 43369,
       "total_lines": 333,
       "frontmatter": {
         "line_start": 1,
@@ -2179,16 +2179,16 @@
           "normalized_name": "exploit-availability-matrix",
           "line": 166,
           "byte_start": 23528,
-          "byte_end": 28061,
-          "bytes": 4533,
+          "byte_end": 28179,
+          "bytes": 4651,
           "h3_count": 0
         },
         {
           "name": "Analysis Procedure",
           "normalized_name": "analysis-procedure",
           "line": 183,
-          "byte_start": 28061,
-          "byte_end": 35517,
+          "byte_start": 28179,
+          "byte_end": 35635,
           "bytes": 7456,
           "h3_count": 4
         },
@@ -2196,8 +2196,8 @@
           "name": "Output Format",
           "normalized_name": "output-format",
           "line": 257,
-          "byte_start": 35517,
-          "byte_end": 38270,
+          "byte_start": 35635,
+          "byte_end": 38388,
           "bytes": 2753,
           "h3_count": 0
         },
@@ -2205,8 +2205,8 @@
           "name": "Compliance Theater Check",
           "normalized_name": "compliance-theater-check",
           "line": 299,
-          "byte_start": 38270,
-          "byte_end": 40558,
+          "byte_start": 38388,
+          "byte_end": 40676,
           "bytes": 2288,
           "h3_count": 0
         },
@@ -2214,8 +2214,8 @@
           "name": "Defensive Countermeasure Mapping",
           "normalized_name": "defensive-countermeasure-mapping",
           "line": 315,
-          "byte_start": 40558,
-          "byte_end": 43251,
+          "byte_start": 40676,
+          "byte_end": 43369,
           "bytes": 2693,
           "h3_count": 0
         }
@@ -3660,7 +3660,7 @@
     },
     "mlops-security": {
       "path": "skills/mlops-security/skill.md",
-      "total_bytes": 47534,
+      "total_bytes": 48431,
       "total_lines": 336,
       "frontmatter": {
         "line_start": 1,
@@ -3692,16 +3692,16 @@
           "normalized_name": "ttp-mapping",
           "line": 114,
           "byte_start": 14419,
-          "byte_end": 19394,
-          "bytes": 4975,
+          "byte_end": 19467,
+          "bytes": 5048,
           "h3_count": 0
         },
         {
           "name": "Exploit Availability Matrix",
           "normalized_name": "exploit-availability-matrix",
           "line": 141,
-          "byte_start": 19394,
-          "byte_end": 24933,
+          "byte_start": 19467,
+          "byte_end": 25006,
           "bytes": 5539,
           "h3_count": 0
         },
@@ -3709,17 +3709,17 @@
           "name": "Analysis Procedure",
           "normalized_name": "analysis-procedure",
           "line": 167,
-          "byte_start": 24933,
-          "byte_end": 34006,
-          "bytes": 9073,
+          "byte_start": 25006,
+          "byte_end": 34623,
+          "bytes": 9617,
           "h3_count": 4
         },
         {
           "name": "Output Format",
           "normalized_name": "output-format",
           "line": 232,
-          "byte_start": 34006,
-          "byte_end": 37428,
+          "byte_start": 34623,
+          "byte_end": 38045,
           "bytes": 3422,
           "h3_count": 0
         },
@@ -3727,17 +3727,17 @@
           "name": "Compliance Theater Check",
           "normalized_name": "compliance-theater-check",
           "line": 287,
-          "byte_start": 37428,
-          "byte_end": 40359,
-          "bytes": 2931,
+          "byte_start": 38045,
+          "byte_end": 41256,
+          "bytes": 3211,
           "h3_count": 0
         },
         {
           "name": "Defensive Countermeasure Mapping",
           "normalized_name": "defensive-countermeasure-mapping",
           "line": 303,
-          "byte_start": 40359,
-          "byte_end": 44580,
+          "byte_start": 41256,
+          "byte_end": 45477,
           "bytes": 4221,
           "h3_count": 0
         },
@@ -3745,8 +3745,8 @@
           "name": "Hand-Off / Related Skills",
           "normalized_name": "hand-off",
           "line": 323,
-          "byte_start": 44580,
-          "byte_end": 47534,
+          "byte_start": 45477,
+          "byte_end": 48431,
           "bytes": 2954,
           "h3_count": 0
         }

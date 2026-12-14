@@ -301,7 +301,11 @@ function findDivergences(catalog, release) {
   const { years, problems: yearProblems } = rankYears(catalog, ids, release, tracked.views);
   other.push(...tracked.problems, ...yearProblems);
   for (const year of years) {
-    (lists.get(year) || []).forEach((id, i) => {
+    const list = lists.get(year);
+    if (list && (list.length === 0 || new Set(list).size !== list.length)) {
+      other.push(`the ${year} CWE Top 25 view of the release is empty or lists an id twice, so its ranks cannot be checked`);
+    }
+    (list || []).forEach((id, i) => {
       if (!ids.includes(id)) other.push(`${id} has rank ${i + 1} in the ${year} CWE Top 25, and the catalog has no entry for it`);
     });
   }

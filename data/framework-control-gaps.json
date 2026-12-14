@@ -2448,7 +2448,8 @@
     "atlas_refs": [
       "AML.T0010",
       "AML.T0018",
-      "AML.T0020"
+      "AML.T0020",
+      "AML.T0147"
     ],
     "attack_refs": [
       "T1195.001"
@@ -2739,7 +2740,8 @@
       "AML.T0018",
       "AML.T0020",
       "AML.T0051",
-      "AML.T0054"
+      "AML.T0054",
+      "AML.T0147"
     ],
     "attack_refs": [
       "T1059"
@@ -6073,7 +6075,8 @@
     "atlas_refs": [
       "AML.T0010",
       "AML.T0018",
-      "AML.T0020"
+      "AML.T0020",
+      "AML.T0147"
     ],
     "attack_refs": [
       "T1195.001"
@@ -9494,7 +9497,8 @@
     "atlas_refs": [
       "AML.T0010",
       "AML.T0018",
-      "AML.T0020"
+      "AML.T0020",
+      "AML.T0147"
     ],
     "attack_refs": [
       "T1195.001",
@@ -9670,7 +9674,8 @@
     "atlas_refs": [
       "AML.T0010",
       "AML.T0018",
-      "AML.T0020"
+      "AML.T0020",
+      "AML.T0147"
     ],
     "attack_refs": [
       "T1195.001"
