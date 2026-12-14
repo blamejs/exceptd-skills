@@ -308,6 +308,10 @@ test('playbook rules', (t) => {
   const online = { id: 'remote-list', type: 'api_response', source: 'curl https://example.com/list', description: 'x', required: false };
   bad((p) => { p._meta.air_gap_mode = true; p.phases.look.artifacts.push(online); }, /no non-empty air_gap_alternative is set/);
   bad((p) => { p._meta.air_gap_mode = true; p.directives[0].phase_overrides = { look: { artifacts: [online] } }; }, /directive .* with its phase_overrides: .*no non-empty air_gap_alternative is set/);
+  const twin = { ...online, source: 'list.txt' };
+  bad((p) => { p.phases.look.artifacts.push(twin, { ...twin, source: 'other.txt' }); }, /phases\.look\.artifacts\[\d+\]: duplicate id "remote-list"/);
+  bad((p) => { p.directives[0].phase_overrides = { look: { artifacts: [twin, { ...twin, source: 'other.txt' }] } }; }, /directive .* with its phase_overrides: phases\.look\.artifacts\[\d+\]: duplicate id "remote-list"/);
+  bad((p) => { p.directives.push({ ...p.directives[0], title: 'Another title' }); }, /directives\[\d+\]: duplicate id "all-parser-and-decompression-paths"/);
   bad((p) => { p._meta.feeds_into.push({ playbook_id: 'other--x', condition: 'a == true' }); }, /other--x/);
   bad((p) => { p._meta.feeds_into.push({ playbook_id: 'not-a-playbook', condition: 'a == true' }); }, /not-a-playbook/);
   bad((p) => { p._meta.mutex = ['not-a-playbook']; }, /not-a-playbook/);
@@ -993,6 +997,24 @@ test('a run of another plugin version than the one briefed is blocked before any
   assert.deepEqual([changed.ok, changed.blocked_by, changed.prior_plugin_digest], [false, 'plugin_changed', digest]);
   assert.equal(changed.new_plugin_digest, plugins.identity(PLAYBOOK_ID).digest);
   assert.equal('phases' in changed, false);
+});
+
+test('a deterministic session id is the same for one plugin version and differs for another', (t) => {
+  const box = fresh(t);
+  const dir = box.plugin();
+  enable(dir);
+  const directive = plugins.playbook(PLAYBOOK_ID).directives[0].id;
+  const session = () => {
+    const result = runner.run(PLAYBOOK_ID, directive, { precondition_checks: { 'source-or-config-read': true } }, { readOnly: true, bundleDeterministic: true, bundleEpoch: '2026-01-01T00:00:00Z' });
+    assert.equal(result.ok, true, result.reason);
+    assert.match(result.session_id, /^[0-9a-f]{16}$/);
+    return result.session_id;
+  };
+  const first = session();
+  assert.equal(session(), first);
+  fs.writeFileSync(path.join(dir, 'notes.txt'), 'new file');
+  enable(dir);
+  assert.notEqual(session(), first);
 });
 
 test('EXCEPTD_PLUGINS=off turns plugins off', (t) => {

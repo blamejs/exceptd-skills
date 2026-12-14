@@ -2443,8 +2443,7 @@ function collectFromPlugin(runner, playbookId, args, runOpts, pretty) {
   let playbook = null;
   try {
     playbook = runner.loadPlaybook(playbookId);
-    const airGap = !!(runOpts.airGap || playbook._meta.air_gap_mode);
-    const { submission, plugin } = collect(playbookId, { cwd, args, airGap, quiet: !!args["json-stdout-only"] });
+    const { submission, plugin, airGap } = collect(playbookId, { cwd, args, airGap: !!runOpts.airGap, quiet: !!args["json-stdout-only"] });
     reportFailedPreconditions(playbookId, oneLineText(submission));
     emitSubmission({ ...submission, verb: "collect", playbook_id: playbookId, plugin, air_gap_mode: airGap }, pretty, oneLineText);
   } catch (e) {

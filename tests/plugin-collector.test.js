@@ -28,9 +28,9 @@ function command(args) {
 }
 
 /** Turns on a plugin with this collector source, allows its collectors and runs it. */
-function runSource(options, { files = {}, ...limits } = {}) {
+function runSource(options, { files = {}, edit, ...limits } = {}) {
   if (plugins.record().plugins.length) command({ _: ['disable', 'acme'] });
-  const dir = box.plugin({ dir: `acme-${++count}`, collector: typeof options === 'string' ? options : collectorSource(options), files });
+  const dir = box.plugin({ dir: `acme-${++count}`, collector: typeof options === 'string' ? options : collectorSource(options), files, edit });
   const { digest } = command({ _: ['enable', dir] });
   command({ _: ['allow-collectors', 'acme'], digest });
   return collect(ID, { cwd: box.work, quiet: true, ...limits });
@@ -44,6 +44,20 @@ test('a collector gets cwd, env and args, and its own helper files', () => {
   assert.deepEqual(submission, { signals: { cwd: box.work, air: '1', flag: 'x', helper: 42, sep: path.sep } });
   assert.equal(plugin.id, 'acme');
   assert.equal(plugin.signed_by_exceptd, false);
+});
+
+test('a collector runs offline when its own playbook or the environment requires it', (t) => {
+  const before = process.env.EXCEPTD_AIR_GAP;
+  delete process.env.EXCEPTD_AIR_GAP;
+  t.after(() => { if (before === undefined) delete process.env.EXCEPTD_AIR_GAP; else process.env.EXCEPTD_AIR_GAP = before; });
+  const source = { body: 'return { signals: { air: env.EXCEPTD_AIR_GAP || null } };' };
+  const offline = runSource(source, { edit: (p) => { p._meta.air_gap_mode = true; } });
+  assert.deepEqual([offline.submission.signals.air, offline.airGap], ['1', true]);
+  const online = runSource(source);
+  assert.deepEqual([online.submission.signals.air, online.airGap], [null, false]);
+  process.env.EXCEPTD_AIR_GAP = '1';
+  const inherited = runSource(source);
+  assert.deepEqual([inherited.submission.signals.air, inherited.airGap], ['1', true]);
 });
 
 test('a program that a collector starts by name is not taken from the working directory on Windows', (t) => {
