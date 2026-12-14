@@ -48892,7 +48892,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "GSMA-NESAS-Deployment",
@@ -49033,6 +49033,7 @@
       "attack_refs": [
         "T1036",
         "T1041",
+        "T1047",
         "T1059",
         "T1068",
         "T1070",
@@ -49041,6 +49042,7 @@
         "T1078",
         "T1098",
         "T1102",
+        "T1133",
         "T1190",
         "T1195.002",
         "T1199",
@@ -68470,7 +68472,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "GSMA-NESAS-Deployment",
@@ -68601,6 +68603,7 @@
       "attack_refs": [
         "T0883",
         "T1036",
+        "T1047",
         "T1059",
         "T1068",
         "T1070",
@@ -96778,6 +96781,7 @@
         "T1078",
         "T1102",
         "T1110",
+        "T1133",
         "T1190",
         "T1195.001",
         "T1195.002",
@@ -188388,6 +188392,7 @@
         "T1059",
         "T1068",
         "T1078",
+        "T1133",
         "T1190",
         "T1486",
         "T1505",
@@ -264871,6 +264876,7 @@
         "T1070",
         "T1071.003",
         "T1078",
+        "T1133",
         "T1190",
         "T1213",
         "T1486",
@@ -273636,6 +273642,7 @@
         "T1078",
         "T1102",
         "T1110",
+        "T1133",
         "T1190",
         "T1195.001",
         "T1195.002",
@@ -277309,7 +277316,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "GSMA-NESAS-Deployment",
@@ -277424,6 +277431,7 @@
       ],
       "attack_refs": [
         "T0883",
+        "T1047",
         "T1059",
         "T1068",
         "T1071",
@@ -309510,7 +309518,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "GSMA-NESAS-Deployment",
@@ -309625,6 +309633,7 @@
       ],
       "attack_refs": [
         "T0883",
+        "T1047",
         "T1059",
         "T1068",
         "T1071",
@@ -311005,7 +311014,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "FedRAMP-Rev5-Moderate",
@@ -311176,6 +311185,7 @@
       "attack_refs": [
         "T0883",
         "T1036",
+        "T1047",
         "T1059",
         "T1068",
         "T1070",
@@ -311694,6 +311704,7 @@
         "T1071.003",
         "T1078",
         "T1102",
+        "T1133",
         "T1190",
         "T1213",
         "T1486",
@@ -314451,7 +314462,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "GSMA-NESAS-Deployment",
@@ -314566,11 +314577,14 @@
       ],
       "attack_refs": [
         "T1041",
+        "T1047",
+        "T1059",
         "T1068",
         "T1071",
         "T1078",
         "T1098",
         "T1102",
+        "T1133",
         "T1190",
         "T1199",
         "T1213",
@@ -315675,7 +315689,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "FedRAMP-Rev5-Moderate",
@@ -315830,6 +315844,7 @@
       ],
       "attack_refs": [
         "T0883",
+        "T1047",
         "T1059",
         "T1068",
         "T1071",
@@ -319888,7 +319903,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "GSMA-NESAS-Deployment",
@@ -319983,6 +319998,7 @@
       ],
       "attack_refs": [
         "T1036",
+        "T1047",
         "T1059",
         "T1068",
         "T1070",
@@ -319991,6 +320007,7 @@
         "T1071.004",
         "T1078",
         "T1098",
+        "T1133",
         "T1190",
         "T1199",
         "T1213",
@@ -321209,6 +321226,7 @@
         "T1078",
         "T1102",
         "T1110",
+        "T1133",
         "T1190",
         "T1195.001",
         "T1195.002",
@@ -322257,7 +322275,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "FedRAMP-Rev5-Moderate",
@@ -322428,6 +322446,7 @@
       "attack_refs": [
         "T0883",
         "T1036",
+        "T1047",
         "T1059",
         "T1068",
         "T1070",
@@ -324548,7 +324567,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "FedRAMP-Rev5-Moderate",
@@ -324682,12 +324701,14 @@
         }
       ],
       "attack_refs": [
+        "T1047",
         "T1059",
         "T1068",
         "T1071",
         "T1071.004",
         "T1078",
         "T1098",
+        "T1133",
         "T1190",
         "T1195.001",
         "T1199",
@@ -324997,7 +325018,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "GSMA-NESAS-Deployment",
@@ -325112,6 +325133,7 @@
       ],
       "attack_refs": [
         "T0883",
+        "T1047",
         "T1059",
         "T1068",
         "T1071",
@@ -325700,6 +325722,7 @@
         "T1071.003",
         "T1071.004",
         "T1078",
+        "T1133",
         "T1190",
         "T1195.001",
         "T1195.002",
@@ -326259,6 +326282,7 @@
         "T1071.004",
         "T1078",
         "T1102",
+        "T1133",
         "T1190",
         "T1195.002",
         "T1213",
@@ -330722,7 +330746,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "GSMA-NESAS-Deployment",
@@ -330869,6 +330893,7 @@
         "T0883",
         "T1036",
         "T1041",
+        "T1047",
         "T1059",
         "T1068",
         "T1070",
@@ -330877,6 +330902,7 @@
         "T1078",
         "T1098",
         "T1102",
+        "T1133",
         "T1190",
         "T1199",
         "T1213",
@@ -347930,7 +347956,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "GSMA-NESAS-Deployment",
@@ -348045,11 +348071,14 @@
       ],
       "attack_refs": [
         "T1041",
+        "T1047",
+        "T1059",
         "T1068",
         "T1071",
         "T1078",
         "T1098",
         "T1102",
+        "T1133",
         "T1190",
         "T1199",
         "T1213",
@@ -348749,7 +348778,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "GSMA-NESAS-Deployment",
@@ -348833,11 +348862,14 @@
         }
       ],
       "attack_refs": [
+        "T1047",
+        "T1059",
         "T1068",
         "T1071",
         "T1071.004",
         "T1078",
         "T1098",
+        "T1133",
         "T1190",
         "T1199",
         "T1548.001",
@@ -365390,7 +365422,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "FedRAMP-Rev5-Moderate",
@@ -365631,6 +365663,7 @@
       "attack_refs": [
         "T1036",
         "T1041",
+        "T1047",
         "T1059",
         "T1068",
         "T1070",
@@ -365641,6 +365674,7 @@
         "T1098",
         "T1102",
         "T1110",
+        "T1133",
         "T1190",
         "T1195.001",
         "T1195.002",
@@ -369240,7 +369274,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "GSMA-NESAS-Deployment",
@@ -369407,6 +369441,7 @@
         "T0883",
         "T1036",
         "T1041",
+        "T1047",
         "T1059",
         "T1068",
         "T1070",
@@ -369817,7 +369852,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "GSMA-NESAS-Deployment",
@@ -369964,6 +369999,7 @@
         "T0883",
         "T1036",
         "T1041",
+        "T1047",
         "T1059",
         "T1068",
         "T1070",
@@ -369972,6 +370008,7 @@
         "T1078",
         "T1098",
         "T1102",
+        "T1133",
         "T1190",
         "T1199",
         "T1213",
@@ -373111,7 +373148,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "FedRAMP-Rev5-Moderate",
@@ -373302,6 +373339,7 @@
       "attack_refs": [
         "T1036",
         "T1041",
+        "T1047",
         "T1059",
         "T1068",
         "T1070",
@@ -373311,6 +373349,7 @@
         "T1078",
         "T1098",
         "T1102",
+        "T1133",
         "T1190",
         "T1195.001",
         "T1195.002",
@@ -376448,7 +376487,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "FedRAMP-Rev5-Moderate",
@@ -376730,6 +376769,7 @@
         "T0883",
         "T1036",
         "T1041",
+        "T1047",
         "T1059",
         "T1068",
         "T1070",
@@ -378845,6 +378885,7 @@
         "T1071.003",
         "T1078",
         "T1102",
+        "T1133",
         "T1190",
         "T1213",
         "T1486",
@@ -390200,6 +390241,7 @@
         "T1078",
         "T1102",
         "T1110",
+        "T1133",
         "T1190",
         "T1195.001",
         "T1195.002",
@@ -397370,7 +397412,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "GSMA-NESAS-Deployment",
@@ -397537,6 +397579,7 @@
         "T0883",
         "T1036",
         "T1041",
+        "T1047",
         "T1059",
         "T1068",
         "T1070",
@@ -398846,6 +398889,7 @@
         "T1078",
         "T1102",
         "T1110",
+        "T1133",
         "T1190",
         "T1195.001",
         "T1195.002",
@@ -401211,10 +401255,12 @@
         "T1550",
         "T1552",
         "T1556",
+        "T1556.006",
         "T1556.007",
         "T1557",
         "T1565",
         "T1565.001",
+        "T1566.004",
         "T1567",
         "T1606",
         "T1606.002",
@@ -410416,7 +410462,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "GSMA-NESAS-Deployment",
@@ -410521,6 +410567,7 @@
       ],
       "attack_refs": [
         "T1036",
+        "T1047",
         "T1059",
         "T1068",
         "T1070",
@@ -410529,6 +410576,7 @@
         "T1071.004",
         "T1078",
         "T1098",
+        "T1133",
         "T1190",
         "T1195.002",
         "T1199",
@@ -412212,7 +412260,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "GSMA-NESAS-Deployment",
@@ -412353,6 +412401,7 @@
       "attack_refs": [
         "T1036",
         "T1041",
+        "T1047",
         "T1059",
         "T1068",
         "T1070",
@@ -412361,6 +412410,7 @@
         "T1078",
         "T1098",
         "T1102",
+        "T1133",
         "T1190",
         "T1195.002",
         "T1199",
@@ -413896,6 +413946,7 @@
         "T1070",
         "T1071.004",
         "T1078",
+        "T1133",
         "T1190",
         "T1195.002",
         "T1213",
@@ -417349,6 +417400,7 @@
         "T1078",
         "T1102",
         "T1110",
+        "T1133",
         "T1190",
         "T1195.001",
         "T1195.002",
@@ -421376,7 +421428,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "GSMA-NESAS-Deployment",
@@ -421466,10 +421518,13 @@
       ],
       "attack_refs": [
         "T0883",
+        "T1047",
+        "T1059",
         "T1068",
         "T1071",
         "T1078",
         "T1098",
+        "T1133",
         "T1190",
         "T1199",
         "T1548.001",
@@ -436417,6 +436472,7 @@
         "T1078",
         "T1102",
         "T1110",
+        "T1133",
         "T1190",
         "T1195.002",
         "T1213",
@@ -456083,7 +456139,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "FedRAMP-Rev5-Moderate",
@@ -456275,6 +456331,7 @@
         "T0883",
         "T1036",
         "T1041",
+        "T1047",
         "T1059",
         "T1068",
         "T1070",
@@ -456284,6 +456341,7 @@
         "T1098",
         "T1102",
         "T1110",
+        "T1133",
         "T1190",
         "T1199",
         "T1213",
@@ -467485,7 +467543,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "FedRAMP-Rev5-Moderate",
@@ -467676,6 +467734,7 @@
       "attack_refs": [
         "T1036",
         "T1041",
+        "T1047",
         "T1059",
         "T1068",
         "T1070",
@@ -467685,6 +467744,7 @@
         "T1078",
         "T1098",
         "T1102",
+        "T1133",
         "T1190",
         "T1195.001",
         "T1195.002",
@@ -472029,6 +472089,7 @@
         "T1078",
         "T1102",
         "T1110",
+        "T1133",
         "T1190",
         "T1195.001",
         "T1195.002",
@@ -480350,7 +480411,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "FedRAMP-Rev5-Moderate",
@@ -480632,6 +480693,7 @@
         "T0883",
         "T1036",
         "T1041",
+        "T1047",
         "T1059",
         "T1068",
         "T1070",
@@ -542482,9 +542544,11 @@
         "T1550",
         "T1552",
         "T1556",
+        "T1556.006",
         "T1556.007",
         "T1565",
         "T1566",
+        "T1566.004",
         "T1567",
         "T1606",
         "T1606.002",
@@ -549049,7 +549113,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "GSMA-NESAS-Deployment",
@@ -549236,6 +549300,7 @@
         "T0883",
         "T1036",
         "T1041",
+        "T1047",
         "T1059",
         "T1068",
         "T1070",
@@ -615158,6 +615223,7 @@
         "T1552",
         "T1554",
         "T1556",
+        "T1556.006",
         "T1556.007",
         "T1557",
         "T1565",
@@ -615166,6 +615232,7 @@
         "T1566.001",
         "T1566.002",
         "T1566.003",
+        "T1566.004",
         "T1567",
         "T1568",
         "T1574",
@@ -679412,8 +679479,10 @@
         "T1550",
         "T1552",
         "T1556",
+        "T1556.006",
         "T1556.007",
         "T1565",
+        "T1566.004",
         "T1567",
         "T1606",
         "T1606.002",
@@ -709855,6 +709924,7 @@
         "T1098.001",
         "T1102",
         "T1110",
+        "T1133",
         "T1190",
         "T1195.001",
         "T1195.002",
@@ -709870,11 +709940,13 @@
         "T1552",
         "T1554",
         "T1556",
+        "T1556.006",
         "T1556.007",
         "T1566",
         "T1566.001",
         "T1566.002",
         "T1566.003",
+        "T1566.004",
         "T1567",
         "T1568",
         "T1606",
@@ -734260,6 +734332,7 @@
         "T1552",
         "T1554",
         "T1556",
+        "T1556.006",
         "T1556.007",
         "T1557",
         "T1565",
@@ -734268,6 +734341,7 @@
         "T1566.001",
         "T1566.002",
         "T1566.003",
+        "T1566.004",
         "T1567",
         "T1568",
         "T1606",
@@ -767834,6 +767908,7 @@
         "T1071.003",
         "T1071.004",
         "T1078",
+        "T1133",
         "T1190",
         "T1195.002",
         "T1213",
@@ -791238,6 +791313,7 @@
         "T1071.004",
         "T1078",
         "T1102",
+        "T1133",
         "T1190",
         "T1195.002",
         "T1213",
@@ -814342,6 +814418,7 @@
         "T1070",
         "T1071.004",
         "T1078",
+        "T1133",
         "T1190",
         "T1195.001",
         "T1195.002",
@@ -821427,7 +821504,7 @@
     }
   },
   "CVE-2026-30615": {
-    "name": "Windsurf MCP Local-Vector RCE via Adversarial Tool Response",
+    "name": "Windsurf Prompt Injection That Registers a Malicious MCP STDIO Server",
     "rwep": 45,
     "cvss": 8,
     "cisa_kev": false,
@@ -826171,7 +826248,7 @@
     }
   },
   "MAL-2026-3083": {
-    "name": "Elementary-Data PyPI Worm (Forged Release via GitHub Actions Script Injection)",
+    "name": "Elementary-Data PyPI Credential Stealer (Forged Release via GitHub Actions Script Injection)",
     "rwep": 55,
     "cvss": 9.8,
     "cisa_kev": false,
@@ -829958,7 +830035,7 @@
     }
   },
   "CVE-2020-10148": {
-    "name": "SolarWinds Orion API authentication bypass (SUNBURST chain)",
+    "name": "SolarWinds Orion API authentication bypass (used to install SUPERNOVA)",
     "rwep": 75,
     "cvss": 9.8,
     "cisa_kev": true,
@@ -836567,6 +836644,7 @@
         "T1070",
         "T1071.003",
         "T1078",
+        "T1133",
         "T1190",
         "T1213",
         "T1486",
@@ -841696,7 +841774,7 @@
     }
   },
   "MAL-2026-NODE-IPC-STEALER": {
-    "name": "node-ipc credential-stealer (expired-domain account-recovery compromise)",
+    "name": "node-ipc credential-stealer (suspected expired-domain account recovery)",
     "rwep": 53,
     "cvss": 9.6,
     "cisa_kev": false,
@@ -842544,6 +842622,7 @@
         "T1550",
         "T1554",
         "T1556",
+        "T1556.006",
         "T1556.007",
         "T1557",
         "T1565",
@@ -842552,6 +842631,7 @@
         "T1566.001",
         "T1566.002",
         "T1566.003",
+        "T1566.004",
         "T1567",
         "T1568",
         "T1574",
@@ -848663,7 +848743,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "GSMA-NESAS-Deployment",
@@ -848732,10 +848812,13 @@
         }
       ],
       "attack_refs": [
+        "T1047",
+        "T1059",
         "T1068",
         "T1071",
         "T1078",
         "T1098",
+        "T1133",
         "T1190",
         "T1199",
         "T1548.001",
@@ -851011,6 +851094,7 @@
         "T1041",
         "T1068",
         "T1078",
+        "T1133",
         "T1190",
         "T1486",
         "T1530",
@@ -1086900,7 +1086984,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "GSMA-NESAS-Deployment",
@@ -1087046,6 +1087130,7 @@
       "attack_refs": [
         "T0883",
         "T1036",
+        "T1047",
         "T1059",
         "T1068",
         "T1070",
@@ -1126280,7 +1126365,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "FedRAMP-Rev5-Moderate",
@@ -1126546,6 +1126631,7 @@
       "attack_refs": [
         "T0883",
         "T1041",
+        "T1047",
         "T1059",
         "T1068",
         "T1071",
@@ -1131208,6 +1131294,7 @@
         "T1070",
         "T1071.004",
         "T1078",
+        "T1133",
         "T1190",
         "T1195.002",
         "T1213",
@@ -1136662,6 +1136749,7 @@
         "T1071",
         "T1078",
         "T1102",
+        "T1133",
         "T1190",
         "T1213",
         "T1486",
@@ -1145880,6 +1145968,7 @@
         "T1071",
         "T1078",
         "T1102",
+        "T1133",
         "T1190",
         "T1213",
         "T1486",
@@ -1146354,6 +1146443,7 @@
         "T1071.004",
         "T1078",
         "T1102",
+        "T1133",
         "T1190",
         "T1195.002",
         "T1213",
@@ -1169373,6 +1169463,7 @@
         "T1071",
         "T1078",
         "T1102",
+        "T1133",
         "T1190",
         "T1213",
         "T1486",
@@ -1180943,7 +1181034,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "GSMA-NESAS-Deployment",
@@ -1181048,6 +1181139,7 @@
       ],
       "attack_refs": [
         "T1036",
+        "T1047",
         "T1059",
         "T1068",
         "T1070",
@@ -1181056,6 +1181148,7 @@
         "T1071.004",
         "T1078",
         "T1098",
+        "T1133",
         "T1190",
         "T1195.002",
         "T1199",
@@ -1201257,7 +1201350,9 @@
         "T1538",
         "T1552.005",
         "T1556",
+        "T1556.006",
         "T1556.007",
+        "T1566.004",
         "T1580",
         "T1606.002",
         "T1610",
@@ -1201290,9 +1201385,9 @@
           "control_name": "CSP-native posture-tool baseline (cross-provider gap class)"
         },
         {
-          "id": "CISA-Snowflake-AA24-IdP-Cloud",
+          "id": "CISA-Snowflake-2024-Stolen-Credentials",
           "framework": "CISA (US) - Cross-framework advisory",
-          "control_name": "CISA Snowflake breach advisory - IdP-to-cloud chained-compromise"
+          "control_name": "2024 Snowflake customer account intrusions (CISA alert of June 3, 2024; Mandiant UNC5537 report)"
         },
         {
           "id": "DORA-Art-19-IdP-4h",
@@ -1203364,8 +1203459,10 @@
         "T1078.004",
         "T1098.001",
         "T1199",
+        "T1556.006",
         "T1556.007",
         "T1565.001",
+        "T1566.004",
         "T1606.002",
         "T1685.002"
       ],
@@ -1204971,6 +1205068,7 @@
       ],
       "attack_refs": [
         "T0883",
+        "T1047",
         "T1059",
         "T1068",
         "T1071",
@@ -1204979,6 +1205077,7 @@
         "T1098",
         "T1098.001",
         "T1110",
+        "T1133",
         "T1190",
         "T1199",
         "T1486",
@@ -1204988,7 +1205087,9 @@
         "T1552",
         "T1552.005",
         "T1556",
+        "T1556.006",
         "T1556.007",
+        "T1566.004",
         "T1567",
         "T1580",
         "T1606.002",
@@ -1205036,9 +1205137,9 @@
           "control_name": "CSP-native posture-tool baseline (cross-provider gap class)"
         },
         {
-          "id": "CISA-Snowflake-AA24-IdP-Cloud",
+          "id": "CISA-Snowflake-2024-Stolen-Credentials",
           "framework": "CISA (US) - Cross-framework advisory",
-          "control_name": "CISA Snowflake breach advisory - IdP-to-cloud chained-compromise"
+          "control_name": "2024 Snowflake customer account intrusions (CISA alert of June 3, 2024; Mandiant UNC5537 report)"
         },
         {
           "id": "DORA-Art-19-IdP-4h",
@@ -1205058,7 +1205159,7 @@
         {
           "id": "EU-Sanctions-Reg-2014-833-Cyber",
           "framework": "EU",
-          "control_name": "EU Council Regulation 2014/833 — Cyber Sanctions screening on ransomware payment posture"
+          "control_name": "Council Regulation (EU) 2019/796 (cyber sanctions) screening on ransomware payment posture"
         },
         {
           "id": "FCC-CPNI-4.1",
@@ -1205068,7 +1205169,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "FedRAMP-IL5-IAM-Federated",
@@ -1207250,11 +1207351,14 @@
       ],
       "attack_refs": [
         "T0883",
+        "T1047",
+        "T1059",
         "T1068",
         "T1071",
         "T1078",
         "T1098",
         "T1110",
+        "T1133",
         "T1190",
         "T1199",
         "T1556",
@@ -1207299,7 +1207403,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "GSMA-NESAS-Deployment",
@@ -1209442,9 +1209546,11 @@
         "T1195.001",
         "T1199",
         "T1556",
+        "T1556.006",
         "T1556.007",
         "T1557",
         "T1565.001",
+        "T1566.004",
         "T1606.002",
         "T1685.002"
       ],
@@ -1223968,7 +1224074,9 @@
         "T1199",
         "T1538",
         "T1552.005",
+        "T1556.006",
         "T1556.007",
+        "T1566.004",
         "T1580",
         "T1606.002"
       ],
@@ -1223989,9 +1224097,9 @@
           "control_name": "CSP-native posture-tool baseline (cross-provider gap class)"
         },
         {
-          "id": "CISA-Snowflake-AA24-IdP-Cloud",
+          "id": "CISA-Snowflake-2024-Stolen-Credentials",
           "framework": "CISA (US) - Cross-framework advisory",
-          "control_name": "CISA Snowflake breach advisory - IdP-to-cloud chained-compromise"
+          "control_name": "2024 Snowflake customer account intrusions (CISA alert of June 3, 2024; Mandiant UNC5537 report)"
         },
         {
           "id": "DORA-Art-19-IdP-4h",
@@ -1226235,6 +1226343,8 @@
         "T1552",
         "T1552.005",
         "T1556",
+        "T1556.006",
+        "T1566.004",
         "T1580",
         "T1610",
         "T1611"
@@ -1226261,9 +1226371,9 @@
           "control_name": "CSP-native posture-tool baseline (cross-provider gap class)"
         },
         {
-          "id": "CISA-Snowflake-AA24-IdP-Cloud",
+          "id": "CISA-Snowflake-2024-Stolen-Credentials",
           "framework": "CISA (US) - Cross-framework advisory",
-          "control_name": "CISA Snowflake breach advisory - IdP-to-cloud chained-compromise"
+          "control_name": "2024 Snowflake customer account intrusions (CISA alert of June 3, 2024; Mandiant UNC5537 report)"
         },
         {
           "id": "FedRAMP-IL5-IAM-Federated",
@@ -1230520,6 +1230630,7 @@
         "T1078.004",
         "T1098.001",
         "T1110",
+        "T1133",
         "T1190",
         "T1486",
         "T1530",
@@ -1230527,6 +1230638,8 @@
         "T1552",
         "T1552.005",
         "T1556",
+        "T1556.006",
+        "T1566.004",
         "T1567",
         "T1580",
         "T1692.001"
@@ -1230558,9 +1230671,9 @@
           "control_name": "CSP-native posture-tool baseline (cross-provider gap class)"
         },
         {
-          "id": "CISA-Snowflake-AA24-IdP-Cloud",
+          "id": "CISA-Snowflake-2024-Stolen-Credentials",
           "framework": "CISA (US) - Cross-framework advisory",
-          "control_name": "CISA Snowflake breach advisory - IdP-to-cloud chained-compromise"
+          "control_name": "2024 Snowflake customer account intrusions (CISA alert of June 3, 2024; Mandiant UNC5537 report)"
         },
         {
           "id": "Decryptor-Availability-Pre-Decision",
@@ -1230570,7 +1230683,7 @@
         {
           "id": "EU-Sanctions-Reg-2014-833-Cyber",
           "framework": "EU",
-          "control_name": "EU Council Regulation 2014/833 — Cyber Sanctions screening on ransomware payment posture"
+          "control_name": "Council Regulation (EU) 2019/796 (cyber sanctions) screening on ransomware payment posture"
         },
         {
           "id": "FedRAMP-IL5-IAM-Federated",
@@ -1235609,8 +1235722,10 @@
         "T1550",
         "T1552.005",
         "T1556",
+        "T1556.006",
         "T1556.007",
         "T1557",
+        "T1566.004",
         "T1567",
         "T1580",
         "T1606",
@@ -1235648,9 +1235763,9 @@
           "control_name": "CSP-native posture-tool baseline (cross-provider gap class)"
         },
         {
-          "id": "CISA-Snowflake-AA24-IdP-Cloud",
+          "id": "CISA-Snowflake-2024-Stolen-Credentials",
           "framework": "CISA (US) - Cross-framework advisory",
-          "control_name": "CISA Snowflake breach advisory - IdP-to-cloud chained-compromise"
+          "control_name": "2024 Snowflake customer account intrusions (CISA alert of June 3, 2024; Mandiant UNC5537 report)"
         },
         {
           "id": "DORA-Art-19-IdP-4h",
@@ -1237860,6 +1237975,7 @@
         }
       ],
       "attack_refs": [
+        "T1047",
         "T1059",
         "T1071",
         "T1071.004",
@@ -1237923,7 +1238039,7 @@
         {
           "id": "FCC-Cyber-Incident-Notification-2024",
           "framework": "FCC",
-          "control_name": "FCC Cyber Incident Notification (4 business days)"
+          "control_name": "FCC CPNI Breach Notification (7 business days)"
         },
         {
           "id": "GSMA-NESAS-Deployment",
@@ -1240143,6 +1240259,7 @@
         "T0883",
         "T1068",
         "T1078",
+        "T1133",
         "T1190",
         "T1692.001"
       ],

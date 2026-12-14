@@ -25,6 +25,7 @@ atlas_refs: []
 attack_refs:
   - T1692.001
   - T0883
+  - T1133
   - T1190
   - T1078
 framework_gaps:
@@ -147,7 +148,7 @@ Energy-sector TTPs span ATT&CK for ICS, ATT&CK Enterprise (for the IT side of th
 |---|---|---|---|---|---|---|---|---|---|
 | Engineering / HMI Linux host hit by Copy Fail (CVE-2026-31431) | 7.8 | 100 | Yes (2026-05-01, due 2026-05-15) | Yes — 732-byte script | Yes | Confirmed | Yes | No (live patches cover some distributions' kernels only; the entry takes zero live-patch credit); rare in energy brownfield | Partial — auditd / eBPF if deployable |
 | Engineering / HMI Windows host LPE (Print Spooler / win32k family) | varies | varies | Several entries KEV-listed | Yes | Mixed | Confirmed | Yes for in-support; out-of-support engineering hosts exposed permanently | Hotpatch on supported builds only | EDR if OT-deployable; many OT EDR carve-outs |
-| Unitronics Vision-series PLC (CyberAv3ngers pattern) | varies — vendor advisories | high RWEP where internet-exposed | Yes: CVE-2023-6448, KEV-listed 2023-12-11; see CISA ICSA-23-348-15 and joint advisory AA23-335A | Yes — public PoCs since late 2023 | Mixed | Confirmed against US water utilities and victims in other countries (AA23-335A) | Yes | No | ICS-aware IDS signatures available (Claroty CTD, Nozomi Guardian, Dragos, Tenable OT) |
+| Unitronics Vision-series PLC, default password CVE-2023-6448 (CyberAv3ngers pattern) | 9.8 | 69 | Yes (2023-12-11); see CISA ICSA-23-348-15 and joint advisory AA23-335A | Yes — public PoCs since late 2023 | No | Confirmed against US water utilities and victims in other countries (AA23-335A) | Yes | No | ICS-aware IDS signatures available (Claroty CTD, Nozomi Guardian, Dragos, Tenable OT) |
 | Vendor-side energy-OT CVEs (Siemens SIPROTEC / SCALANCE, Rockwell ControlLogix / FactoryTalk, Schneider Electric Modicon / EcoStruxure, ABB RTU / SDM, GE Vernova Multilin / Mark VIe, Hitachi Energy MicroSCADA / RTU500, AVEVA / OSIsoft PI System) | varies | varies | Multiple KEV listings 2024–2026 | Mixed — vendor disclosure cadence | Increasing AI-assisted RE (2025 trend) | Targeted by Sandworm-aligned and Volt Typhoon-aligned actors | Vendor-dependent; typical install lag 1–5 years | No — firmware updates require change windows | ICS-aware IDS signature lag varies |
 | IEC 60870-5-104 / IEC 61850 protocol abuse (Industroyer / Industroyer2 class) | n/a — design-level | risk-modeled | n/a | Demonstrated in attributed campaigns | n/a | Confirmed (Ukraine grid, 2016 and 2022) | Mitigation only (IEC 62351 retrofit; conduit segmentation) | n/a | ICS-aware IDS with energy protocol decoders detects unusual control-block patterns; signatures for Industroyer2 are widely deployed |
 | DER inverter firmware / smart-inverter setpoint manipulation | emerging research; limited public CVEs | risk-modeled | n/a | Demonstrated in academic research | Mixed | Suspected in 2025 advanced campaigns; attribution incomplete | Vendor-dependent | No | Aggregator-side telemetry analytics; D3-NTA at DER aggregator boundary |

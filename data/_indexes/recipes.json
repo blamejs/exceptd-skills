@@ -23,7 +23,7 @@
         },
         {
           "skill": "ai-c2-detection",
-          "why": "Detection coverage for AI-as-C2 (PROMPTFLUX / SesameOp / AI-API egress) before testing."
+          "why": "Detection coverage for AI-as-C2 (SesameOp / AI-API egress) before testing."
         },
         {
           "skill": "mcp-agent-trust",

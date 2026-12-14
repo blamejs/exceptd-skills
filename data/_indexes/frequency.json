@@ -1375,7 +1375,7 @@
           "cloud-iam-incident"
         ]
       },
-      "CISA-Snowflake-AA24-IdP-Cloud": {
+      "CISA-Snowflake-2024-Stolen-Credentials": {
         "count": 1,
         "skills": [
           "cloud-iam-incident"
@@ -1690,13 +1690,14 @@
         ]
       },
       "T1059": {
-        "count": 6,
+        "count": 7,
         "skills": [
           "ai-attack-surface",
           "attack-surface-pentest",
           "decompression-dos",
           "mcp-agent-trust",
           "ransomware-response",
+          "sector-telecom",
           "webapp-security"
         ]
       },
@@ -1755,9 +1756,11 @@
         ]
       },
       "T1133": {
-        "count": 1,
+        "count": 3,
         "skills": [
-          "attack-surface-pentest"
+          "attack-surface-pentest",
+          "sector-energy",
+          "sector-telecom"
         ]
       },
       "T1078": {
@@ -1816,8 +1819,9 @@
         ]
       },
       "T1195.002": {
-        "count": 2,
+        "count": 3,
         "skills": [
+          "sector-federal-government",
           "self-update-integrity",
           "supply-chain-integrity"
         ]
@@ -1870,6 +1874,12 @@
           "incident-response-playbook",
           "ransomware-response",
           "sector-financial"
+        ]
+      },
+      "T1047": {
+        "count": 1,
+        "skills": [
+          "sector-telecom"
         ]
       },
       "T1098": {
@@ -1939,6 +1949,20 @@
         "count": 1,
         "skills": [
           "cloud-iam-incident"
+        ]
+      },
+      "T1556.006": {
+        "count": 2,
+        "skills": [
+          "cloud-iam-incident",
+          "idp-incident-response"
+        ]
+      },
+      "T1566.004": {
+        "count": 2,
+        "skills": [
+          "cloud-iam-incident",
+          "idp-incident-response"
         ]
       },
       "T1580": {
@@ -2950,6 +2974,19 @@
         ]
       },
       {
+        "id": "T1059",
+        "count": 7,
+        "skills": [
+          "ai-attack-surface",
+          "attack-surface-pentest",
+          "decompression-dos",
+          "mcp-agent-trust",
+          "ransomware-response",
+          "sector-telecom",
+          "webapp-security"
+        ]
+      },
+      {
         "id": "T1567",
         "count": 7,
         "skills": [
@@ -2960,18 +2997,6 @@
           "ransomware-response",
           "sector-financial",
           "sector-healthcare"
-        ]
-      },
-      {
-        "id": "T1059",
-        "count": 6,
-        "skills": [
-          "ai-attack-surface",
-          "attack-surface-pentest",
-          "decompression-dos",
-          "mcp-agent-trust",
-          "ransomware-response",
-          "webapp-security"
         ]
       },
       {
@@ -3015,21 +3040,21 @@
         ]
       },
       {
-        "id": "T1486",
+        "id": "T1133",
         "count": 3,
         "skills": [
-          "incident-response-playbook",
-          "ransomware-response",
-          "sector-financial"
+          "attack-surface-pentest",
+          "sector-energy",
+          "sector-telecom"
         ]
       },
       {
-        "id": "T1565.001",
+        "id": "T1195.002",
         "count": 3,
         "skills": [
-          "audit-log-integrity",
-          "log-injection-telemetry",
-          "privacy-consent-ops"
+          "sector-federal-government",
+          "self-update-integrity",
+          "supply-chain-integrity"
         ]
       }
     ],
@@ -3184,7 +3209,7 @@
       "AU-ISM-1685-IdP",
       "AU-ISM-1815",
       "AWS-Security-Hub-Coverage-Gap",
-      "CISA-Snowflake-AA24-IdP-Cloud",
+      "CISA-Snowflake-2024-Stolen-Credentials",
       "CWE-Top-25-2024-meta",
       "CycloneDX-v1.6-SBOM",
       "DORA-Art-19-IdP-4h",
@@ -3226,12 +3251,12 @@
     ],
     "attack_refs": [
       "T1036",
+      "T1047",
       "T1071.003",
       "T1071.004",
       "T1098",
       "T1102",
       "T1110",
-      "T1133",
       "T1505",
       "T1538",
       "T1548.001",

@@ -3,8 +3,8 @@
     "schema_version": "1.0.0",
     "tokenizer_note": "Character-density approximation: 1 token ≈ 4 chars. This is the canonical rule-of-thumb for OpenAI tokenizers on English+technical text. Claude's tokenizer is typically more efficient on prose; treat this as an upper-bound budget for both. Consumers with stricter precision needs should re-tokenize with their own tokenizer.",
     "approx_chars_per_token": 4,
-    "total_chars": 1779868,
-    "total_approx_tokens": 444973,
+    "total_chars": 1801846,
+    "total_approx_tokens": 450468,
     "skill_count": 51
   },
   "skills": {
@@ -70,36 +70,36 @@
     },
     "ai-attack-surface": {
       "path": "skills/ai-attack-surface/skill.md",
-      "bytes": 29808,
-      "chars": 29742,
-      "lines": 337,
-      "approx_tokens": 7436,
+      "bytes": 32426,
+      "chars": 32364,
+      "lines": 341,
+      "approx_tokens": 8091,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
-          "bytes": 7887,
-          "chars": 7857,
-          "approx_tokens": 1964
+          "bytes": 9638,
+          "chars": 9612,
+          "approx_tokens": 2403
         },
         "framework-lag-declaration": {
-          "bytes": 6512,
-          "chars": 6504,
-          "approx_tokens": 1626
+          "bytes": 6590,
+          "chars": 6582,
+          "approx_tokens": 1646
         },
         "ttp-mapping": {
-          "bytes": 2122,
-          "chars": 2122,
-          "approx_tokens": 531
+          "bytes": 2187,
+          "chars": 2187,
+          "approx_tokens": 547
         },
         "exploit-availability-matrix": {
-          "bytes": 626,
-          "chars": 624,
-          "approx_tokens": 156
+          "bytes": 920,
+          "chars": 918,
+          "approx_tokens": 230
         },
         "analysis-procedure": {
-          "bytes": 3327,
-          "chars": 3327,
-          "approx_tokens": 832
+          "bytes": 3623,
+          "chars": 3623,
+          "approx_tokens": 906
         },
         "output-format": {
           "bytes": 1690,
@@ -107,29 +107,29 @@
           "approx_tokens": 422
         },
         "defensive-countermeasure-mapping": {
-          "bytes": 3739,
-          "chars": 3731,
-          "approx_tokens": 933
+          "bytes": 3862,
+          "chars": 3854,
+          "approx_tokens": 964
         },
         "compliance-theater-check": {
-          "bytes": 1086,
-          "chars": 1086,
-          "approx_tokens": 272
+          "bytes": 1097,
+          "chars": 1097,
+          "approx_tokens": 274
         }
       }
     },
     "mcp-agent-trust": {
       "path": "skills/mcp-agent-trust/skill.md",
-      "bytes": 32663,
-      "chars": 32573,
-      "lines": 381,
-      "approx_tokens": 8143,
+      "bytes": 33115,
+      "chars": 33035,
+      "lines": 383,
+      "approx_tokens": 8259,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
-          "bytes": 5252,
-          "chars": 5240,
-          "approx_tokens": 1310
+          "bytes": 5269,
+          "chars": 5261,
+          "approx_tokens": 1315
         },
         "framework-lag-declaration": {
           "bytes": 7555,
@@ -137,19 +137,19 @@
           "approx_tokens": 1885
         },
         "ttp-mapping": {
-          "bytes": 1238,
-          "chars": 1236,
-          "approx_tokens": 309
+          "bytes": 1302,
+          "chars": 1300,
+          "approx_tokens": 325
         },
         "exploit-availability-matrix": {
-          "bytes": 2935,
-          "chars": 2907,
-          "approx_tokens": 727
+          "bytes": 2985,
+          "chars": 2961,
+          "approx_tokens": 740
         },
         "analysis-procedure": {
-          "bytes": 4413,
-          "chars": 4409,
-          "approx_tokens": 1102
+          "bytes": 4508,
+          "chars": 4504,
+          "approx_tokens": 1126
         },
         "output-format": {
           "bytes": 1537,
@@ -162,9 +162,9 @@
           "approx_tokens": 641
         },
         "defensive-countermeasure-mapping": {
-          "bytes": 4573,
-          "chars": 4567,
-          "approx_tokens": 1142
+          "bytes": 4790,
+          "chars": 4786,
+          "approx_tokens": 1197
         },
         "compliance-theater-check": {
           "bytes": 513,
@@ -175,10 +175,10 @@
     },
     "framework-gap-analysis": {
       "path": "skills/framework-gap-analysis/skill.md",
-      "bytes": 32913,
-      "chars": 32813,
-      "lines": 409,
-      "approx_tokens": 8203,
+      "bytes": 33653,
+      "chars": 33553,
+      "lines": 410,
+      "approx_tokens": 8388,
       "approx_chars_per_token": 4,
       "sections": {
         "frontmatter-scope": {
@@ -187,9 +187,9 @@
           "approx_tokens": 151
         },
         "threat-context": {
-          "bytes": 1816,
-          "chars": 1804,
-          "approx_tokens": 451
+          "bytes": 2004,
+          "chars": 1992,
+          "approx_tokens": 498
         },
         "framework-lag-declaration": {
           "bytes": 3350,
@@ -207,9 +207,9 @@
           "approx_tokens": 418
         },
         "built-in-gap-catalog": {
-          "bytes": 10754,
-          "chars": 10722,
-          "approx_tokens": 2681
+          "bytes": 11243,
+          "chars": 11211,
+          "approx_tokens": 2803
         },
         "analysis-procedure": {
           "bytes": 1718,
@@ -227,9 +227,9 @@
           "approx_tokens": 484
         },
         "compliance-theater-check": {
-          "bytes": 2472,
-          "chars": 2472,
-          "approx_tokens": 618
+          "bytes": 2535,
+          "chars": 2535,
+          "approx_tokens": 634
         },
         "defensive-countermeasure-mapping": {
           "bytes": 4509,
@@ -240,10 +240,10 @@
     },
     "compliance-theater": {
       "path": "skills/compliance-theater/skill.md",
-      "bytes": 38958,
-      "chars": 38874,
-      "lines": 409,
-      "approx_tokens": 9719,
+      "bytes": 39531,
+      "chars": 39447,
+      "lines": 411,
+      "approx_tokens": 9862,
       "approx_chars_per_token": 4,
       "sections": {
         "frontmatter-scope": {
@@ -252,14 +252,14 @@
           "approx_tokens": 216
         },
         "threat-context": {
-          "bytes": 1994,
-          "chars": 1988,
-          "approx_tokens": 497
+          "bytes": 2205,
+          "chars": 2199,
+          "approx_tokens": 550
         },
         "framework-lag-declaration": {
-          "bytes": 8102,
-          "chars": 8096,
-          "approx_tokens": 2024
+          "bytes": 8193,
+          "chars": 8187,
+          "approx_tokens": 2047
         },
         "ttp-mapping": {
           "bytes": 2178,
@@ -267,14 +267,14 @@
           "approx_tokens": 541
         },
         "exploit-availability-matrix": {
-          "bytes": 2142,
-          "chars": 2142,
-          "approx_tokens": 536
+          "bytes": 2204,
+          "chars": 2204,
+          "approx_tokens": 551
         },
         "theater-pattern-library": {
-          "bytes": 12954,
-          "chars": 12938,
-          "approx_tokens": 3235
+          "bytes": 13163,
+          "chars": 13147,
+          "approx_tokens": 3287
         },
         "analysis-procedure": {
           "bytes": 943,
@@ -300,10 +300,10 @@
     },
     "exploit-scoring": {
       "path": "skills/exploit-scoring/skill.md",
-      "bytes": 30549,
-      "chars": 30377,
+      "bytes": 30933,
+      "chars": 30761,
       "lines": 393,
-      "approx_tokens": 7594,
+      "approx_tokens": 7690,
       "approx_chars_per_token": 4,
       "sections": {
         "frontmatter-scope": {
@@ -312,9 +312,9 @@
           "approx_tokens": 154
         },
         "threat-context": {
-          "bytes": 2217,
-          "chars": 2207,
-          "approx_tokens": 552
+          "bytes": 2507,
+          "chars": 2497,
+          "approx_tokens": 624
         },
         "framework-lag-declaration": {
           "bytes": 3517,
@@ -327,9 +327,9 @@
           "approx_tokens": 298
         },
         "exploit-availability-matrix": {
-          "bytes": 1815,
-          "chars": 1811,
-          "approx_tokens": 453
+          "bytes": 1798,
+          "chars": 1794,
+          "approx_tokens": 449
         },
         "rwep-formula": {
           "bytes": 2867,
@@ -337,14 +337,14 @@
           "approx_tokens": 714
         },
         "pre-calculated-rwep-scores": {
-          "bytes": 5999,
-          "chars": 5968,
-          "approx_tokens": 1492
+          "bytes": 6079,
+          "chars": 6048,
+          "approx_tokens": 1512
         },
         "rwep-vs-cvss-delta-analysis": {
-          "bytes": 1511,
-          "chars": 1493,
-          "approx_tokens": 373
+          "bytes": 1501,
+          "chars": 1483,
+          "approx_tokens": 371
         },
         "analysis-procedure": {
           "bytes": 1820,
@@ -362,24 +362,24 @@
           "approx_tokens": 507
         },
         "defensive-countermeasure-mapping": {
-          "bytes": 4181,
-          "chars": 4141,
-          "approx_tokens": 1035
+          "bytes": 4222,
+          "chars": 4182,
+          "approx_tokens": 1046
         }
       }
     },
     "rag-pipeline-security": {
       "path": "skills/rag-pipeline-security/skill.md",
-      "bytes": 31943,
-      "chars": 31770,
+      "bytes": 32175,
+      "chars": 32002,
       "lines": 332,
-      "approx_tokens": 7943,
+      "approx_tokens": 8001,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
-          "bytes": 1236,
-          "chars": 1218,
-          "approx_tokens": 305
+          "bytes": 1486,
+          "chars": 1468,
+          "approx_tokens": 367
         },
         "attack-class-1-embedding-manipulation-for-data-exfiltration": {
           "bytes": 1641,
@@ -417,9 +417,9 @@
           "approx_tokens": 918
         },
         "exploit-availability-matrix": {
-          "bytes": 5357,
-          "chars": 5311,
-          "approx_tokens": 1328
+          "bytes": 5339,
+          "chars": 5293,
+          "approx_tokens": 1323
         },
         "analysis-procedure": {
           "bytes": 1720,
@@ -450,61 +450,61 @@
     },
     "ai-c2-detection": {
       "path": "skills/ai-c2-detection/skill.md",
-      "bytes": 39522,
-      "chars": 39384,
-      "lines": 485,
-      "approx_tokens": 9846,
+      "bytes": 44126,
+      "chars": 44014,
+      "lines": 514,
+      "approx_tokens": 11004,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
-          "bytes": 5202,
-          "chars": 5194,
-          "approx_tokens": 1299
+          "bytes": 6605,
+          "chars": 6603,
+          "approx_tokens": 1651
         },
         "framework-lag-declaration": {
-          "bytes": 4719,
-          "chars": 4713,
-          "approx_tokens": 1178
+          "bytes": 4848,
+          "chars": 4842,
+          "approx_tokens": 1211
         },
         "detection-architecture": {
-          "bytes": 2619,
-          "chars": 2609,
-          "approx_tokens": 652
+          "bytes": 3098,
+          "chars": 3084,
+          "approx_tokens": 771
         },
         "incident-response-playbook-ai-c2": {
-          "bytes": 2361,
-          "chars": 2353,
-          "approx_tokens": 588
+          "bytes": 2586,
+          "chars": 2578,
+          "approx_tokens": 645
         },
         "detection-rules": {
-          "bytes": 1200,
-          "chars": 1194,
-          "approx_tokens": 299
+          "bytes": 1804,
+          "chars": 1798,
+          "approx_tokens": 450
         },
         "ttp-mapping": {
-          "bytes": 3078,
-          "chars": 3064,
-          "approx_tokens": 766
+          "bytes": 3313,
+          "chars": 3299,
+          "approx_tokens": 825
         },
         "exploit-availability-matrix": {
-          "bytes": 5376,
-          "chars": 5338,
-          "approx_tokens": 1335
+          "bytes": 5703,
+          "chars": 5669,
+          "approx_tokens": 1417
         },
         "analysis-procedure": {
-          "bytes": 4084,
-          "chars": 4070,
-          "approx_tokens": 1018
+          "bytes": 4713,
+          "chars": 4705,
+          "approx_tokens": 1176
         },
         "defensive-countermeasure-mapping": {
-          "bytes": 4058,
-          "chars": 4048,
-          "approx_tokens": 1012
+          "bytes": 4208,
+          "chars": 4206,
+          "approx_tokens": 1052
         },
         "compliance-theater-check": {
-          "bytes": 1390,
-          "chars": 1382,
-          "approx_tokens": 346
+          "bytes": 1814,
+          "chars": 1810,
+          "approx_tokens": 453
         },
         "output-format": {
           "bytes": 1493,
@@ -512,9 +512,9 @@
           "approx_tokens": 373
         },
         "hand-off": {
-          "bytes": 2963,
-          "chars": 2951,
-          "approx_tokens": 738
+          "bytes": 2931,
+          "chars": 2919,
+          "approx_tokens": 730
         }
       }
     },
@@ -580,10 +580,10 @@
     },
     "threat-model-currency": {
       "path": "skills/threat-model-currency/skill.md",
-      "bytes": 33690,
-      "chars": 33520,
-      "lines": 447,
-      "approx_tokens": 8380,
+      "bytes": 34846,
+      "chars": 34678,
+      "lines": 448,
+      "approx_tokens": 8670,
       "approx_chars_per_token": 4,
       "sections": {
         "frontmatter-scope": {
@@ -597,14 +597,14 @@
           "approx_tokens": 135
         },
         "the-14-threat-class-checklist": {
-          "bytes": 11193,
-          "chars": 11183,
-          "approx_tokens": 2796
+          "bytes": 12186,
+          "chars": 12178,
+          "approx_tokens": 3045
         },
         "threat-context": {
-          "bytes": 1831,
-          "chars": 1827,
-          "approx_tokens": 457
+          "bytes": 1915,
+          "chars": 1911,
+          "approx_tokens": 478
         },
         "framework-lag-declaration": {
           "bytes": 2685,
@@ -612,9 +612,9 @@
           "approx_tokens": 670
         },
         "ttp-mapping": {
-          "bytes": 3018,
-          "chars": 2986,
-          "approx_tokens": 747
+          "bytes": 3053,
+          "chars": 3021,
+          "approx_tokens": 755
         },
         "exploit-availability-matrix": {
           "bytes": 2746,
@@ -632,19 +632,19 @@
           "approx_tokens": 130
         },
         "analysis-procedure": {
-          "bytes": 930,
-          "chars": 930,
-          "approx_tokens": 233
+          "bytes": 957,
+          "chars": 957,
+          "approx_tokens": 239
         },
         "output-format": {
-          "bytes": 1990,
-          "chars": 1988,
-          "approx_tokens": 497
+          "bytes": 2000,
+          "chars": 1998,
+          "approx_tokens": 500
         },
         "defensive-countermeasure-mapping": {
-          "bytes": 5007,
-          "chars": 4939,
-          "approx_tokens": 1235
+          "bytes": 5014,
+          "chars": 4946,
+          "approx_tokens": 1237
         }
       }
     },
@@ -720,10 +720,10 @@
     },
     "zeroday-gap-learn": {
       "path": "skills/zeroday-gap-learn/skill.md",
-      "bytes": 42975,
-      "chars": 42791,
-      "lines": 476,
-      "approx_tokens": 10698,
+      "bytes": 43966,
+      "chars": 43788,
+      "lines": 479,
+      "approx_tokens": 10947,
       "approx_chars_per_token": 4,
       "sections": {
         "frontmatter-scope": {
@@ -732,9 +732,9 @@
           "approx_tokens": 135
         },
         "threat-context": {
-          "bytes": 1864,
-          "chars": 1856,
-          "approx_tokens": 464
+          "bytes": 2169,
+          "chars": 2161,
+          "approx_tokens": 540
         },
         "framework-lag-declaration": {
           "bytes": 2545,
@@ -747,8 +747,8 @@
           "approx_tokens": 294
         },
         "exploit-availability-matrix": {
-          "bytes": 2743,
-          "chars": 2721,
+          "bytes": 2739,
+          "chars": 2719,
           "approx_tokens": 680
         },
         "the-learning-loop": {
@@ -757,9 +757,9 @@
           "approx_tokens": 343
         },
         "pre-run-lessons-encoded-from-documented-zero-days": {
-          "bytes": 21470,
-          "chars": 21430,
-          "approx_tokens": 5358
+          "bytes": 22160,
+          "chars": 22124,
+          "approx_tokens": 5531
         },
         "analysis-procedure": {
           "bytes": 2124,
@@ -945,10 +945,10 @@
     },
     "security-maturity-tiers": {
       "path": "skills/security-maturity-tiers/skill.md",
-      "bytes": 38460,
-      "chars": 38266,
+      "bytes": 38689,
+      "chars": 38495,
       "lines": 539,
-      "approx_tokens": 9567,
+      "approx_tokens": 9624,
       "approx_chars_per_token": 4,
       "sections": {
         "frontmatter-scope": {
@@ -972,9 +972,9 @@
           "approx_tokens": 1180
         },
         "domain-ai-attack-surface": {
-          "bytes": 3426,
-          "chars": 3396,
-          "approx_tokens": 849
+          "bytes": 3499,
+          "chars": 3469,
+          "approx_tokens": 867
         },
         "domain-cryptography-pqc": {
           "bytes": 2257,
@@ -1007,14 +1007,14 @@
           "approx_tokens": 161
         },
         "threat-context": {
-          "bytes": 2243,
-          "chars": 2237,
-          "approx_tokens": 559
+          "bytes": 2323,
+          "chars": 2317,
+          "approx_tokens": 579
         },
         "framework-lag-declaration": {
-          "bytes": 4869,
-          "chars": 4847,
-          "approx_tokens": 1212
+          "bytes": 4909,
+          "chars": 4887,
+          "approx_tokens": 1222
         },
         "ttp-mapping": {
           "bytes": 2497,
@@ -1027,18 +1027,18 @@
           "approx_tokens": 1055
         },
         "exploit-availability-matrix": {
-          "bytes": 3077,
-          "chars": 3077,
-          "approx_tokens": 769
+          "bytes": 3113,
+          "chars": 3113,
+          "approx_tokens": 778
         }
       }
     },
     "researcher": {
       "path": "skills/researcher/skill.md",
-      "bytes": 33865,
-      "chars": 33685,
+      "bytes": 34070,
+      "chars": 33890,
       "lines": 342,
-      "approx_tokens": 8421,
+      "approx_tokens": 8473,
       "approx_chars_per_token": 4,
       "sections": {
         "frontmatter-scope": {
@@ -1047,9 +1047,9 @@
           "approx_tokens": 134
         },
         "threat-context": {
-          "bytes": 3210,
-          "chars": 3202,
-          "approx_tokens": 801
+          "bytes": 3397,
+          "chars": 3389,
+          "approx_tokens": 847
         },
         "framework-lag-declaration": {
           "bytes": 2413,
@@ -1067,9 +1067,9 @@
           "approx_tokens": 379
         },
         "analysis-procedure": {
-          "bytes": 14855,
-          "chars": 14719,
-          "approx_tokens": 3680
+          "bytes": 14873,
+          "chars": 14737,
+          "approx_tokens": 3684
         },
         "output-format": {
           "bytes": 3175,
@@ -1090,16 +1090,16 @@
     },
     "attack-surface-pentest": {
       "path": "skills/attack-surface-pentest/skill.md",
-      "bytes": 33309,
-      "chars": 33172,
+      "bytes": 34118,
+      "chars": 33981,
       "lines": 393,
-      "approx_tokens": 8293,
+      "approx_tokens": 8495,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
-          "bytes": 4701,
-          "chars": 4687,
-          "approx_tokens": 1172
+          "bytes": 5085,
+          "chars": 5071,
+          "approx_tokens": 1268
         },
         "framework-lag-declaration": {
           "bytes": 4545,
@@ -1112,14 +1112,14 @@
           "approx_tokens": 545
         },
         "exploit-availability-matrix": {
-          "bytes": 2591,
-          "chars": 2575,
-          "approx_tokens": 644
+          "bytes": 2698,
+          "chars": 2682,
+          "approx_tokens": 671
         },
         "analysis-procedure": {
-          "bytes": 9655,
-          "chars": 9605,
-          "approx_tokens": 2401
+          "bytes": 9925,
+          "chars": 9875,
+          "approx_tokens": 2469
         },
         "output-format": {
           "bytes": 3996,
@@ -1132,9 +1132,9 @@
           "approx_tokens": 576
         },
         "defensive-countermeasure-mapping": {
-          "bytes": 1545,
-          "chars": 1545,
-          "approx_tokens": 386
+          "bytes": 1593,
+          "chars": 1593,
+          "approx_tokens": 398
         }
       }
     },
@@ -1190,16 +1190,16 @@
     },
     "dlp-gap-analysis": {
       "path": "skills/dlp-gap-analysis/skill.md",
-      "bytes": 42753,
-      "chars": 42488,
+      "bytes": 42989,
+      "chars": 42730,
       "lines": 347,
-      "approx_tokens": 10622,
+      "approx_tokens": 10683,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
-          "bytes": 2360,
-          "chars": 2350,
-          "approx_tokens": 588
+          "bytes": 2524,
+          "chars": 2516,
+          "approx_tokens": 629
         },
         "framework-lag-declaration": {
           "bytes": 10580,
@@ -1207,14 +1207,14 @@
           "approx_tokens": 2637
         },
         "ttp-mapping": {
-          "bytes": 3623,
-          "chars": 3609,
-          "approx_tokens": 902
+          "bytes": 3750,
+          "chars": 3738,
+          "approx_tokens": 935
         },
         "exploit-availability-matrix": {
-          "bytes": 5762,
-          "chars": 5731,
-          "approx_tokens": 1433
+          "bytes": 5707,
+          "chars": 5678,
+          "approx_tokens": 1420
         },
         "analysis-procedure": {
           "bytes": 8562,
@@ -1240,16 +1240,16 @@
     },
     "supply-chain-integrity": {
       "path": "skills/supply-chain-integrity/skill.md",
-      "bytes": 42761,
-      "chars": 42617,
+      "bytes": 43039,
+      "chars": 42905,
       "lines": 331,
-      "approx_tokens": 10654,
+      "approx_tokens": 10726,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
-          "bytes": 7033,
-          "chars": 7011,
-          "approx_tokens": 1753
+          "bytes": 7302,
+          "chars": 7284,
+          "approx_tokens": 1821
         },
         "framework-lag-declaration": {
           "bytes": 10480,
@@ -1257,14 +1257,14 @@
           "approx_tokens": 2616
         },
         "ttp-mapping": {
-          "bytes": 3133,
-          "chars": 3121,
-          "approx_tokens": 780
+          "bytes": 3096,
+          "chars": 3086,
+          "approx_tokens": 772
         },
         "exploit-availability-matrix": {
-          "bytes": 4473,
-          "chars": 4415,
-          "approx_tokens": 1104
+          "bytes": 4519,
+          "chars": 4465,
+          "approx_tokens": 1116
         },
         "analysis-procedure": {
           "bytes": 7456,
@@ -1290,10 +1290,10 @@
     },
     "defensive-countermeasure-mapping": {
       "path": "skills/defensive-countermeasure-mapping/skill.md",
-      "bytes": 34246,
-      "chars": 34104,
+      "bytes": 34469,
+      "chars": 34327,
       "lines": 303,
-      "approx_tokens": 8526,
+      "approx_tokens": 8582,
       "approx_chars_per_token": 4,
       "sections": {
         "frontmatter-scope": {
@@ -1302,9 +1302,9 @@
           "approx_tokens": 158
         },
         "threat-context": {
-          "bytes": 3564,
-          "chars": 3554,
-          "approx_tokens": 889
+          "bytes": 3787,
+          "chars": 3777,
+          "approx_tokens": 944
         },
         "framework-lag-declaration": {
           "bytes": 4612,
@@ -1345,16 +1345,16 @@
     },
     "identity-assurance": {
       "path": "skills/identity-assurance/skill.md",
-      "bytes": 33605,
-      "chars": 33452,
+      "bytes": 33661,
+      "chars": 33508,
       "lines": 278,
-      "approx_tokens": 8363,
+      "approx_tokens": 8377,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
-          "bytes": 2649,
-          "chars": 2637,
-          "approx_tokens": 659
+          "bytes": 2705,
+          "chars": 2693,
+          "approx_tokens": 673
         },
         "framework-lag-declaration": {
           "bytes": 7282,
@@ -1400,16 +1400,16 @@
     },
     "ot-ics-security": {
       "path": "skills/ot-ics-security/skill.md",
-      "bytes": 37217,
-      "chars": 37019,
+      "bytes": 37729,
+      "chars": 37535,
       "lines": 344,
-      "approx_tokens": 9255,
+      "approx_tokens": 9384,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
-          "bytes": 3491,
-          "chars": 3477,
-          "approx_tokens": 869
+          "bytes": 4003,
+          "chars": 3993,
+          "approx_tokens": 998
         },
         "framework-lag-declaration": {
           "bytes": 4478,
@@ -1510,10 +1510,10 @@
     },
     "threat-modeling-methodology": {
       "path": "skills/threat-modeling-methodology/skill.md",
-      "bytes": 32317,
-      "chars": 32138,
+      "bytes": 32394,
+      "chars": 32215,
       "lines": 324,
-      "approx_tokens": 8035,
+      "approx_tokens": 8054,
       "approx_chars_per_token": 4,
       "sections": {
         "frontmatter-scope": {
@@ -1527,9 +1527,9 @@
           "approx_tokens": 171
         },
         "threat-context": {
-          "bytes": 4394,
-          "chars": 4377,
-          "approx_tokens": 1094
+          "bytes": 4471,
+          "chars": 4454,
+          "approx_tokens": 1114
         },
         "framework-lag-declaration": {
           "bytes": 4697,
@@ -1630,10 +1630,10 @@
     },
     "ai-risk-management": {
       "path": "skills/ai-risk-management/skill.md",
-      "bytes": 35697,
-      "chars": 35525,
+      "bytes": 36097,
+      "chars": 35925,
       "lines": 324,
-      "approx_tokens": 8881,
+      "approx_tokens": 8981,
       "approx_chars_per_token": 4,
       "sections": {
         "purpose": {
@@ -1642,9 +1642,9 @@
           "approx_tokens": 194
         },
         "threat-context": {
-          "bytes": 4261,
-          "chars": 4243,
-          "approx_tokens": 1061
+          "bytes": 4656,
+          "chars": 4638,
+          "approx_tokens": 1160
         },
         "framework-lag-declaration": {
           "bytes": 5352,
@@ -1652,9 +1652,9 @@
           "approx_tokens": 1330
         },
         "ttp-mapping": {
-          "bytes": 2605,
-          "chars": 2595,
-          "approx_tokens": 649
+          "bytes": 2610,
+          "chars": 2600,
+          "approx_tokens": 650
         },
         "exploit-availability-matrix": {
           "bytes": 2456,
@@ -1690,21 +1690,21 @@
     },
     "sector-healthcare": {
       "path": "skills/sector-healthcare/skill.md",
-      "bytes": 48036,
-      "chars": 47850,
+      "bytes": 48524,
+      "chars": 48346,
       "lines": 373,
-      "approx_tokens": 11963,
+      "approx_tokens": 12087,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
-          "bytes": 4224,
-          "chars": 4206,
-          "approx_tokens": 1052
+          "bytes": 4691,
+          "chars": 4679,
+          "approx_tokens": 1170
         },
         "framework-lag-declaration": {
-          "bytes": 9632,
-          "chars": 9611,
-          "approx_tokens": 2403
+          "bytes": 9678,
+          "chars": 9657,
+          "approx_tokens": 2414
         },
         "ttp-mapping": {
           "bytes": 5022,
@@ -1717,9 +1717,9 @@
           "approx_tokens": 832
         },
         "analysis-procedure": {
-          "bytes": 10552,
-          "chars": 10502,
-          "approx_tokens": 2626
+          "bytes": 10527,
+          "chars": 10479,
+          "approx_tokens": 2620
         },
         "output-format": {
           "bytes": 3543,
@@ -1745,16 +1745,16 @@
     },
     "sector-financial": {
       "path": "skills/sector-financial/skill.md",
-      "bytes": 50510,
-      "chars": 50347,
+      "bytes": 50979,
+      "chars": 50816,
       "lines": 404,
-      "approx_tokens": 12587,
+      "approx_tokens": 12704,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
-          "bytes": 7555,
-          "chars": 7528,
-          "approx_tokens": 1882
+          "bytes": 7951,
+          "chars": 7924,
+          "approx_tokens": 1981
         },
         "framework-lag-declaration": {
           "bytes": 8954,
@@ -1762,14 +1762,14 @@
           "approx_tokens": 2237
         },
         "ttp-mapping": {
-          "bytes": 4505,
-          "chars": 4481,
-          "approx_tokens": 1120
+          "bytes": 4560,
+          "chars": 4536,
+          "approx_tokens": 1134
         },
         "exploit-availability-matrix": {
-          "bytes": 2963,
-          "chars": 2945,
-          "approx_tokens": 736
+          "bytes": 2981,
+          "chars": 2963,
+          "approx_tokens": 741
         },
         "analysis-procedure": {
           "bytes": 8716,
@@ -1800,36 +1800,36 @@
     },
     "sector-federal-government": {
       "path": "skills/sector-federal-government/skill.md",
-      "bytes": 45269,
-      "chars": 45096,
-      "lines": 308,
-      "approx_tokens": 11274,
+      "bytes": 46089,
+      "chars": 45926,
+      "lines": 309,
+      "approx_tokens": 11482,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
-          "bytes": 5280,
-          "chars": 5275,
-          "approx_tokens": 1319
+          "bytes": 5521,
+          "chars": 5516,
+          "approx_tokens": 1379
         },
         "framework-lag-declaration": {
-          "bytes": 9492,
-          "chars": 9472,
-          "approx_tokens": 2368
+          "bytes": 9647,
+          "chars": 9627,
+          "approx_tokens": 2407
         },
         "ttp-mapping": {
-          "bytes": 2441,
-          "chars": 2437,
-          "approx_tokens": 609
+          "bytes": 2622,
+          "chars": 2620,
+          "approx_tokens": 655
         },
         "exploit-availability-matrix": {
-          "bytes": 6210,
-          "chars": 6130,
-          "approx_tokens": 1533
+          "bytes": 6356,
+          "chars": 6284,
+          "approx_tokens": 1571
         },
         "analysis-procedure": {
-          "bytes": 8040,
-          "chars": 8028,
-          "approx_tokens": 2007
+          "bytes": 8123,
+          "chars": 8111,
+          "approx_tokens": 2028
         },
         "output-format": {
           "bytes": 3205,
@@ -1855,36 +1855,36 @@
     },
     "sector-energy": {
       "path": "skills/sector-energy/skill.md",
-      "bytes": 54851,
-      "chars": 54641,
-      "lines": 412,
-      "approx_tokens": 13660,
+      "bytes": 56135,
+      "chars": 55931,
+      "lines": 413,
+      "approx_tokens": 13983,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
-          "bytes": 5383,
-          "chars": 5353,
-          "approx_tokens": 1338
+          "bytes": 6040,
+          "chars": 6012,
+          "approx_tokens": 1503
         },
         "framework-lag-declaration": {
-          "bytes": 8339,
-          "chars": 8321,
-          "approx_tokens": 2080
+          "bytes": 8514,
+          "chars": 8496,
+          "approx_tokens": 2124
         },
         "ttp-mapping": {
-          "bytes": 6394,
-          "chars": 6374,
-          "approx_tokens": 1594
+          "bytes": 6654,
+          "chars": 6634,
+          "approx_tokens": 1659
         },
         "exploit-availability-matrix": {
-          "bytes": 4071,
-          "chars": 4045,
-          "approx_tokens": 1011
+          "bytes": 4099,
+          "chars": 4077,
+          "approx_tokens": 1019
         },
         "analysis-procedure": {
-          "bytes": 10950,
-          "chars": 10906,
-          "approx_tokens": 2727
+          "bytes": 11123,
+          "chars": 11079,
+          "approx_tokens": 2770
         },
         "output-format": {
           "bytes": 3460,
@@ -1892,9 +1892,9 @@
           "approx_tokens": 864
         },
         "compliance-theater-check": {
-          "bytes": 4988,
-          "chars": 4970,
-          "approx_tokens": 1243
+          "bytes": 5039,
+          "chars": 5021,
+          "approx_tokens": 1255
         },
         "defensive-countermeasure-mapping": {
           "bytes": 4544,
@@ -1902,44 +1902,44 @@
           "approx_tokens": 1133
         },
         "hand-off": {
-          "bytes": 3373,
-          "chars": 3347,
-          "approx_tokens": 837
+          "bytes": 3357,
+          "chars": 3331,
+          "approx_tokens": 833
         }
       }
     },
     "sector-telecom": {
       "path": "skills/sector-telecom/skill.md",
-      "bytes": 20782,
-      "chars": 20696,
-      "lines": 258,
-      "approx_tokens": 5174,
+      "bytes": 22162,
+      "chars": 22088,
+      "lines": 261,
+      "approx_tokens": 5522,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
-          "bytes": 3188,
-          "chars": 3174,
-          "approx_tokens": 794
+          "bytes": 3987,
+          "chars": 3983,
+          "approx_tokens": 996
         },
         "framework-lag-declaration": {
-          "bytes": 2082,
-          "chars": 2080,
-          "approx_tokens": 520
+          "bytes": 2078,
+          "chars": 2076,
+          "approx_tokens": 519
         },
         "ttp-mapping": {
-          "bytes": 1434,
-          "chars": 1422,
-          "approx_tokens": 356
+          "bytes": 1517,
+          "chars": 1505,
+          "approx_tokens": 376
         },
         "exploit-availability-matrix": {
-          "bytes": 1194,
-          "chars": 1194,
-          "approx_tokens": 299
+          "bytes": 1407,
+          "chars": 1407,
+          "approx_tokens": 352
         },
         "analysis-procedure": {
-          "bytes": 5718,
-          "chars": 5676,
-          "approx_tokens": 1419
+          "bytes": 5970,
+          "chars": 5930,
+          "approx_tokens": 1483
         },
         "output-format": {
           "bytes": 1491,
@@ -2020,16 +2020,16 @@
     },
     "cloud-security": {
       "path": "skills/cloud-security/skill.md",
-      "bytes": 56634,
-      "chars": 56398,
+      "bytes": 56600,
+      "chars": 56366,
       "lines": 389,
-      "approx_tokens": 14100,
+      "approx_tokens": 14092,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
-          "bytes": 6359,
-          "chars": 6339,
-          "approx_tokens": 1585
+          "bytes": 6409,
+          "chars": 6389,
+          "approx_tokens": 1597
         },
         "framework-lag-declaration": {
           "bytes": 9060,
@@ -2042,9 +2042,9 @@
           "approx_tokens": 809
         },
         "exploit-availability-matrix": {
-          "bytes": 5212,
-          "chars": 5170,
-          "approx_tokens": 1293
+          "bytes": 5172,
+          "chars": 5132,
+          "approx_tokens": 1283
         },
         "analysis-procedure": {
           "bytes": 12895,
@@ -2057,9 +2057,9 @@
           "approx_tokens": 739
         },
         "compliance-theater-check": {
-          "bytes": 4221,
-          "chars": 4207,
-          "approx_tokens": 1052
+          "bytes": 4177,
+          "chars": 4163,
+          "approx_tokens": 1041
         },
         "defensive-countermeasure-mapping": {
           "bytes": 5174,
@@ -2075,10 +2075,10 @@
     },
     "container-runtime-security": {
       "path": "skills/container-runtime-security/skill.md",
-      "bytes": 50331,
-      "chars": 50171,
+      "bytes": 50328,
+      "chars": 50168,
       "lines": 385,
-      "approx_tokens": 12543,
+      "approx_tokens": 12542,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
@@ -2112,9 +2112,9 @@
           "approx_tokens": 915
         },
         "compliance-theater-check": {
-          "bytes": 3497,
-          "chars": 3487,
-          "approx_tokens": 872
+          "bytes": 3494,
+          "chars": 3484,
+          "approx_tokens": 871
         },
         "defensive-countermeasure-mapping": {
           "bytes": 5340,
@@ -2130,16 +2130,16 @@
     },
     "mlops-security": {
       "path": "skills/mlops-security/skill.md",
-      "bytes": 47028,
-      "chars": 46744,
+      "bytes": 46989,
+      "chars": 46711,
       "lines": 332,
-      "approx_tokens": 11686,
+      "approx_tokens": 11678,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
-          "bytes": 5831,
-          "chars": 5783,
-          "approx_tokens": 1446
+          "bytes": 5803,
+          "chars": 5755,
+          "approx_tokens": 1439
         },
         "framework-lag-declaration": {
           "bytes": 5771,
@@ -2147,14 +2147,14 @@
           "approx_tokens": 1439
         },
         "ttp-mapping": {
-          "bytes": 4453,
-          "chars": 4429,
-          "approx_tokens": 1107
+          "bytes": 4472,
+          "chars": 4448,
+          "approx_tokens": 1112
         },
         "exploit-availability-matrix": {
-          "bytes": 5555,
-          "chars": 5489,
-          "approx_tokens": 1372
+          "bytes": 5525,
+          "chars": 5465,
+          "approx_tokens": 1366
         },
         "analysis-procedure": {
           "bytes": 9073,
@@ -2185,16 +2185,16 @@
     },
     "incident-response-playbook": {
       "path": "skills/incident-response-playbook/skill.md",
-      "bytes": 62792,
-      "chars": 62546,
+      "bytes": 62847,
+      "chars": 62601,
       "lines": 548,
-      "approx_tokens": 15637,
+      "approx_tokens": 15650,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
-          "bytes": 4888,
-          "chars": 4872,
-          "approx_tokens": 1218
+          "bytes": 4895,
+          "chars": 4879,
+          "approx_tokens": 1220
         },
         "framework-lag-declaration": {
           "bytes": 10206,
@@ -2207,9 +2207,9 @@
           "approx_tokens": 1242
         },
         "exploit-availability-matrix": {
-          "bytes": 3811,
-          "chars": 3807,
-          "approx_tokens": 952
+          "bytes": 3859,
+          "chars": 3855,
+          "approx_tokens": 964
         },
         "analysis-procedure": {
           "bytes": 14410,
@@ -2240,21 +2240,21 @@
     },
     "ransomware-response": {
       "path": "skills/ransomware-response/skill.md",
-      "bytes": 48779,
-      "chars": 48597,
+      "bytes": 49252,
+      "chars": 49076,
       "lines": 369,
-      "approx_tokens": 12149,
+      "approx_tokens": 12269,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
-          "bytes": 5359,
-          "chars": 5353,
-          "approx_tokens": 1338
+          "bytes": 5806,
+          "chars": 5800,
+          "approx_tokens": 1450
         },
         "framework-lag-declaration": {
-          "bytes": 7224,
-          "chars": 7198,
-          "approx_tokens": 1800
+          "bytes": 7227,
+          "chars": 7203,
+          "approx_tokens": 1801
         },
         "ttp-mapping": {
           "bytes": 2253,
@@ -2262,9 +2262,9 @@
           "approx_tokens": 563
         },
         "exploit-availability-matrix": {
-          "bytes": 2592,
-          "chars": 2584,
-          "approx_tokens": 646
+          "bytes": 2594,
+          "chars": 2586,
+          "approx_tokens": 647
         },
         "analysis-procedure": {
           "bytes": 11557,
@@ -2277,9 +2277,9 @@
           "approx_tokens": 950
         },
         "compliance-theater-check": {
-          "bytes": 3787,
-          "chars": 3769,
-          "approx_tokens": 942
+          "bytes": 3752,
+          "chars": 3736,
+          "approx_tokens": 934
         },
         "defensive-countermeasure-mapping": {
           "bytes": 3580,
@@ -2295,16 +2295,16 @@
     },
     "email-security-anti-phishing": {
       "path": "skills/email-security-anti-phishing/skill.md",
-      "bytes": 29380,
-      "chars": 29266,
+      "bytes": 29583,
+      "chars": 29469,
       "lines": 221,
-      "approx_tokens": 7317,
+      "approx_tokens": 7367,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
-          "bytes": 4476,
-          "chars": 4460,
-          "approx_tokens": 1115
+          "bytes": 4564,
+          "chars": 4548,
+          "approx_tokens": 1137
         },
         "framework-lag-declaration": {
           "bytes": 4149,
@@ -2317,9 +2317,9 @@
           "approx_tokens": 520
         },
         "exploit-availability-matrix": {
-          "bytes": 1830,
-          "chars": 1828,
-          "approx_tokens": 457
+          "bytes": 1945,
+          "chars": 1943,
+          "approx_tokens": 486
         },
         "analysis-procedure": {
           "bytes": 7492,
@@ -2350,21 +2350,21 @@
     },
     "age-gates-child-safety": {
       "path": "skills/age-gates-child-safety/skill.md",
-      "bytes": 70289,
-      "chars": 69999,
+      "bytes": 70367,
+      "chars": 70079,
       "lines": 456,
-      "approx_tokens": 17500,
+      "approx_tokens": 17520,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
-          "bytes": 4804,
-          "chars": 4785,
-          "approx_tokens": 1196
+          "bytes": 4811,
+          "chars": 4792,
+          "approx_tokens": 1198
         },
         "framework-lag-declaration": {
-          "bytes": 15977,
-          "chars": 15916,
-          "approx_tokens": 3979
+          "bytes": 15996,
+          "chars": 15935,
+          "approx_tokens": 3984
         },
         "ttp-mapping": {
           "bytes": 3320,
@@ -2372,9 +2372,9 @@
           "approx_tokens": 827
         },
         "exploit-availability-matrix": {
-          "bytes": 8064,
-          "chars": 8033,
-          "approx_tokens": 2008
+          "bytes": 8112,
+          "chars": 8083,
+          "approx_tokens": 2021
         },
         "analysis-procedure": {
           "bytes": 14133,
@@ -2382,9 +2382,9 @@
           "approx_tokens": 3515
         },
         "output-format": {
-          "bytes": 5325,
-          "chars": 5313,
-          "approx_tokens": 1328
+          "bytes": 5327,
+          "chars": 5315,
+          "approx_tokens": 1329
         },
         "compliance-theater-check": {
           "bytes": 6084,
@@ -2405,36 +2405,36 @@
     },
     "cloud-iam-incident": {
       "path": "skills/cloud-iam-incident/skill.md",
-      "bytes": 44911,
-      "chars": 44755,
-      "lines": 416,
-      "approx_tokens": 11189,
+      "bytes": 45454,
+      "chars": 45302,
+      "lines": 419,
+      "approx_tokens": 11326,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
-          "bytes": 5792,
-          "chars": 5778,
-          "approx_tokens": 1445
+          "bytes": 5837,
+          "chars": 5827,
+          "approx_tokens": 1457
         },
         "framework-lag-declaration": {
-          "bytes": 6614,
-          "chars": 6582,
-          "approx_tokens": 1646
+          "bytes": 6611,
+          "chars": 6579,
+          "approx_tokens": 1645
         },
         "ttp-mapping": {
-          "bytes": 4538,
-          "chars": 4514,
-          "approx_tokens": 1129
+          "bytes": 5010,
+          "chars": 4986,
+          "approx_tokens": 1247
         },
         "exploit-availability-matrix": {
-          "bytes": 3396,
-          "chars": 3392,
-          "approx_tokens": 848
+          "bytes": 3373,
+          "chars": 3369,
+          "approx_tokens": 842
         },
         "analysis-procedure": {
-          "bytes": 7616,
-          "chars": 7592,
-          "approx_tokens": 1898
+          "bytes": 7612,
+          "chars": 7588,
+          "approx_tokens": 1897
         },
         "output-format": {
           "bytes": 2197,
@@ -2442,49 +2442,49 @@
           "approx_tokens": 548
         },
         "compliance-theater-check": {
-          "bytes": 4594,
-          "chars": 4578,
-          "approx_tokens": 1145
+          "bytes": 4571,
+          "chars": 4555,
+          "approx_tokens": 1139
         },
         "defensive-countermeasure-mapping": {
-          "bytes": 4210,
-          "chars": 4202,
-          "approx_tokens": 1051
+          "bytes": 4201,
+          "chars": 4193,
+          "approx_tokens": 1048
         },
         "hand-off": {
-          "bytes": 3173,
-          "chars": 3145,
-          "approx_tokens": 786
+          "bytes": 3223,
+          "chars": 3195,
+          "approx_tokens": 799
         }
       }
     },
     "idp-incident-response": {
       "path": "skills/idp-incident-response/skill.md",
-      "bytes": 46104,
-      "chars": 45978,
-      "lines": 350,
-      "approx_tokens": 11495,
+      "bytes": 47448,
+      "chars": 47340,
+      "lines": 352,
+      "approx_tokens": 11835,
       "approx_chars_per_token": 4,
       "sections": {
         "threat-context": {
-          "bytes": 5835,
-          "chars": 5815,
-          "approx_tokens": 1454
+          "bytes": 7035,
+          "chars": 7029,
+          "approx_tokens": 1757
         },
         "framework-lag-declaration": {
-          "bytes": 6700,
-          "chars": 6698,
-          "approx_tokens": 1675
+          "bytes": 6717,
+          "chars": 6715,
+          "approx_tokens": 1679
         },
         "ttp-mapping": {
-          "bytes": 4079,
+          "bytes": 4077,
           "chars": 4067,
           "approx_tokens": 1017
         },
         "exploit-availability-matrix": {
-          "bytes": 3676,
-          "chars": 3662,
-          "approx_tokens": 916
+          "bytes": 3696,
+          "chars": 3682,
+          "approx_tokens": 921
         },
         "analysis-procedure": {
           "bytes": 7047,
@@ -2497,9 +2497,9 @@
           "approx_tokens": 795
         },
         "compliance-theater-check": {
-          "bytes": 4459,
-          "chars": 4445,
-          "approx_tokens": 1111
+          "bytes": 4528,
+          "chars": 4514,
+          "approx_tokens": 1129
         },
         "defensive-countermeasure-mapping": {
           "bytes": 4370,
@@ -2507,9 +2507,9 @@
           "approx_tokens": 1092
         },
         "hand-off": {
-          "bytes": 3968,
-          "chars": 3944,
-          "approx_tokens": 986
+          "bytes": 4028,
+          "chars": 4004,
+          "approx_tokens": 1001
         }
       }
     },

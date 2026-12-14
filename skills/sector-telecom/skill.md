@@ -31,9 +31,12 @@ data_deps:
 atlas_refs:
   - AML.T0010
 attack_refs:
+  - T1047
+  - T1059
   - T1071
   - T1078
   - T1098
+  - T1133
   - T1190
   - T1199
   - T1556
@@ -122,7 +125,7 @@ ATLAS AML.T0010 (Supply Chain Compromise) anchors the AI-RAN attack class: plugi
 
 Surface the operator's jurisdictional notification clocks immediately on detection:
 
-- **US**: FCC 47 CFR 64.2011: 7 business days after reasonable determination of a CPNI breach, to the US Secret Service and the FBI; CALEA / Title III LI-system compromise reporting through DOJ / FBI per separate channel
+- **US**: FCC 47 CFR 64.2011: as soon as practicable, and no later than 7 business days after reasonable determination of a CPNI breach, to the US Secret Service and the FBI. The 2024 amendment (89 FR 9968) also names the FCC, but its effective date for this section is delayed indefinitely; check the Federal Register before you file. CALEA / Title III LI-system compromise reporting through DOJ / FBI per separate channel
 - **EU**: NIS2 Art. 23 — 24 hours initial notification, 72 hours intermediate, 1 month final (telecom essential entity)
 - **EU finance-touching**: DORA Art. 19 — 4 hours major-ICT-incident initial notification for financial-entity-impacting telecom incidents
 - **UK**: TSA 2021 + Electronic Communications (Security Measures) Regulations 2022 — Ofcom notification immediately on a security compromise of significance; NCSC notification when applicable

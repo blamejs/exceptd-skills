@@ -541,7 +541,7 @@
           "signal_id": "okta-class-support-session",
           "rwep_factor": "active_exploitation",
           "weight": 20,
-          "notes": "Okta's root-cause report on the 2023 support-system breach documents session theft through a vendor's support system. The incident has no CVE and no KEV entry."
+          "notes": "Abuse of vendor support access is confirmed. On 2022-01-21 an attacker controlled the workstation of a Sitel support engineer for 25 minutes and accessed two Okta customer tenants in Okta's SuperUser application. Okta's report of 2022-04-20 found no configuration change, password or MFA reset, or support impersonation. The incident has no CVE and no KEV entry."
         },
         {
           "signal_id": "conditional-access-exclusion-membership-change",

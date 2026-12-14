@@ -8,7 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { execFileSync, spawnSync } = require('child_process');
+const { execProgram, spawnProgram } = require('../lib/program-lookup.js');
 
 const DATA_DIR = process.env.EXCEPTD_DATA_DIR || path.join(__dirname, '..', 'data');
 
@@ -356,7 +356,7 @@ function summarize(findings) {
 
 function safeExecFile(cmd, args) {
   try {
-    return execFileSync(cmd, args, { timeout: 5000, stdio: ['pipe', 'pipe', 'pipe'] })
+    return execProgram(cmd, args, { timeout: 5000, stdio: ['pipe', 'pipe', 'pipe'] })
       .toString().trim();
   } catch (_) {
     return null;
@@ -466,7 +466,7 @@ function probePqcAlgorithms() {
 function probeTls(target) {
   // Target is "host:port"; the call site owns the env-var default.
   const t = typeof target === 'string' && target.length > 0 ? target : 'registry.npmjs.org:443';
-  const result = spawnSync('openssl', ['s_client', '-connect', t, '-brief'], {
+  const result = spawnProgram('openssl', ['s_client', '-connect', t, '-brief'], {
     input: '',
     timeout: 5000,
     stdio: ['pipe', 'pipe', 'pipe']

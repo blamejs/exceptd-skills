@@ -62,7 +62,7 @@
     { "id": "TA15-195A", "title": "Adobe Flash and Microsoft Windows Vulnerabilities", "checked": "2026-12-14" },
     { "id": "TA16-132A", "title": "Exploitation of SAP Business Applications", "checked": "2026-12-14" },
     { "id": "TA17-156A", "title": "Reducing the Risk of SNMP Abuse", "checked": "2026-12-14" },
-    { "id": "TA18-068A", "title": "Brute Force Attacks Conducted by Cyber Actors. CISA published it as TA18-086A; only MITRE's text in data/attack-techniques.json uses this id, and MITRE's reference links to TA18-086A", "checked": "2026-12-14" },
+    { "id": "TA18-068A", "title": "Brute Force Attacks Conducted by Cyber Actors. CISA published it as TA18-086A; only MITRE's text in data/attack-techniques.json uses this id, and MITRE's reference links to TA18-086A", "checked": "2026-12-14", "only_in": "data/attack-techniques.json" },
     { "id": "TA18-074A", "title": "Russian Government Cyber Activity Targeting Energy and Other Critical Infrastructure Sectors", "checked": "2026-12-14" },
     { "id": "TA18-106A", "title": "Russian State-Sponsored Cyber Actors Targeting Network Infrastructure Devices", "checked": "2026-12-14" }
   ],

@@ -531,8 +531,8 @@
         },
         {
           "signal_id": "agent-egress-to-non-allowlisted-destination",
-          "rwep_factor": "active_exploitation",
-          "weight": 25,
+          "rwep_factor": "public_poc",
+          "weight": 15,
           "notes": "Direct exfil channel. Research published in February 2025 demonstrated it against ChatGPT Operator."
         },
         {

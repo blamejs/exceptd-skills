@@ -26,7 +26,7 @@
  * citation, and a Unicode hyphen or dash counts as a hyphen. A list entry that
  * nothing cites is an error, and so is a listed CVE that the catalog holds. The
  * check is offline. It compares ids only and does not read the sentence around
- * a citation.
+ * a citation. An advisory entry with `only_in` is accepted in that file alone.
  *
  * Usage: node scripts/check-incident-citations.js [--json]
  */
@@ -40,7 +40,7 @@ const ROOT = path.resolve(__dirname, "..");
 // Scanned for advisory ids, relative to the repository root, together with every
 // top-level .md file. CHANGELOG.md records past releases, and CLAUDE.md is a
 // local file that the repository does not track.
-const SCAN_DIRS = ["data", "skills", "lib", "scripts", "agents", "orchestrator", "bin"];
+const SCAN_DIRS = ["data", "skills", "lib", "scripts", "agents", "orchestrator", "bin", "sources/validators"];
 const SKIP_DOCS = new Set(["CHANGELOG.md", "CLAUDE.md"]);
 const SKIP_DIRS = new Set(["_indexes", "node_modules", "vendor"]);
 // Scanned files whose CVE ids are not checked.
@@ -49,8 +49,8 @@ const CVE_SKIP = new Set(["data/cve-catalog.json", "data/zeroday-lessons.json", 
 const CVE_CODE = ["scripts/builders/", "scripts/backfill-theater-test.js"];
 
 // Wider than the id shapes, so that a malformed id is read and reported.
-const ADVISORY = /(?<![A-Za-z0-9])(?:(?:AA|AR|TA)[0-9]{2}-[A-Za-z0-9]+|(?:ICSM?A|ICS-ALERT)-[0-9]+(?:-[A-Za-z0-9]+){0,2})/gi;
-const CVE = /(?<![A-Za-z0-9])CVE-[0-9]{4}-[0-9]{4,}/gi;
+const ADVISORY = /(?<![A-Za-z0-9])(?:(?:AA|AR|TA)(?:[0-9]{2}|20[0-9]{2})-+[A-Za-z0-9]+|(?:ICSM?A|ICS-ALERT)-+[0-9]+(?:-+[A-Za-z0-9]+){0,2})/gi;
+const CVE = /(?<![A-Za-z0-9])CVE-+[0-9]+-+[0-9][A-Za-z0-9]*/gi;
 
 // The AA, AR and TA letter is optional because CISA published AA23-108 without
 // one. An ICS id ends in a letter when it names one revision.
@@ -114,6 +114,9 @@ function listProblems(reviewed) {
       if (typeof e.title !== "string" || !e.title.trim() || /[\r\n]/.test(e.title)) {
         problems.push(`reviewed list: ${id} needs a one-line title`);
       }
+      if (e.only_in !== undefined && (group !== "advisories" || typeof e.only_in !== "string" || !e.only_in)) {
+        problems.push(`reviewed list: only_in of ${id} must be the path of one file, and only an advisory can have it`);
+      }
       if (!isCalendarDate(e.checked)) {
         problems.push(`reviewed list: ${id} needs a checked date in the form YYYY-MM-DD`);
       }
@@ -133,6 +136,9 @@ function checkCitations(files, reviewed, catalog) {
     (reviewed && Array.isArray(reviewed[group]) ? reviewed[group] : []).map((e) => e && e.id)
   );
   const advisories = idsOf("advisories");
+  const onlyIn = new Map(
+    (reviewed && Array.isArray(reviewed.advisories) ? reviewed.advisories : []).filter((e) => e && e.only_in).map((e) => [e.id, e.only_in])
+  );
   const cves = idsOf("cves");
   const catalogued = trackedCveIds(catalog);
   const citedAdvisories = new Set();
@@ -147,6 +153,10 @@ function checkCitations(files, reviewed, catalog) {
         problems.push(`${f.path}:${c.line}: ${c.id} does not have the shape of a CISA advisory id, such as AA23-320A or ICSA-23-348-15. Correct the citation`);
         continue;
       }
+      if (onlyIn.has(c.id) && onlyIn.get(c.id) !== f.path) {
+        problems.push(`${f.path}:${c.line}: ${c.id} is accepted in ${onlyIn.get(c.id)} only. The reviewed list says why. Correct the citation`);
+        continue;
+      }
       citedAdvisories.add(c.id);
       if (!advisories.has(c.id)) {
         problems.push(`${f.path}:${c.line}: ${c.id} is not in the reviewed list. Open ${advisoryUrl(c.id)}, confirm that the title fits the sentence, then add it or correct the citation`);
@@ -155,6 +165,10 @@ function checkCitations(files, reviewed, catalog) {
     if (!checksCves(f.path)) continue;
     for (const c of findCitations(f.text, CVE)) {
       cveCitations++;
+      if (!CVE_ID.test(c.id)) {
+        problems.push(`${f.path}:${c.line}: ${c.id} does not have the shape of a CVE id, such as CVE-2026-12345. Correct the citation`);
+        continue;
+      }
       citedCves.add(c.id);
       if (!catalogued.has(c.id) && !cves.has(c.id)) {
         problems.push(`${f.path}:${c.line}: ${c.id} is neither in data/cve-catalog.json nor in the reviewed list. Open its CVE record, confirm that it is the flaw the sentence describes, then add it or correct the citation`);

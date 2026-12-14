@@ -47,7 +47,7 @@
       },
       {
         "id": "install-history-readable",
-        "description": "Agent must be able to read npm install history (package-lock.json + .npmrc + ~/.npm/_logs), PyPI install history (pip freeze + pip cache + pipenv logs), and host process / network audit for the suspected compromise window. Without this, the install-window audit cannot bound the affected population.",
+        "description": "Agent must be able to read npm install history (package-lock.json + .npmrc + ~/.npm/_logs), PyPI install history (*.dist-info metadata + pip cache + pipenv logs), and host process / network audit for the suspected compromise window. Without this, the install-window audit cannot bound the affected population.",
         "check": "agent_has_filesystem_read == true",
         "on_fail": "halt"
       }
@@ -422,10 +422,10 @@
         {
           "id": "install-history-per-host",
           "type": "audit_trail",
-          "source": "Per host that may have run `npm install` or `pip install` since the compromise window: read package-lock.json + ~/.npm/_logs/*.log + ~/.npm/_cacache/ + pip freeze + ~/.cache/pip + ~/.local/share/pipenv/. For CI hosts: read GitHub Actions workflow logs + GitLab pipeline logs + BuildKite job logs + CircleCI artefacts. Cross-reference against compromised-package-inventory to surface hits.",
+          "source": "Per host that may have run `npm install` or `pip install` since the compromise window: read package-lock.json + ~/.npm/_logs/*.log + ~/.npm/_cacache/ + the `*.dist-info` directories (METADATA, RECORD, INSTALLER) in each site-packages directory + ~/.cache/pip + ~/.local/share/pipenv/. Do not run `pip` or the Python interpreter of a suspect environment: each start runs the `.pth` files of that environment. Read the files with other tools, or from a copy on another host. For CI hosts: read GitHub Actions workflow logs + GitLab pipeline logs + BuildKite job logs + CircleCI artefacts. For Python, also list the `.pth` files in each site-packages directory. Read the process log (auditd, EDR) for starts of the interpreter, and of programs that import the package, from the install until the package was removed. Record missing logs as a visibility gap. Cross-reference against compromised-package-inventory to surface hits.",
           "description": "Per-host install audit. Lists every install of a compromised version within the window.",
           "required": true,
-          "air_gap_alternative": "Local install-log walk only."
+          "air_gap_alternative": "Every local source above: lock files, install logs, package metadata, `.pth` files and the local process log. Leave out the CI logs that need a network, and record them as a visibility gap."
         },
         {
           "id": "maintainer-credential-inventory",
@@ -446,7 +446,7 @@
         {
           "id": "lateral-exfil-network-evidence",
           "type": "network_capture",
-          "source": "For the compromise window: pull network egress logs from hosts that ran compromised installs. Filter for outbound to Shai-Hulud-family C2 destinations + DNS queries for known worm collector domains + connections to known credential-collector endpoints (TeamPCP's documented C2 + ecosystem-aggregator pastebins). For CI hosts: outbound from runner during the window.",
+          "source": "For the compromise window, and for each later time the malicious code ran until the package was removed: pull network egress logs from hosts that ran compromised installs. Filter for outbound to Shai-Hulud-family C2 destinations + DNS queries for known worm collector domains + connections to known credential-collector endpoints (TeamPCP's documented C2 + ecosystem-aggregator pastebins). For CI hosts: outbound from runner during the window.",
           "description": "Network-side exfil evidence. Confirms (or refutes) that credentials were actually exfil'd vs just exposed to the postinstall.",
           "required": false,
           "air_gap_alternative": "Local netflow + DNS query log + egress-proxy log retention."
@@ -557,13 +557,13 @@
           "id": "compromised-install-on-host",
           "type": "log_pattern",
           "value": "Cross-join compromised-package-inventory × install-history-per-host: any host has an install record for a compromised version within the publish-to-rotation window.",
-          "description": "Host ran a compromised postinstall. Primary recovery scope indicator.",
+          "description": "Host installed a compromised version, so its lifecycle script may have run. Primary recovery scope indicator.",
           "confidence": "deterministic",
           "deterministic": true,
           "attack_ref": "T1195.002",
           "cve_ref": "MAL-2026-SHAI-HULUD-OSS",
           "false_positive_checks_required": [
-            "Confirm the install actually executed lifecycle scripts. `npm install --ignore-scripts` or PyPI `--no-deps` runs the install but does not execute postinstall. Read the npm log for the postinstall line; absence demotes severity.",
+            "Confirm whether the malicious code ran. Find out which hook the malicious version uses: an npm lifecycle script (preinstall, install, postinstall or prepare), a Python build script, a `.pth` file that runs each time the Python interpreter starts, or code that runs on import. `npm install --ignore-scripts` skips the npm lifecycle scripts. A pip option does not prove that no build script ran: `--only-binary :all:` does not apply to a local project or a VCS requirement, and `--no-deps` only leaves out dependencies. Read the pip log for a wheel (`.whl`) of the affected package. Lower the severity only when the logs show that the hook did not run, the package was not imported and, for a `.pth` file, no Python interpreter of that environment started. Without those logs, treat the code as run.",
             "Confirm the host wasn't isolated (no outbound network, no credential mounting) during the install. A throwaway container with no credentials is lower-blast-radius than a developer workstation.",
             "Confirm the install isn't a downgrade-and-test against an isolated reproduction environment. Researcher / red-team reproduction is not a recovery trigger."
           ]
@@ -585,27 +585,28 @@
         {
           "id": "credential-store-touched-during-window",
           "type": "log_pattern",
-          "value": "Per host that ran a compromised install: read access timestamps + audit logs for ~/.aws/credentials, ~/.config/gcloud, ~/.kube, ~/.ssh, ~/.npmrc, ~/.pypirc, ~/.claude.json, ~/.claude (including ~/.claude/mcp.json), ~/.kiro/settings/mcp.json, ~/.cursor, ~/.codeium. Any access within 5 minutes of a compromised postinstall execution timestamp is a positive hit.",
+          "value": "Per host that ran a compromised install: read access timestamps + audit logs for ~/.aws/credentials, ~/.config/gcloud, ~/.kube, ~/.ssh, ~/.npmrc, ~/.pypirc, ~/.claude.json, ~/.claude (including ~/.claude/mcp.json), ~/.kiro/settings/mcp.json, ~/.cursor, ~/.codeium. Any access within 5 minutes of a time the malicious code ran is a positive hit. It runs in an npm lifecycle script (preinstall, install, postinstall or prepare), in a Python build script, at each start of the Python interpreter (`.pth` file), or when a program imports the package, whichever the malicious version uses. If the host has no record of that time, or no access timestamps, the result is inconclusive, not a miss.",
           "description": "Credential-store read access during compromise window = exfil-plausible. Drives rotation scope.",
           "confidence": "high",
           "deterministic": false,
           "attack_ref": "T1552.001",
           "false_positive_checks_required": [
             "Confirm the access wasn't an operator-driven action concurrent with the install (e.g. operator runs `aws sts get-caller-identity` for an unrelated reason at the same moment). Cross-reference shell history + operator's stated actions.",
-            "Confirm the access wasn't a legitimate side effect of the npm/pip toolchain itself (e.g. npm reads ~/.npmrc to determine registry URL on every install). Distinguish toolchain reads from postinstall-script reads where possible."
+            "Confirm the access wasn't a legitimate side effect of the npm/pip toolchain itself (e.g. npm reads ~/.npmrc to determine registry URL on every install). Distinguish toolchain reads from reads by the package's lifecycle script where possible."
           ]
         },
         {
           "id": "outbound-exfil-during-window",
           "type": "network_pattern",
-          "value": "Within lateral-exfil-network-evidence: host that ran a compromised install made outbound connections during the install window to (a) IPs/domains documented as Shai-Hulud-family C2, (b) pastebin / paste-rs / gist (anonymous-paste services), (c) Discord/Slack/Telegram webhook endpoints not in operator allowlist, (d) attacker-controlled GitHub gists or repos.",
+          "value": "Within lateral-exfil-network-evidence: host that ran a compromised install made outbound connections during the install window, or after a later time the malicious code ran, to (a) IPs/domains documented as Shai-Hulud-family C2, (b) pastebin / paste-rs / gist (anonymous-paste services), (c) Discord/Slack/Telegram webhook endpoints not in operator allowlist, (d) attacker-controlled GitHub gists or repos.",
           "description": "Confirmed exfil — credentials are gone, not just exposed.",
           "confidence": "deterministic",
           "deterministic": true,
           "attack_ref": "T1567",
           "false_positive_checks_required": [
             "Confirm the destination isn't on the operator's legitimate dependency / telemetry allowlist. The operator's own error-tracker, observability provider, or build-cache mirror is not exfil.",
-            "Confirm the outbound traffic isn't a side effect of the package's legitimate functionality. Some packages legitimately call out (telemetry, version-check). Distinguish destination patterns against the package's documented network footprint."
+            "Confirm the outbound traffic isn't a side effect of the package's legitimate functionality. Some packages legitimately call out (telemetry, version-check). Distinguish destination patterns against the package's documented network footprint.",
+            "Confirm that the malicious code, or a process that it started, made the connection, or that the content of the transfer shows the exfiltration. A connection of another process to the same service is suspected exfiltration, not confirmed."
           ]
         },
         {
@@ -917,7 +918,7 @@
         },
         {
           "id": "install-window-audit-and-remediation",
-          "description": "NEW-CTRL-051: For every host that may have run a compromised install: (a) enumerate the install via npm + pip + lock-file diff, (b) identify the postinstall execution timestamp, (c) audit credential-store access timestamps + network egress in the 5-minute window post-install, (d) for hits, treat the host as compromised and follow the operator's host-isolation + re-imaging procedure, (e) for non-hits, document the audit as evidence the host is clean.",
+          "description": "NEW-CTRL-051: For every host that may have run a compromised install: (a) enumerate the install via npm + pip + lock-file diff, (b) identify each time the malicious code ran: an npm lifecycle script (preinstall, install, postinstall or prepare), a Python build script, a start of the Python interpreter when the package installs a `.pth` file, or an import of the package. A program can import a package long after it started, so a process log alone does not show when, or whether, that happened; use file access records of the package files or the log of the program, (c) audit credential-store access timestamps + network egress in the 5 minutes after each of those times, (d) treat every host where the malicious code ran as compromised and follow the operator's host-isolation + re-imaging procedure; the access and egress logs show which credentials were exposed and do not clear the host, (e) where logs are missing and cannot show whether the code ran, record the result as inconclusive, isolate the host and rotate its credentials, (f) record a host as clean only when complete logs show that the malicious code did not run.",
           "preconditions": [
             "install-history-per-host_obtainable == true",
             "host_isolation_authority == true"
@@ -932,7 +933,7 @@
         },
         {
           "id": "ai-assistant-config-cleanup",
-          "description": "NEW-CTRL-052: For every host with AI-assistant installs that ran a compromised postinstall: (a) snapshot the current AI-assistant config files, (b) restore from pre-compromise baseline OR remove all non-allowlisted MCP servers + startup hooks, (c) re-authenticate the AI assistant with rotated credentials, (d) verify no persistence remains by restarting the AI assistant and confirming clean startup. AI-assistant config cleanup is first-class — Shai-Hulud-family explicitly persists here.",
+          "description": "NEW-CTRL-052: For every host with AI-assistant installs that installed a compromised version: (a) snapshot the current AI-assistant config files, (b) restore from pre-compromise baseline OR remove all non-allowlisted MCP servers + startup hooks, (c) re-authenticate the AI assistant with rotated credentials, (d) verify no persistence remains by restarting the AI assistant and confirming clean startup. AI-assistant config cleanup is first-class — Shai-Hulud-family explicitly persists here.",
           "preconditions": [
             "ai_assistant_config_baseline_or_allowlist_available == true",
             "operator_can_re_authenticate_ai_assistant == true"
@@ -1015,7 +1016,7 @@
         },
         {
           "id": "install-window-audit-completeness",
-          "test": "For each host enumerated in install-history-per-host: confirm an audit record exists with (a) install timestamp, (b) postinstall execution result, (c) credential-store access scan, (d) network egress scan, (e) host disposition (clean / compromised + isolated / compromised + re-imaged).",
+          "test": "For each host enumerated in install-history-per-host: confirm an audit record exists with (a) install timestamp, (b) how the malicious code ran (lifecycle script, build script, `.pth` file or import) and when, the log that shows it did not run, or a note of which logs are missing, (c) credential-store access scan, (d) network egress scan, (e) host disposition (clean / inconclusive + isolated + credentials rotated / compromised + isolated / compromised + re-imaged).",
           "expected_result": "100% of in-scope hosts have a complete audit record.",
           "test_type": "functional"
         },
@@ -1033,7 +1034,7 @@
         },
         {
           "id": "yank-or-deprecation-confirmed",
-          "test": "For each affected version: confirm `npm view <pkg>@<ver> deprecated` returns deprecation reason OR `pip download <pkg>==<ver>` reports yanked / withdrawn.",
+          "test": "On a host that never installed the package, for each affected version: confirm `npm view <pkg>@<ver> deprecated` returns the deprecation reason, or the PyPI JSON API (https://pypi.org/pypi/<pkg>/<ver>/json) returns `yanked: true` or no such version.",
           "expected_result": "Every affected version yanked / deprecated.",
           "test_type": "functional"
         },

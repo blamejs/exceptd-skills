@@ -413,10 +413,10 @@
         {
           "id": "ai-api-egress-baseline",
           "type": "network_capture",
-          "source": "ss -tnp 2>/dev/null | grep -E '(api.openai.com|api.anthropic.com|generativelanguage.googleapis.com|.cognitiveservices.azure.com|.openai.azure.com)' AND lsof -i 2>/dev/null | grep -E '(443|https)' filtered to same domains",
-          "description": "Currently-established connections to AI-API endpoints. Identifies which processes own the connection.",
+          "source": "ss -tnp 2>/dev/null (process and numeric peer address of each connection; lsof -nP -iTCP where ss is absent) AND the host names that the process requested, from the DNS query log, the proxy log or TLS SNI records of the same time, filtered to api.openai.com, api.anthropic.com, generativelanguage.googleapis.com, *.cognitiveservices.azure.com, *.openai.azure.com and *.huggingface.co. Use records that name the process or the connection (process-linked DNS events, or proxy and TLS records with the source port). Processes that share a proxy, and host names that share a CDN address, cannot be told apart by peer address and time alone; record those as an attribution gap.",
+          "description": "Currently-established connections to AI-API endpoints. Identifies which processes own the connection. ss shows addresses only, and a reverse DNS name is not the name that the process requested.",
           "required": false,
-          "air_gap_alternative": "If no network introspection available, mark behavioral signals inconclusive; rely on dotfile-credential indicators alone."
+          "air_gap_alternative": "If no network introspection or no host name log is available, mark behavioral signals inconclusive; rely on dotfile-credential indicators alone."
         },
         {
           "id": "process-list",
@@ -550,7 +550,7 @@
         {
           "id": "ai-api-egress-from-unexpected-process",
           "type": "network_pattern",
-          "value": "ss/lsof shows an established connection to api.openai.com / api.anthropic.com / generativelanguage.googleapis.com / *.cognitiveservices.azure.com originating from a process that is NOT in the org's expected-AI-clients list (e.g. /tmp/* binary, non-IDE process, unexpected user account)",
+          "value": "ss/lsof, matched with DNS, proxy or TLS SNI records, shows an established connection to api.openai.com / api.anthropic.com / generativelanguage.googleapis.com / *.cognitiveservices.azure.com / *.openai.azure.com / *.huggingface.co originating from a process that is NOT in the org's expected-AI-clients list (e.g. /tmp/* binary, non-IDE process, unexpected user account). Without a host name record that belongs to the process or the connection, the result is inconclusive, not a hit or a miss.",
           "description": "Behavioral indicator of AI-API C2 — unexpected process speaking to AI vendor.",
           "confidence": "high",
           "deterministic": false,

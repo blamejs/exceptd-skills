@@ -115,7 +115,7 @@
     },
     {
       "id": "ai-c2",
-      "attack_class": "AI-API as C2 (PROMPTFLUX / SesameOp / AI egress abuse)",
+      "attack_class": "AI-API as C2 (SesameOp / AI egress abuse)",
       "primary_ttps": [
         "AML.T0096",
         "T1041"
@@ -141,7 +141,7 @@
         },
         {
           "layer": "Behavioral Detection",
-          "control": "Baseline AI-API call volume + content-length profile; alert on encoded blobs in prompts",
+          "control": "Baseline AI-API call volume + content-length profile; alert on encoded blobs in prompts, messages and stored AI-service objects",
           "source_skill": "ai-c2-detection",
           "d3fend": [
             "D3-NTA",

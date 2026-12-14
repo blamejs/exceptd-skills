@@ -72,10 +72,17 @@ test("checkCitations rejects each kind of advisory that the list does not hold",
 });
 
 test("checkCitations reports a malformed advisory id", () => {
-  for (const id of ["AA24-1740A", "AA23-3201", "AA24-17A", "AR21-112AB", "ICSA-23-348-151", "ICSA-23-348", "ICSMA-2018-058-02"]) {
+  for (const id of ["AA24-1740A", "AA23-3201", "AA24-17A", "AR21-112AB", "ICSA-23-348-151", "ICSA-23-348", "ICSMA-2018-058-02", "AA25--239A", "AA2024-038A", "ICSA--23-348-15"]) {
     const r = checkCitations([CITES_LISTED, { path: "data/x.json", text: `see ${id}.` }], LISTED, CATALOG);
     assert.equal(r.problems.length, 1, id);
     assert.ok(r.problems[0].startsWith(`data/x.json:1: ${id} does not have the shape of a CISA advisory id`), r.problems[0]);
+  }
+});
+
+test("checkCitations reports a malformed CVE id, also when its start is a catalogued id", () => {
+  for (const id of ["CVE-2026-123", "CVE-2026-0001X", "CVE--2026-0001", "CVE-206-0001"]) {
+    const r = checkCitations([CITES_LISTED, { path: "skills/a/skill.md", text: `see ${id}.` }], LISTED, CATALOG);
+    assert.deepEqual(r.problems, [`skills/a/skill.md:1: ${id} does not have the shape of a CVE id, such as CVE-2026-12345. Correct the citation`], id);
   }
 });
 
@@ -175,7 +182,7 @@ test("scanFiles reads the shipped text and leaves out the changelog and the inde
       fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
       fs.writeFileSync(path.join(dir, rel), "x");
     };
-    const read = ["README.md", "agents/a.md", "bin/b.js", "data/c.json", "data/playbooks/d.json", "lib/e.js", "manifest.json", "orchestrator/f.js", "scripts/g.js", "skills/h/skill.md"];
+    const read = ["README.md", "agents/a.md", "bin/b.js", "data/c.json", "data/playbooks/d.json", "lib/e.js", "manifest.json", "orchestrator/f.js", "scripts/g.js", "skills/h/skill.md", "sources/validators/k.js"];
     for (const rel of [...read, "CHANGELOG.md", "CLAUDE.md", "data/_indexes/i.json", "scripts/check-incident-citations.js", "tests/j.js"]) put(rel);
     assert.deepEqual(scanFiles(dir).map((f) => f.path).sort(), [...read].sort());
     fs.rmSync(path.join(dir, "skills"), { recursive: true });
@@ -192,6 +199,17 @@ test("the shipped text passes, and the run reads both kinds of citation", () => 
   assert.equal(out.ok, true);
   assert.ok(out.advisoryCitations >= 100, `read ${out.advisoryCitations} advisory citations`);
   assert.ok(out.cveCitations >= 500, `read ${out.cveCitations} CVE citations`);
+});
+
+test("an advisory with only_in is accepted in that file alone", () => {
+  const reviewed = { advisories: [{ ...entry("TA18-068A"), only_in: "data/attack-techniques.json" }], cves: [] };
+  const cite = (p) => ({ path: p, text: "see TA18-068A" });
+  assert.deepEqual(checkCitations([cite("data/attack-techniques.json")], reviewed, CATALOG).problems, []);
+  const { problems } = checkCitations([cite("data/attack-techniques.json"), cite("skills/a/skill.md")], reviewed, CATALOG);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /^skills\/a\/skill\.md:1: TA18-068A is accepted in data\/attack-techniques\.json only/);
+  assert.match(listProblems({ advisories: [{ ...entry("AA23-320A"), only_in: 1 }], cves: [] })[0], /only_in of AA23-320A/);
+  assert.match(listProblems({ advisories: [], cves: [{ ...entry("CVE-2026-0009"), only_in: "a" }] })[0], /only an advisory can have it/);
 });
 
 test("git tracks the reviewed list", () => {

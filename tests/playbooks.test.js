@@ -117,6 +117,63 @@ test("shipped playbooks' threat_currency_score stays within the documented 92-96
     assert.ok(score >= 92 && score <= 96, `${f}: threat_currency_score ${score} must be in 92-96`);
   }
 });
+
+test("an indicator adds the weight that its evidence supports to the score", () => {
+  const runner = require(path.join(ROOT, "lib", "playbook-runner.js"));
+  const applied = (playbook, id) => {
+    const pb = runner.loadPlaybook(playbook);
+    const checks = pb.phases.detect.indicators.find((i) => i.id === id).false_positive_checks_required || [];
+    const result = runner.run(playbook, pb.directives[0].id, {
+      signal_overrides: { [id]: "hit", [`${id}__fp_checks`]: Object.fromEntries(checks.map((_, i) => [String(i), true])) },
+      precondition_checks: Object.fromEntries((pb._meta.preconditions || []).map((p) => [p.id, true])),
+    }, {});
+    return result.phases.analyze.rwep.breakdown.filter((b) => b.fired && b.signal_id === id)
+      .map((b) => [b.rwep_factor, b.weight_applied]);
+  };
+  for (const id of ["auto-approve-on-high-impact-tool", "instruction-coercion-in-tool-response", "agent-egress-to-non-allowlisted-destination"]) {
+    assert.deepEqual(applied("llm-tool-use-exfil", id).filter(([f]) => f !== "blast_radius"), [["public_poc", 15]], id);
+  }
+  assert.deepEqual(applied("webhook-callback-abuse", "long-lived-callback-token-in-ci-log"), [["active_exploitation", 25]]);
+  assert.deepEqual(applied("supply-chain-recovery", "long-lived-token-in-compromised-ci-log"), [["active_exploitation", 20]]);
+});
+
+test("the malicious Nx Console release has one date in the whole entry", () => {
+  const entry = cve["CVE-2026-48027"];
+  assert.ok(/2026-05-18/.test(JSON.stringify(entry.iocs)));
+  assert.equal(/2026-05-19|May 19/.test(JSON.stringify([entry.iocs, entry.remediation, entry.vendor_advisories, entry])), false);
+});
+
+test("the AI egress indicator covers every provider that the playbook collects", () => {
+  const pb = JSON.parse(require("fs").readFileSync(path.join(ROOT, "data", "playbooks", "ai-api.json"), "utf8"));
+  const hosts = (s) => [...new Set(s.match(/(?:[a-z]+\.)+(?:com|co)\b/g))].sort();
+  const collected = hosts(pb.phases.look.artifacts.find((a) => a.id === "ai-api-egress-baseline").source);
+  assert.equal(collected.length, 6);
+  assert.deepEqual(hosts(pb.phases.detect.indicators.find((i) => i.id === "ai-api-egress-from-unexpected-process").value), collected);
+});
+
+test("supply-chain recovery does not start a suspect Python environment", () => {
+  const text = require("fs").readFileSync(path.join(ROOT, "data", "playbooks", "supply-chain-recovery.json"), "utf8");
+  assert.equal(/pip (?:freeze|list|show|download)/.test(text), false);
+});
+
+test("a paired password reset does not clear an unverified MFA factor swap", () => {
+  const pb = JSON.parse(require("fs").readFileSync(path.join(ROOT, "data", "playbooks", "idp-incident.json"), "utf8"));
+  const { value } = pb.phases.detect.indicators.find((i) => i.id === "mfa-factor-swap-without-password-reset");
+  assert.equal(/no paired password-reset/.test(value), false);
+  assert.match(value, /identity-verification record/);
+});
+
+test("supply-chain recovery covers every install hook and clears a host on complete logs only", () => {
+  const pb = JSON.parse(require("fs").readFileSync(path.join(ROOT, "data", "playbooks", "supply-chain-recovery.json"), "utf8"));
+  const indicator = (id) => pb.phases.detect.indicators.find((i) => i.id === id);
+  const audit = pb.phases.validate.remediation_paths.find((r) => r.id === "install-window-audit-and-remediation");
+  for (const text of [indicator("credential-store-touched-during-window").value, indicator("compromised-install-on-host").false_positive_checks_required[0], audit.description]) {
+    for (const hook of ["preinstall", "postinstall", "prepare", "build script", "import", ".pth"]) assert.ok(text.includes(hook), `${hook}: ${text}`);
+  }
+  assert.match(audit.description, /every host where the malicious code ran as compromised/);
+  assert.match(audit.description, /record the result as inconclusive, isolate the host/);
+  assert.match(audit.description, /clean only when complete logs show that the malicious code did not run\.$/);
+});
 ;{ const __postEnv = Object.assign({}, process.env); try { process.chdir(__preCwd); } catch (e) {}
   for (const k of Object.keys(process.env)) if (!(k in __preEnv)) delete process.env[k]; Object.assign(process.env, __preEnv);
   __t.before(() => { for (const k of Object.keys(__postEnv)) if (__postEnv[k] !== __preEnv[k]) process.env[k] = __postEnv[k]; });
