@@ -146,6 +146,77 @@ That prints the absolute path of the installed package. Point your AI assistant 
 
 No clone, no signing keys, no Node 26 required for assistants that read directly from disk. If your assistant needs a local copy as a regular checkout, use `npx degit blamejs/exceptd-skills my-skills` instead.
 
+#### Connect over MCP
+
+`exceptd mcp` serves the playbooks, catalogs and skills as tools to any assistant that supports the Model Context Protocol. Install the package globally, then add the server to your client.
+
+```bash
+npm install -g @blamejs/exceptd-skills
+```
+
+Claude Code:
+
+```bash
+claude mcp add exceptd -- exceptd mcp
+```
+
+Clients that read a JSON file with an `mcpServers` object:
+
+```json
+{
+  "mcpServers": {
+    "exceptd": {
+      "command": "exceptd",
+      "args": ["mcp"]
+    }
+  }
+}
+```
+
+On Windows, a client that cannot start `exceptd` directly needs `node` and the full path to the script. `exceptd path` prints the package directory. Replace each backslash in it with a forward slash, because JSON does not accept a single backslash. For example:
+
+```json
+{
+  "mcpServers": {
+    "exceptd": {
+      "command": "node",
+      "args": ["C:/Users/you/AppData/Roaming/npm/node_modules/@blamejs/exceptd-skills/bin/exceptd.js", "mcp"]
+    }
+  }
+}
+```
+
+| Tool | Returns |
+|---|---|
+| `list_playbooks` | The investigation playbooks, with scope, domain and directives. |
+| `brief_playbook` | Jurisdiction obligations, threat context, skills to load first, artifacts to collect, and indicators with their false-positive checks and benign patterns. |
+| `run_playbook` | The verdict, RWEP beside CVSS, matched CVEs, framework gaps, remediation and draft notifications for the indicator results the assistant submits. |
+| `lookup_cve` | CVSS, RWEP, KEV status, public exploit, AI discovery, exploitation, patch and live-patch status for one CVE. |
+| `search_cves` | Catalog CVEs by text, CWE, technique, KEV status or minimum RWEP. |
+| `lookup_reference` | A CWE, ATT&CK or ATLAS id with its related CVEs and skills. ATT&CK and ATLAS techniques also list D3FEND countermeasures. |
+| `framework_gap` | The compliance controls that fall short for a CVE or threat, with a theater test for each control that has one. |
+| `lookup_rfc` | RFC title and status, and whether a claimed title matches. |
+| `list_skills`, `read_skill` | The analysis skills. Each skill's signature is checked before its text is returned. |
+
+The server reads the installed package only. It does not write files, start processes or use the network, and it has no tool that refreshes the catalogs. Run `exceptd refresh` yourself to update them.
+
+`run_playbook` differs from `exceptd run` in these ways:
+
+- It does not save anything. With `include_evidence_package` set to true, it returns the complete evidence package of that run in `evidence_package`, and you can review it and save it. A result holds at most 48,000 characters. Other fields are left out when the package needs the room, and `omitted` and `fields_left_out` list them. When the package itself does not fit, `evidence_package` is null and `evidence_package_note` gives its size.
+- Every call is a new run with its own session id, timestamps and deadlines, and so is an `exceptd run` with the same evidence. Review the output of the run you save.
+- It does not detect preconditions. The assistant submits each one in `precondition_checks`.
+- It counts an indicator that was not submitted as inconclusive, so the verdict is `not_detected` only when every indicator is submitted as a miss and every artifact of the playbook is captured. An optional artifact that is one of exceptd's own catalogs is not needed.
+- It counts a miss as inconclusive until `artifacts` reports every required artifact of the playbook with `captured` set to true.
+- It also counts a miss as inconclusive when any artifact that the indicator names was not captured. `uncaptured_artifacts_by_indicator` lists them.
+- It counts the miss of an indicator that names no artifact as inconclusive until every artifact of the playbook is captured. `misses_that_name_no_artifact` lists those indicators and the artifacts that were not captured.
+- When every indicator names an artifact, an artifact that none of them names applies to every miss. `uncaptured_artifacts_for_every_miss` lists the ones that were not captured.
+- It treats an artifact left out of `artifacts` as not captured.
+- It takes `operator_acknowledged` in place of `--ack`. The assistant sets it to true only after you acknowledge the jurisdiction obligations. The notification clocks that start on a completed phase or a confirmed detection then start at the time of the call.
+- It rejects a `clock_started_at_<event>` time when the date does not exist or the playbook has no such event.
+- It stops when an `exceptd run` of the same or a conflicting playbook is active in another process. It does not create a lock file, so a later `exceptd run` does not wait for it.
+
+The server supports MCP versions 2026-07-28, 2025-11-25 and 2025-06-18.
+
 ### 2. Operator (run commands locally)
 
 You want to refresh CVE/RFC data, run currency checks, or generate reports. Install + invoke via `npx` (no global install needed):
@@ -489,6 +560,12 @@ exceptd rfc <number>                  Resolve an RFC number → title + status
                                       with network it disambiguates via the
                                       datatracker.
   --json | --pretty                   Machine output.
+
+exceptd mcp                           Serve the playbooks, catalogs and skills to
+                                      an AI assistant over the Model Context
+                                      Protocol (stdio). Read-only and offline.
+                                      See "Connect over MCP" above for the client
+                                      configuration.
 
 exceptd refresh                       Refresh upstream catalogs + indexes.
                                       Replaces prefetch + refresh + build-indexes.

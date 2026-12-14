@@ -245,6 +245,19 @@ Framework lag scoring and gap report generation.
 - `theaterCheck(controlGaps, cveCatalog)` runs the compliance-theater patterns against the control inventory.
 - `compareFrameworks(controlGaps, globalFrameworks)` ranks frameworks by lag score.
 
+### `lib/mcp-server.js`
+
+The Model Context Protocol server behind `exceptd mcp`. It has no dependencies, reads the installed package only, and offers a fixed list of read-only tools.
+
+- `serve()` connects a session to stdin and stdout, and redirects every other write to stdout to stderr.
+- `createSession({ send, schedule, ready, onAnswered })` implements the protocol. It answers MCP 2026-07-28 requests from the version in their `_meta`, and 2025-11-25 and 2025-06-18 requests after `initialize`.
+- `createLineReader({ onLine, onOversize, max, ready })` splits the input into lines with a size limit. `serve()` stops reading stdin while 64 requests are waiting.
+- `toolDefinitions()` returns the `tools/list` entries.
+
+`run_playbook` calls `run()` in `lib/playbook-runner.js` with `readOnly: true`, which reads lock files without creating or removing them and starts no command lookup. A run stops when another live process holds the lock of the playbook or of one in its mutex set.
+
+Each tool call runs inside `trackLoads()` in `lib/cross-ref-api.js`, which reports the catalogs and indexes the call loads that are missing, unreadable or empty. A file that holds only `_meta` is empty. The call then fails. Other tools are not affected, and a repaired file is read again on the next call.
+
 ### `scripts/check-test-coverage.js`
 
 Diff-coverage analyzer. Walks the staged/working-tree diff for the changed-surface shapes Hard Rule #15 enforces (CLI verbs, CLI flags, `module.exports` identifiers, new playbook indicator IDs, CVE `iocs` fields) and asserts that each change has a covering test reference somewhere under `tests/`. Skill bodies, docs, and workflow YAML are allowlisted. Runs as the 13th gate of `npm run predeploy` (and the `Diff coverage` job in `ci.yml`). Direct invocation: `npm run diff-coverage`.

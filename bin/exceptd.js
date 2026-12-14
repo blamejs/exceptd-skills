@@ -90,6 +90,7 @@ const COMMANDS = {
   // Citation resolvers, offline-first: catalog/index → cache → opt-in lookup.
   cve:             () => path.join(PKG_ROOT, "lib", "cve-cli.js"),
   rfc:             () => path.join(PKG_ROOT, "lib", "rfc-cli.js"),
+  mcp:             null,                                                       // in-process: lib/mcp-server.js
   // Seven-phase playbook verbs — handled in-process via lib/playbook-runner.js.
   run:      null,
   reattest: null,
@@ -337,6 +338,10 @@ Canonical verbs
                              (citation-hygiene) resolves uncatalogued citations.
   skill <name>               Show context for a specific skill.
   framework-gap <fw> <ref>   Programmatic gap analysis (one framework, one CVE/scenario).
+  mcp                        Serve the playbooks, catalogs and skills to an AI
+                             assistant over the Model Context Protocol (stdio).
+                             Read-only and offline. \`exceptd mcp --help\` shows
+                             the client configuration.
   watchlist [--alerts]       Forward-watch aggregator across skills (one-shot).
   watch                      Long-running forward-watch daemon (blocks; Ctrl-C).
   report [executive]         Structured posture report.
@@ -534,6 +539,21 @@ function main() {
         deprecation_history: "Deprecated in v0.11.0 with a soft banner; slated-for-removal-in-v0.13 announced in v0.12.0; removed in v0.13.0.",
       }
     );
+    return;
+  }
+
+  // In-process, so the client's stdin and stdout connect to the server directly
+  // and ending this process ends the server.
+  if (cmd === "mcp") {
+    if (rest.length === 1 && (rest[0] === "--help" || rest[0] === "-h")) {
+      printPlaybookVerbHelp("mcp");
+      return;
+    }
+    if (rest.length > 0) {
+      emitError("mcp: takes no arguments. Run `exceptd mcp --help` for the client configuration.", { verb: "mcp" });
+      return;
+    }
+    require(path.join(PKG_ROOT, "lib", "mcp-server.js")).serve();
     return;
   }
 
@@ -1483,6 +1503,60 @@ With <id>:  expands that recipe's ordered skill_chain and notes.
 
 Flags:
   --json   Machine-readable output.`,
+    mcp: `mcp: serve exceptd to an AI assistant over the Model Context Protocol (stdio).
+
+An MCP client starts this command and talks to it on stdin and stdout. It takes
+no arguments and runs until the client closes stdin.
+
+Client configuration:
+  {
+    "mcpServers": {
+      "exceptd": { "command": "exceptd", "args": ["mcp"] }
+    }
+  }
+
+On Windows, a client that cannot start "exceptd" needs "command": "node" and the
+full path to the script. \`exceptd path\` prints the package directory. Replace each
+backslash in it with a forward slash, because JSON does not accept a single
+backslash:
+  "command": "node",
+  "args": ["C:/Users/you/AppData/Roaming/npm/node_modules/@blamejs/exceptd-skills/bin/exceptd.js", "mcp"]
+
+Tools:
+  list_playbooks     Playbooks with scope, domain and directives.
+  brief_playbook     Jurisdiction obligations, threat context, artifacts, indicators.
+  run_playbook       Verdict, RWEP, matched CVEs and remediation for submitted
+                     indicator results.
+  lookup_cve         One CVE: CVSS, RWEP, KEV, public exploit, patch status.
+  search_cves        CVEs by text, CWE, technique, KEV status or minimum RWEP.
+  lookup_reference   A CWE, ATT&CK or ATLAS id with its related CVEs.
+  framework_gap      Compliance controls that fall short for a CVE or threat.
+  lookup_rfc         RFC title and status, with an optional title check.
+  list_skills        The signed analysis skills.
+  read_skill         One skill, after its signature is checked.
+
+The server does not write files, start processes or use the network.
+run_playbook does not save anything. With include_evidence_package set to true it
+returns the evidence package of that run, or says that the package is too large.
+Review and save the package from the same result: every call, and every
+\`exceptd run\`, is a new run with its own session id, timestamps and deadlines.
+
+run_playbook stops when an \`exceptd run\` of the same or a conflicting playbook
+is active in another process. The assistant sets operator_acknowledged, the
+equivalent of --ack, only after you acknowledge the jurisdiction obligations.
+
+run_playbook counts these indicator results as inconclusive:
+  - an indicator that was not submitted
+  - every miss while a required artifact is not reported as captured
+  - a miss while any artifact the indicator names is not reported as captured
+  - the miss of an indicator that names no artifact, until every artifact of the
+    playbook is reported as captured
+An artifact that was left out counts as not captured. The verdict is not_detected
+only when every indicator is a miss and every artifact is reported as captured.
+An optional artifact that is one of exceptd's own catalogs is not needed.
+
+Protocol versions: 2026-07-28, 2025-11-25 and 2025-06-18.
+Diagnostics go to stderr.`,
     run: `run [playbook] — phases 4-7 (detect → analyze → validate → close).
 
 Invocation modes:

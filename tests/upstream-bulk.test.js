@@ -21,6 +21,8 @@ const record = (id) => ({ id, vulnStatus: "Analyzed", descriptions: [{ lang: "en
 const feedText = (records) => JSON.stringify({ format: "NVD_CVE", vulnerabilities: records.map((cve) => ({ cve })) }, null, 1);
 const CSV = "#model_version:v2026.06.15,score_date:2026-12-13T12:00:20Z\ncve,epss,percentile\nCVE-2020-0001,0.5,0.9\nCVE-2020-0002,1e-05,0.01\n";
 
+const QUICK = { maxAttempts: 3, baseDelayMs: 1, maxDelayMs: 2 };
+
 function tmpDir(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bulk-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -107,15 +109,102 @@ test("download reuses a fresh file, and a failed fetch leaves the cached file as
     assert.equal(fs.readFileSync(dest, "utf8"), "one");
     fs.utimesSync(dest, 1, 1);
 
-    global.fetch = async () => new Response("down", { status: 503 });
-    await assert.rejects(download("https://example.test/feed.bin", dest, 0), /HTTP 503/);
+    let canceled = 0;
+    global.fetch = async () => { calls++; return new Response(new ReadableStream({ cancel() { canceled++; } }), { status: 503 }); };
+    await assert.rejects(download("https://example.test/feed.bin", dest, 0, QUICK), /HTTP 503/);
+    assert.equal(canceled, QUICK.maxAttempts, "the body of every failed response is released");
+    assert.equal(calls, 1 + QUICK.maxAttempts);
+    global.fetch = async () => { calls++; return new Response("gone", { status: 404 }); };
+    await assert.rejects(download("https://example.test/feed.bin", dest, 0, QUICK), /HTTP 404/);
+    assert.equal(calls, 2 + QUICK.maxAttempts, "a missing file is not requested again");
     global.fetch = async () => new Response(new ReadableStream({
       start(c) { c.enqueue(new TextEncoder().encode("tw")); },
       pull(c) { c.error(new Error("connection lost")); },
     }));
-    await assert.rejects(download("https://example.test/feed.bin", dest, 0));
+    await assert.rejects(download("https://example.test/feed.bin", dest, 0, QUICK));
     assert.equal(fs.readFileSync(dest, "utf8"), "one");
     assert.deepEqual(fs.readdirSync(path.dirname(dest)), ["feed.bin"]);
+  } finally {
+    global.fetch = savedFetch;
+  }
+});
+
+test("download retries a server error and a lost connection", async (t) => {
+  const dest = path.join(tmpDir(t), "feed.bin");
+  const savedFetch = global.fetch;
+  const answers = [
+    () => new Response("down", { status: 503 }),
+    () => { throw new TypeError("fetch failed"); },
+    () => new Response("two"),
+  ];
+  try {
+    global.fetch = async () => answers.shift()();
+    await download("https://example.test/feed.bin", dest, 0, QUICK);
+    assert.equal(fs.readFileSync(dest, "utf8"), "two");
+    assert.equal(answers.length, 0);
+  } finally {
+    global.fetch = savedFetch;
+  }
+});
+
+test("a local file error is not retried, and missing local feeds do not hide the ones that exist", async (t) => {
+  const dir = tmpDir(t);
+  const savedFetch = global.fetch;
+  let calls = 0;
+  try {
+    global.fetch = async () => { calls++; throw Object.assign(new Error("disk full"), { code: "ENOSPC", syscall: "write" }); };
+    await assert.rejects(download("https://example.test/feed.bin", path.join(dir, "feed.bin"), 0, QUICK), /disk full/);
+    assert.equal(calls, 1);
+  } finally {
+    global.fetch = savedFetch;
+  }
+  fs.writeFileSync(path.join(dir, "nvdcve-2.0-2023.json"), feedText([record("CVE-2023-0001")]));
+  const failed = [];
+  const ids = ["CVE-2019-0001", "CVE-2020-0001", "CVE-2021-0001", "CVE-2022-0001", "CVE-2023-0001"];
+  const got = await loadNvdRecords(ids, { feedDir: dir, onFeedError: (name) => failed.push(name) });
+  assert.deepEqual([[...got.keys()], failed.length], [["CVE-2023-0001"], 4]);
+});
+
+test("a feed that fails leaves out only its own ids", async (t) => {
+  const savedFetch = global.fetch;
+  const ids = ["CVE-2020-0001", "CVE-2021-0001", "CVE-2022-0001", "CVE-2023-0001"];
+  const load = async (broken, cached = []) => {
+    const failed = [];
+    const read = [];
+    const cacheDir = tmpDir(t);
+    for (const y of cached) fs.writeFileSync(path.join(cacheDir, `nvdcve-2.0-${y}.json.gz`), zlib.gzipSync(JSON.stringify({ vulnerabilities: [{ cve: { id: `CVE-${y}-0001` } }] })));
+    global.fetch = async (url) => {
+      const year = /2\.0-(\d{4})\.json/.exec(String(url))[1];
+      if (broken.includes(year)) return new Response("down", { status: 503 });
+      return new Response(zlib.gzipSync(JSON.stringify({ vulnerabilities: [{ cve: { id: `CVE-${year}-0001` } }] })));
+    };
+    const got = await loadNvdRecords(ids, { cacheDir, retry: QUICK, onFeedError: (name) => failed.push(name), onFile: (f) => read.push(f) });
+    assert.equal(read.length, got.size, "only a file that was read counts towards the age of the records");
+    return { ids: [...got.keys()], failed };
+  };
+  try {
+    for (const [year, rest] of [["2021", ["2020", "2022", "2023"]], ["2020", ["2021", "2022", "2023"]]]) {
+      assert.deepEqual(await load([year]), { ids: rest.map((y) => `CVE-${y}-0001`), failed: [`nvdcve-2.0-${year}.json`] });
+    }
+    await assert.rejects(load(["2020", "2021", "2022"]), /HTTP 503 .*2020/, "three failures in a row end the downloads");
+    ids.push("CVE-2024-0001", "CVE-2025-0001");
+    const names = (...years) => years.map((y) => `nvdcve-2.0-${y}.json`);
+    assert.deepEqual(await load(["2021", "2022", "2023"]), { ids: ["CVE-2020-0001"], failed: names("2021", "2022", "2023", "2024", "2025") });
+    assert.deepEqual(await load(["2020", "2021", "2022"], ["2023", "2025"]), { ids: ["CVE-2023-0001", "CVE-2025-0001"], failed: names("2020", "2021", "2022", "2024") },
+      "a cached feed is still read after the downloads stop, and does not start them again");
+    const unknownAge = await loadNvdRecords(["CVE-2020-0001", "CVE-2023-0001"], {
+      cacheDir: tmpDir(t), retry: QUICK, onFeedError: () => {},
+      onFile: (f) => { if (f.includes("2020")) throw new Error("the file is gone"); },
+    });
+    assert.deepEqual([...unknownAge.keys()], ["CVE-2023-0001"], "records of a feed whose age is unknown are not returned");
+    const cacheDir = tmpDir(t);
+    for (const y of ["2020", "2021", "2022"]) fs.writeFileSync(path.join(cacheDir, `nvdcve-2.0-${y}.json.gz`), "damaged");
+    const damaged = [];
+    const got = await loadNvdRecords(ids, { cacheDir, retry: QUICK, onFeedError: (name) => damaged.push(name) });
+    assert.deepEqual([[...got.keys()], damaged], [["CVE-2023-0001", "CVE-2024-0001", "CVE-2025-0001"], names("2020", "2021", "2022")],
+      "damaged files on disk do not stop the downloads");
+    ids.length = 1;
+    await assert.rejects(load(["2020"]), /HTTP 503/, "a load with no feed read fails");
   } finally {
     global.fetch = savedFetch;
   }
