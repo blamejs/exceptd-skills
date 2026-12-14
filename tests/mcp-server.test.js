@@ -98,6 +98,15 @@ function tempDir(prefix) {
 // A playbook that runs elsewhere on this machine must not appear in these results.
 process.env.EXCEPTD_LOCK_DIR = path.join(tempDir('exceptd-mcp-own-locks-'), 'locks');
 
+/** Settles as `promise` does. After a minute it stops `child` and fails. */
+async function within(child, promise) {
+  let timer;
+  const expired = new Promise((_, reject) => {
+    timer = setTimeout(() => { child.kill(); reject(new Error('the server did not answer or exit within a minute')); }, 60000);
+  });
+  try { return await Promise.race([promise, expired]); } finally { clearTimeout(timer); }
+}
+
 /** Runs the real CLI with `input` on stdin. Every stdout line must be a JSON-RPC 2.0 message. */
 function runCli(input, opts = {}) {
   const r = spawnSync(process.execPath, [...(opts.nodeArgs || []), opts.cli || CLI, 'mcp', ...(opts.args || [])], {
@@ -560,12 +569,15 @@ test('encodeMessage writes one line that decodes to the same message', () => {
 
 test('cancellation removes a queued request and matches ids by type', () => {
   const cancel = (requestId) => ({ jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId } });
-  const r = runCli(lines([
+  const out = [];
+  const tasks = [];
+  const session = createSession({ send: (m) => out.push(m), schedule: (f) => tasks.push(f), ready: () => true });
+  for (const m of [
     toolCall(1, 'list_skills', {}), toolCall(2, 'list_skills', {}), toolCall(3, 'list_skills', {}),
     cancel(2), cancel('3'), cancel(99), { jsonrpc: '2.0', method: 'notifications/cancelled' },
-  ]));
-  assert.equal(r.status, 0);
-  assert.deepEqual(r.messages.map((m) => m.id), [1, 3]);
+  ]) session.receive(m);
+  while (tasks.length) tasks.shift()();
+  assert.deepEqual(out.map((m) => m.id), [1, 3]);
 });
 
 test('subscriptions/listen is acknowledged, does not block, and ends with stdin or a cancellation', () => {
@@ -669,11 +681,11 @@ test('a client that closes stderr still gets its answers after a diagnostic', as
   child.stdin.on('error', () => { /* reported through `exited` */ });
   let text = '';
   let wake = () => {};
-  child.stdout.on('data', (d) => { text += d; wake(); });
-  const reply = (id) => Promise.race([exited, new Promise((resolve) => {
+  child.stdout.setEncoding('utf8').on('data', (d) => { text += d; wake(); });
+  const reply = (id) => within(child, Promise.race([exited, new Promise((resolve) => {
     wake = () => { if (text.split('\n').slice(0, -1).some((l) => JSON.parse(l).id === id)) resolve(id); };
     wake();
-  })]);
+  })]));
   const ask = (id) => { child.stdin.write(lines([legacy(id, 'ping')])); return reply(id); };
   try {
     assert.equal(await ask('first'), 'first');
@@ -684,7 +696,7 @@ test('a client that closes stderr still gets its answers after a diagnostic', as
     await new Promise((resolve) => { setTimeout(resolve, 300); });
     assert.equal(await ask('third'), 'third');
     child.stdin.end();
-    assert.equal(await exited, 'exit 0');
+    assert.equal(await within(child, exited), 'exit 0');
   } finally {
     child.kill();
   }
@@ -698,7 +710,7 @@ test('the process exits 0 without an error trace when the client closes its end 
   child.stdout.destroy();
   for (let i = 0; i < 20; i++) child.stdin.write(lines([toolCall(i, 'list_playbooks', {})]));
   child.stdin.end();
-  const code = await new Promise((resolve) => child.on('exit', resolve));
+  const code = await within(child, new Promise((resolve) => child.on('exit', resolve)));
   assert.equal(code, 0);
   assert.equal(stderr, '');
 });
@@ -807,6 +819,7 @@ function allRows(name, args, list) {
     assert.equal(body.returned, body[list].length);
     rows.push(...body[list]);
     if (body.next_offset === null) assert.equal(rows.length, body.total);
+    else assert.ok(Number.isInteger(body.next_offset) && body.next_offset > offset, `next_offset ${body.next_offset} after offset ${offset}`);
     offset = body.next_offset;
   }
   return rows;
@@ -1008,11 +1021,11 @@ test('brief_playbook with air_gap returns the offline source of each artifact th
   const offline = artifacts.map((a) => a.air_gap_alternative || a.source);
   assert.notDeepEqual(offline, artifacts.map((a) => a.source));
   assert.deepEqual(sources({ air_gap: true }), offline);
-  assert.deepEqual(sources({}), artifacts.map((a) => a.source));
+  withEnv({ EXCEPTD_AIR_GAP: undefined }, () => assert.deepEqual(sources({}), artifacts.map((a) => a.source)));
   for (const args of [{}, { air_gap: false }]) withEnv({ EXCEPTD_AIR_GAP: '1' }, () => assert.deepEqual(sources(args), offline));
   assert.equal(call('brief_playbook', { playbook: 'hardening', section: 'look', air_gap: true }).body.air_gap_mode, true);
 
-  const online = call('brief_playbook', { playbook: 'hardening' }).body;
+  const online = withEnv({ EXCEPTD_AIR_GAP: undefined }, () => call('brief_playbook', { playbook: 'hardening' }).body);
   assert.equal(online.air_gap_mode, false);
   assert.doesNotMatch(online.next_step, /air_gap/);
   const overview = call('brief_playbook', { playbook: 'hardening', air_gap: true }).body;
@@ -1135,6 +1148,8 @@ test('run_playbook returns the evidence package of the same run when it is asked
       assert.deepEqual(body.evidence_package, close.evidence_package, `${id} ${verdict}`);
       assert.equal(body.evidence_package.signed, false);
       assert.match(body.next_step, /Tell the user that it is unsigned/);
+      assert.match(body.next_step, /Save evidence_coverage beside it with the same session_id/);
+      assert.equal(typeof body.evidence_coverage.known, 'number');
       assert.equal('evidence_package_note' in body, false);
       assert.equal((body.omitted || []).some((o) => o.field === 'evidence_package'), false);
       if (body.fields_left_out) {
@@ -1979,15 +1994,15 @@ test('a damaged data file fails only the tools that use it, until it is repaired
   const exited = new Promise((resolve) => child.on('exit', resolve));
   let text = '';
   let wake = () => {};
-  child.stdout.on('data', (d) => { text += d; wake(); });
+  child.stdout.setEncoding('utf8').on('data', (d) => { text += d; wake(); });
   /** Every tool's result, by name. */
   const callAll = async () => {
     text = '';
     child.stdin.write(lines(names.map((n, i) => toolCall(i, n.split(' ')[0], CALLS[n]))));
-    await Promise.race([
+    await within(child, Promise.race([
       exited.then((code) => { throw new Error(`the server exited with ${code}`); }),
       new Promise((resolve) => { wake = () => { if (text.split('\n').length > names.length) resolve(); }; wake(); }),
-    ]);
+    ]));
     const replies = text.trim().split('\n').map((l) => JSON.parse(l));
     return Object.fromEntries(replies.map((r) => [names[r.id], r.result]));
   };
@@ -2043,7 +2058,7 @@ test('a damaged data file fails only the tools that use it, until it is repaired
       for (const n of names) assert.deepEqual(stable(repaired[n]), stable(healthy[n]), `${label} repaired, ${n}`);
     }
     child.stdin.end();
-    assert.equal(await exited, 0);
+    assert.equal(await within(child, exited), 0);
   } finally {
     child.kill();
   }

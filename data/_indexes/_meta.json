@@ -1,14 +1,14 @@
 {
   "schema_version": "1.1.0",
-  "generated_at": "2026-12-14T19:15:16.000Z",
+  "generated_at": "2026-12-14T19:46:50.302Z",
   "generator": "scripts/build-indexes.js",
   "source_count": 64,
   "source_hashes": {
-    "manifest.json": "2a6191448e4b8b528e8ad0eb844b5aaf62e6a67a91b9cab90d17cea88d8b3f41",
-    "README.md": "2fcf1e4101cd7c9923e36c30ea3937f46fbee014ebb916b45d56265c010edcb3",
+    "manifest.json": "e9439d8da7b1ed4e22c566515876e056aca4a26b75997e5c282aea48d4de43d2",
+    "README.md": "d41c034eac45b843532a0bc683e541e4a73152abc911a7cc7588568e933c14a3",
     "data/atlas-ttps.json": "cb9c39c6590cdadc43f3ac1b1608c1ac9d2111c724d0f8e993b916a40e50b26d",
     "data/attack-techniques.json": "3c703eaa10693eae8b341a1264dca11b6fdda798abf1de55be75118059eed24d",
-    "data/cve-catalog.json": "90b9d44b5a973a9f19d966bafbaae9021e2d5f199e0f89272b23ed805f26632d",
+    "data/cve-catalog.json": "a2974b9764a21ba05054a296545332a96ea209ba7a2d56331088c199dda52765",
     "data/cwe-catalog.json": "feb92bf7bb60cfc5cf0cbc1b39209a149a958bb686799d6f3a83d60b04558d93",
     "data/d3fend-catalog.json": "e218f52ebd680138a4b8af3b37ccb5fcce8000389ae6f332e50d05696bcae10a",
     "data/dlp-controls.json": "0dfb7dbb61c7f4c387781fd96c1aacda53d7899223d7c6860b6a8dd6d7f3bff7",

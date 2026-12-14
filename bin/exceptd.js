@@ -1540,6 +1540,8 @@ run_playbook does not save anything. With include_evidence_package set to true i
 returns the evidence package of that run, or says that the package is too large.
 Review and save the package from the same result: every call, and every
 \`exceptd run\`, is a new run with its own session id, timestamps and deadlines.
+To keep the notification deadlines of an earlier run for the same incident, add
+the fields of its clock_signals to signals in the new run.
 
 run_playbook stops when an \`exceptd run\` of the same or a conflicting playbook
 is active in another process. The assistant sets operator_acknowledged, the
@@ -1551,6 +1553,9 @@ run_playbook counts these indicator results as inconclusive:
   - a miss while any artifact the indicator names is not reported as captured
   - the miss of an indicator that names no artifact, until every artifact of the
     playbook is reported as captured
+  - a hit whose false-positive tests are not confirmed. brief_playbook section
+    "indicators" lists the tests. The assistant confirms them in
+    "<indicator-id>__fp_profile" and "<indicator-id>__fp_checks".
 An artifact that was left out counts as not captured. The verdict is not_detected
 only when every indicator is a miss and every artifact is reported as captured.
 An optional artifact that is one of exceptd's own catalogs is not needed.

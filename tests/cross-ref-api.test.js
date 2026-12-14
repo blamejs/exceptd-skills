@@ -160,6 +160,9 @@ test('trackLoads reports the unusable files its function loads, and reads a repa
     'write("bad.json", GOOD); write("missing.json", GOOD);',
     'out.repaired = track("bad.json", "missing.json");',
     'write("blank.json", JSON.stringify({ _: 1 })); track("blank.json"); write("blank.json", GOOD); out.filled = track("blank.json");',
+    // A healthy file is replaced, and removed and replaced, by one with its size and modification time.
+    'const next = (n) => { write("next.json", JSON.stringify({ a: n })); fs.renameSync(p("next.json"), p("good.json")); return track("good.json").values[0]; };',
+    'out.replaced = [next(2)]; fs.rmSync(p("good.json")); track("good.json"); out.replaced.push(next(3), next(1));',
     'fs.rmSync(p("good.json")); out.deleted = track("good.json"); out.deletedUntracked = x._loadCatalog("good.json");',
     'out.history = x.getLoadErrors().map((e) => e.file);',
     'out.untracked = [x._loadCatalog("empty.json"), x._loadCatalog("null.json")];',
@@ -180,6 +183,7 @@ test('trackLoads reports the unusable files its function loads, and reads a repa
     assert.deepEqual([out.inner, out.outer, out.again], [['bad.json'], [], 1]);
     assert.deepEqual(out.repaired, { failed: [], values: [{ a: 1 }, { a: 1 }] });
     assert.deepEqual(out.filled, { failed: [], values: [{ a: 1 }] }, 'a file without entries is read again too');
+    assert.deepEqual(out.replaced, [{ a: 2 }, { a: 3 }, { a: 1 }]);
     assert.deepEqual([out.deleted.failed.map((f) => f.file), out.deleted.values], [['good.json'], [{}]], 'a cached copy does not stand in for a deleted file');
     assert.deepEqual(out.deletedUntracked, { a: 1 });
     assert.deepEqual(out.history, ['bad.json'], 'the history keeps each distinct failure once');

@@ -29,6 +29,26 @@ function tmpDir(t) {
   return dir;
 }
 
+test("download tries again after a timeout, and not once the retry window has passed", async (t) => {
+  const saved = global.fetch;
+  const realNow = Date.now;
+  t.after(() => { global.fetch = saved; Date.now = realNow; });
+  // Seconds that pass during each try, seconds that pass while waiting after it, and the number of tries made.
+  for (const [during, after, tries] of [[180, 0, 2], [10, 0, 3], [180, 40, 1], [300, 0, 1]]) {
+    let clock = realNow();
+    Date.now = () => clock;
+    let calls = 0;
+    global.fetch = async () => {
+      calls++;
+      clock += during * 1000;
+      setImmediate(() => { clock += after * 1000; });
+      throw new DOMException("timed out", "TimeoutError");
+    };
+    await assert.rejects(download("https://feeds.example/f", path.join(tmpDir(t), "f"), 1000, { maxAttempts: 3, baseDelayMs: 40, maxDelayMs: 40 }), /timed out/);
+    assert.equal(calls, tries, `${during}s per try, ${after}s of waiting`);
+  }
+});
+
 test("feedYear maps ids before 2002 to the 2002 feed and returns null for non-CVE ids", () => {
   assert.equal(feedYear("CVE-1999-0001"), 2002);
   assert.equal(feedYear("CVE-2026-123456"), 2026);
