@@ -130,7 +130,6 @@
       "CVE-2023-41061",
       "CVE-2024-21413",
       "CVE-2024-30040",
-      "CVE-2024-3154",
       "CVE-2024-3400",
       "CVE-2024-38189",
       "CVE-2025-10164",
@@ -330,6 +329,7 @@
       "webapp-security"
     ],
     "evidence_cves": [
+      "BUG-2026-NIGHTMARE-ECLIPSE-YELLOWKEY",
       "CVE-2005-2773",
       "CVE-2007-3010",
       "CVE-2010-5330",
@@ -360,6 +360,7 @@
       "CVE-2024-12356",
       "CVE-2024-12450",
       "CVE-2024-21887",
+      "CVE-2024-3154",
       "CVE-2024-3273",
       "CVE-2024-3400",
       "CVE-2024-5565",
@@ -376,6 +377,7 @@
       "CVE-2026-26015",
       "CVE-2026-30616",
       "CVE-2026-30617",
+      "CVE-2026-30623",
       "CVE-2026-30624",
       "CVE-2026-30625",
       "CVE-2026-42271",
@@ -525,10 +527,9 @@
       "CVE-2025-54136",
       "CVE-2025-54948",
       "CVE-2025-58034",
-      "CVE-2025-59389",
-      "CVE-2025-62847",
       "CVE-2025-64328",
       "CVE-2025-66644",
+      "CVE-2025-67038",
       "CVE-2025-9377",
       "CVE-2026-10520",
       "CVE-2026-106931",
@@ -542,7 +543,6 @@
       "CVE-2026-26015",
       "CVE-2026-30616",
       "CVE-2026-30617",
-      "CVE-2026-30623",
       "CVE-2026-30624",
       "CVE-2026-30625",
       "CVE-2026-34910",
@@ -616,6 +616,7 @@
       "CVE-2024-43573",
       "CVE-2024-44309",
       "CVE-2024-9526",
+      "CVE-2025-0133",
       "CVE-2025-27915",
       "CVE-2025-48700",
       "CVE-2025-66376",
@@ -652,8 +653,8 @@
       "CVE-2016-10033",
       "CVE-2022-36804",
       "CVE-2024-41710",
+      "CVE-2025-62847",
       "CVE-2026-24061",
-      "CVE-2026-30623",
       "CVE-2026-31230",
       "CVE-2026-39884",
       "CVE-2026-86060"
@@ -710,9 +711,12 @@
       "CVE-2024-6670",
       "CVE-2024-9379",
       "CVE-2024-9465",
+      "CVE-2025-1094",
       "CVE-2025-25181",
       "CVE-2025-25257",
       "CVE-2025-57819",
+      "CVE-2025-59389",
+      "CVE-2025-62849",
       "CVE-2026-114625",
       "CVE-2026-21643",
       "CVE-2026-42208",
@@ -838,6 +842,7 @@
       "CVE-2025-33236",
       "CVE-2025-3466",
       "CVE-2025-37164",
+      "CVE-2025-3928",
       "CVE-2025-43200",
       "CVE-2025-4428",
       "CVE-2025-49704",
@@ -847,7 +852,6 @@
       "CVE-2025-61882",
       "CVE-2025-6204",
       "CVE-2025-62593",
-      "CVE-2025-62848",
       "CVE-2025-67038",
       "CVE-2025-8875",
       "CVE-2025-8876",
@@ -946,13 +950,15 @@
       "CVE-2024-0519",
       "CVE-2024-42478",
       "CVE-2024-53150",
+      "CVE-2025-22226",
       "CVE-2025-24991",
       "CVE-2025-48633",
       "CVE-2025-5419",
       "CVE-2025-5777",
       "CVE-2026-11645",
       "CVE-2026-24213",
-      "CVE-2026-3055"
+      "CVE-2026-3055",
+      "CVE-2026-7482"
     ],
     "framework_controls_partially_addressing": [
       "NIST-800-53-SI-10",
@@ -1019,7 +1025,6 @@
       "CVE-2023-49103",
       "CVE-2024-21182",
       "CVE-2024-24919",
-      "CVE-2024-40635",
       "CVE-2025-31125",
       "CVE-2025-68686",
       "CVE-2026-20133",
@@ -1120,7 +1125,6 @@
       "webapp-security"
     ],
     "evidence_cves": [
-      "BUG-2026-NIGHTMARE-ECLIPSE-GREENPLASMA",
       "CVE-2002-0367",
       "CVE-2010-0840",
       "CVE-2013-0643",
@@ -1139,6 +1143,7 @@
       "CVE-2019-1388",
       "CVE-2019-1405",
       "CVE-2019-3010",
+      "CVE-2020-17103-REREGRESSION-2026",
       "CVE-2020-1938",
       "CVE-2020-3950",
       "CVE-2020-8655",
@@ -1167,7 +1172,6 @@
       "CVE-2024-8068",
       "CVE-2025-48543",
       "CVE-2025-48572",
-      "CVE-2025-62849",
       "CVE-2026-102490",
       "CVE-2026-21533",
       "CVE-2026-41091",
@@ -1329,6 +1333,7 @@
       "CVE-2025-32975",
       "CVE-2025-3935",
       "CVE-2025-49706",
+      "CVE-2025-55241",
       "CVE-2025-64513",
       "CVE-2026-16232",
       "CVE-2026-20127",
@@ -1417,7 +1422,6 @@
       "CVE-2025-4008",
       "CVE-2025-49596",
       "CVE-2025-61757",
-      "CVE-2026-0300",
       "CVE-2026-20253",
       "CVE-2026-24423",
       "CVE-2026-26190",
@@ -1733,8 +1737,7 @@
       "CVE-2023-38831",
       "CVE-2023-51764",
       "CVE-2023-51765",
-      "CVE-2023-51766",
-      "CVE-2026-32202"
+      "CVE-2023-51766"
     ],
     "framework_controls_partially_addressing": [
       "NIST-800-53-SA-12",
@@ -1805,8 +1808,7 @@
       "self-update-integrity"
     ],
     "evidence_cves": [
-      "CVE-2022-40139",
-      "CVE-2026-32202"
+      "CVE-2022-40139"
     ],
     "framework_controls_partially_addressing": [
       "NIST-800-53-SI-7",
@@ -1857,7 +1859,6 @@
       "CVE-2023-36884",
       "CVE-2025-39964",
       "CVE-2025-62215",
-      "CVE-2026-31635",
       "CVE-2026-33825",
       "CVE-2026-46333"
     ],
@@ -2087,7 +2088,6 @@
       "CVE-2024-7694",
       "CVE-2025-2749",
       "CVE-2025-31324",
-      "CVE-2025-3928",
       "CVE-2025-52691",
       "CVE-2026-21877",
       "CVE-2026-48908",
@@ -2443,9 +2443,7 @@
       "webapp-security"
     ],
     "evidence_cves": [
-      "BUG-2026-NIGHTMARE-ECLIPSE-GREENPLASMA",
       "BUG-2026-NIGHTMARE-ECLIPSE-UNDEFEND",
-      "BUG-2026-NIGHTMARE-ECLIPSE-YELLOWKEY",
       "CVE-2018-13374",
       "CVE-2019-15752",
       "CVE-2021-23874",
@@ -2704,17 +2702,17 @@
       "CVE-2025-21042",
       "CVE-2025-21043",
       "CVE-2025-22457",
+      "CVE-2025-24201",
       "CVE-2025-25249",
       "CVE-2025-27363",
+      "CVE-2025-43300",
       "CVE-2025-5419",
-      "CVE-2025-6965",
       "CVE-2025-9242",
       "CVE-2026-0300",
       "CVE-2026-111497",
       "CVE-2026-11645",
       "CVE-2026-22778",
       "CVE-2026-3909",
-      "CVE-2026-42945",
       "CVE-2026-43500",
       "CVE-2026-46300",
       "CVE-2026-53266",
@@ -3010,6 +3008,7 @@
       "CVE-2024-21893",
       "CVE-2024-6587",
       "CVE-2025-25297",
+      "CVE-2025-53767",
       "CVE-2025-56520",
       "CVE-2025-61884",
       "CVE-2026-15409",
@@ -3171,22 +3170,9 @@
       "supply-chain-integrity"
     ],
     "evidence_cves": [
-      "CVE-2025-0133",
-      "CVE-2025-10725",
-      "CVE-2025-1094",
       "CVE-2025-14847",
-      "CVE-2025-21085",
-      "CVE-2025-22224",
       "CVE-2025-22225",
-      "CVE-2025-22226",
-      "CVE-2025-24201",
-      "CVE-2025-38352",
-      "CVE-2025-43300",
-      "CVE-2025-53767",
-      "CVE-2025-55241",
-      "CVE-2025-59529",
       "CVE-2025-8671",
-      "CVE-2026-7482",
       "MAL-2024-PYPI-ULTRALYTICS-XMRIG",
       "MAL-2025-AI-FOUND-FFMPEG-BIGSLEEP",
       "MAL-2025-PYPI-COLORAMA-SOLANA-STEALER",
@@ -3254,11 +3240,10 @@
       "CVE-2011-0411",
       "CVE-2015-1769",
       "CVE-2015-3246",
-      "CVE-2016-3643",
-      "CVE-2026-31635"
+      "CVE-2016-3643"
     ],
     "last_verified": "2026-05-18",
-    "notes": "Added v0.13.16 to back the DirtyDecrypt (CVE-2026-31635) cwe_refs entry. MITRE deprecated this as a category in CWE 4.x but the rxgk-kernel-LPE CWE assignment in the published advisory cited CWE-264 directly, so the local catalog must accept the legacy reference."
+    "notes": "CWE-264 is a deprecated MITRE category. The local catalog keeps it because older CVE records still cite it."
   },
   "CWE-367": {
     "id": "CWE-367",
@@ -3280,14 +3265,15 @@
     ],
     "evidence_cves": [
       "CVE-2015-3246",
-      "CVE-2020-17103-REREGRESSION-2026",
       "CVE-2022-48618",
       "CVE-2023-35311",
       "CVE-2024-0132",
-      "CVE-2024-30088"
+      "CVE-2024-30088",
+      "CVE-2025-22224",
+      "CVE-2025-38352"
     ],
     "last_verified": "2026-05-18",
-    "notes": "Added v0.13.17 to back the MiniPlasma cldflt.sys re-regression entry. CWE-367 is the standard MITRE classification for TOCTOU races; the cldflt.sys HsmOsBlockPlaceholderAccess primitive validates a placeholder file's accessibility once, then is racing against a junction / symlink swap before the kernel acts on the cached decision."
+    "notes": "CWE-367 is the standard MITRE classification for TOCTOU races, where a product checks the state of a resource and the state changes before the product uses it."
   },
   "CWE-1390": {
     "id": "CWE-1390",
@@ -3307,13 +3293,12 @@
       "CWE-1392"
     ],
     "evidence_cves": [
-      "BUG-2026-NIGHTMARE-ECLIPSE-YELLOWKEY",
       "CVE-2021-38647",
       "CVE-2021-38648",
       "CVE-2026-55040"
     ],
     "last_verified": "2026-05-18",
-    "notes": "Added v0.13.17 to back the YellowKey BitLocker TPM-only bypass entry. CWE-1390 captures the structural weakness of TPM-only BitLocker — the TPM unseals the VMK based on platform-state attestation alone, with no user-authentication component, so a boot-flow bypass can inherit the unsealed key without ever proving identity."
+    "notes": "CWE-1390 covers products that accept an identity claim on weak proof. Use a more specific child weakness when the advisory supports one."
   },
   "CWE-693": {
     "id": "CWE-693",
@@ -3358,6 +3343,7 @@
       "CVE-2025-68668",
       "CVE-2026-21510",
       "CVE-2026-21513",
+      "CVE-2026-32202",
       "CVE-2026-58704"
     ],
     "last_verified": "2026-05-18",
@@ -3420,6 +3406,7 @@
     ],
     "related_weaknesses": [],
     "evidence_cves": [
+      "BUG-2026-NIGHTMARE-ECLIPSE-GREENPLASMA",
       "CVE-2015-1130",
       "CVE-2015-5287",
       "CVE-2018-8440",
@@ -3565,7 +3552,6 @@
       "CVE-2025-31200",
       "CVE-2025-31277",
       "CVE-2025-6543",
-      "CVE-2025-6965",
       "CVE-2025-7775",
       "CVE-2026-20700",
       "CVE-2026-34159",
@@ -3689,6 +3675,7 @@
       "CVE-2023-33107",
       "CVE-2023-6345",
       "CVE-2024-38080",
+      "CVE-2024-40635",
       "CVE-2025-24985",
       "CVE-2025-48595",
       "CVE-2026-21385",
@@ -3882,6 +3869,7 @@
       "CVE-2013-5065",
       "CVE-2014-4113",
       "CVE-2019-1132",
+      "CVE-2025-62848",
       "CVE-2026-21525",
       "CVE-2026-76418"
     ],
@@ -4269,6 +4257,7 @@
       "CVE-2025-25249",
       "CVE-2025-32706",
       "CVE-2026-22778",
+      "CVE-2026-42945",
       "CVE-2026-53362",
       "CVE-2026-85880",
       "CVE-2026-94127"
@@ -4465,6 +4454,8 @@
       "CVE-2023-38180",
       "CVE-2023-44487",
       "CVE-2023-50868",
+      "CVE-2025-21085",
+      "CVE-2025-59529",
       "CVE-2026-24215",
       "CVE-2026-28318",
       "CVE-2026-45498"
@@ -5824,7 +5815,8 @@
     "related_weaknesses": [],
     "evidence_cves": [
       "CVE-2010-3904",
-      "CVE-2022-20699"
+      "CVE-2022-20699",
+      "CVE-2026-31635"
     ],
     "last_verified": "2026-05-19",
     "notes": "Bulk-imported v0.13.18 from the canonical MITRE Top 25 + commonly-referenced-class expansion.",
@@ -6170,6 +6162,7 @@
     ],
     "skills_referencing": [],
     "evidence_cves": [
+      "CVE-2025-10725",
       "CVE-2026-48172"
     ],
     "framework_controls_partially_addressing": [],
@@ -6226,7 +6219,7 @@
     "name": "Insufficient Granularity of Access Control",
     "abstraction": "Base",
     "category": "Access Control",
-    "description": "The product implements access controls via a policy or other feature with the intention to disable or restrict accesses, but the access-control granularity is too coarse, so a protected resource can be reached at a finer level than the policy distinguishes. Cited by NVD for the Apple RPAC pointer-authentication bypass (CVE-2025-31201), where the protection's granularity was insufficient to stop an arbitrary read/write primitive.",
+    "description": "The product implements access controls via a policy or other feature with the intention to disable or restrict accesses, but the access-control granularity is too coarse, so a protected resource can be reached at a finer level than the policy distinguishes. Cited by NVD for the Apple RPAC flaw (CVE-2025-31201), where an attacker who already has arbitrary read and write capability may be able to bypass Pointer Authentication.",
     "top_25_rank_2024": null,
     "top_25_rank_2025": null,
     "view_memberships": [
@@ -6239,6 +6232,7 @@
     "skills_referencing": [],
     "evidence_cves": [
       "CVE-2025-31201",
+      "CVE-2026-33825",
       "CVE-2026-56155"
     ],
     "framework_controls_partially_addressing": [
@@ -7303,7 +7297,8 @@
     ],
     "related_attack_patterns_capec": [],
     "evidence_cves": [
-      "CVE-2022-42475"
+      "CVE-2022-42475",
+      "CVE-2025-6965"
     ],
     "framework_controls_partially_addressing": [
       "NIST-800-53-SI-10",
@@ -7607,7 +7602,8 @@
       "CAPEC-34"
     ],
     "evidence_cves": [
-      "CVE-2022-26352"
+      "CVE-2022-26352",
+      "CVE-2025-1094"
     ],
     "framework_controls_partially_addressing": [
       "NIST-800-53-SI-10",

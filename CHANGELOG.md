@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.22.1 — 2026-12-14
+
+The minimum supported Node.js is now 26.15.0, the current Node.js 26 LTS release, so `engines.node` reads `>=26.15.0`. Releases after 26.13.1 fix CVE-2026-143884, CVE-2026-143936, CVE-2026-143937, CVE-2026-143938, CVE-2026-143940 and CVE-2026-123873. Upgrade Node.js to 26.15.0 or later before upgrading exceptd.
+
+183 catalog entries are corrected against NVD, CISA KEV, CVE records and vendor advisories. Every CVE entry now agrees with NVD and KEV on CVSS, KEV status and KEV dates, and the 32 entries listed in issue #467 are re-curated. Corrections that change what an entry describes:
+
+- CVE-2024-3154 is a systemd property injection through Pod annotations in CRI-O, and CVE-2024-40635 is a containerd UID:GID overflow that runs a container as root.
+- CVE-2025-21085 is a PingFederate memory-use flaw. The log-disclosure flaw in Cisco Duo Authentication Proxy that the entry described is CVE-2025-20345, which has no catalog entry yet.
+- CVE-2026-30623 is a command execution flaw in LiteLLM's MCP server creation.
+- CVE-2026-31635 is a remote denial of service in the Linux rxrpc code. The DirtyDecrypt privilege escalation belongs to CVE-2026-43500.
+- CVE-2025-62847, CVE-2025-62848, CVE-2025-62849 and CVE-2025-59389 carry the mechanism QNAP gives for each flaw.
+- CVE-2026-0766 is marked as rejected, because its CVE record was rejected on 2026-09-02.
+
+28 entries have a new RWEP score. The largest increases are CVE-2026-46300 (Fragnesia, 35 to 80) and CVE-2026-111497 (the Brotli decoder flaw, 55 to 90), both now listed in CISA KEV and scored as actively exploited. CVE-2008-4128, CVE-2024-21182, CVE-2025-27363, CVE-2026-0257, CVE-2026-42271, CVE-2026-42945 and CVE-2026-50751 rise by 20, and CVE-2025-1976, CVE-2025-3928 and CVE-2025-42599 fall by 20 because no public exploit is known. If you triage by RWEP band, re-run your triage for these entries. The skills, the playbooks and the CIS Kubernetes Benchmark 4.2.13 and 5.3 gap records state the corrected facts.
+
+EPSS scores are current to 2026-12-14, and KEV entries carry CISA's forensic-triage flag.
+
+The catalog's KEV, EPSS, NVD and RFC fields now update in the repository every night. The workflow applies the changes, rebuilds the indexes, runs the data gates and the tests that name a changed entry, and opens a pull request that merges when the required checks pass. An update that a gate rejects is left out and listed in a tracking issue, together with the entries whose last curator check is more than 180 days old. New KEV entries still arrive as drafts for curation. Data merged this way reaches npm users in the next release.
+
+`exceptd refresh` has two new options. `--exclude <ids>` skips the listed entries, and `--new-only` applies new entries without changing existing ones. When a refresh finds that CISA has listed a catalogued CVE, it now also sets `active_exploitation` to `confirmed`, recomputes RWEP and records the listing in the entry's notes.
+
+`npm run reverify-cve-sources` compares catalog entries with NVD and CISA KEV and lists the ones that differ. With `-- --apply` it records the date in a new optional field, `nvd_kev_verified`, on the entries that match. `source_verified` keeps its meaning: the date a curator last checked the entry against its sources.
+
+CSAF evidence no longer lists a fixed version as an affected product. For a catalog version such as `Windows Server 2022 before build 10.0.20348.230`, the export named 10.0.20348.230, the fixed build, under `known_affected`. Text of that kind, and text that lists several versions, now adds no product and is reported as a `csaf_branch_unparseable` runtime error. Text such as `FortiOS 7.6.0 through 7.6.4` is exported as a version range. Regenerate CSAF evidence that you feed to a scanner or share with a customer.
+
+`exceptd prefetch` reads NVD and EPSS from their bulk feeds when it needs 100 or more entries. A full KEV, NVD and EPSS prefetch takes under a minute and does not need an NVD API key.
+
 ## 0.22.0 — 2026-11-20
 
 The minimum supported Node.js is now 26.13.1, the current Node.js 26 LTS release, so `engines.node` reads `>=26.13.1`. Installing on Node.js 24 now prints an engines warning, and `npm install --engine-strict` refuses it. Upgrade Node.js to 26.13.1 or later before upgrading exceptd. The CI, release and Docker test images run Node.js 26.13.1.

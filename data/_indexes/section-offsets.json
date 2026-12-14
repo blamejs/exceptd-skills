@@ -19,7 +19,7 @@
   "skills": {
     "kernel-lpe-triage": {
       "path": "skills/kernel-lpe-triage/skill.md",
-      "total_bytes": 32318,
+      "total_bytes": 32409,
       "total_lines": 396,
       "frontmatter": {
         "line_start": 1,
@@ -33,16 +33,16 @@
           "normalized_name": "threat-context",
           "line": 59,
           "byte_start": 1746,
-          "byte_end": 8474,
-          "bytes": 6728,
+          "byte_end": 8521,
+          "bytes": 6775,
           "h3_count": 3
         },
         {
           "name": "Framework Lag Declaration",
           "normalized_name": "framework-lag-declaration",
           "line": 132,
-          "byte_start": 8474,
-          "byte_end": 10993,
+          "byte_start": 8521,
+          "byte_end": 11040,
           "bytes": 2519,
           "h3_count": 0
         },
@@ -50,8 +50,8 @@
           "name": "TTP Mapping (MITRE ATT&CK Enterprise, mid-2026)",
           "normalized_name": "ttp-mapping",
           "line": 148,
-          "byte_start": 10993,
-          "byte_end": 13910,
+          "byte_start": 11040,
+          "byte_end": 13957,
           "bytes": 2917,
           "h3_count": 0
         },
@@ -59,17 +59,17 @@
           "name": "Exploit Availability Matrix",
           "normalized_name": "exploit-availability-matrix",
           "line": 165,
-          "byte_start": 13910,
-          "byte_end": 14790,
-          "bytes": 880,
+          "byte_start": 13957,
+          "byte_end": 14844,
+          "bytes": 887,
           "h3_count": 0
         },
         {
           "name": "Compliance Theater Check",
           "normalized_name": "compliance-theater-check",
           "line": 176,
-          "byte_start": 14790,
-          "byte_end": 16862,
+          "byte_start": 14844,
+          "byte_end": 16916,
           "bytes": 2072,
           "h3_count": 0
         },
@@ -77,8 +77,8 @@
           "name": "Analysis Procedure",
           "normalized_name": "analysis-procedure",
           "line": 194,
-          "byte_start": 16862,
-          "byte_end": 22379,
+          "byte_start": 16916,
+          "byte_end": 22433,
           "bytes": 5517,
           "h3_count": 6
         },
@@ -86,17 +86,17 @@
           "name": "Output Format",
           "normalized_name": "output-format",
           "line": 303,
-          "byte_start": 22379,
-          "byte_end": 24759,
-          "bytes": 2380,
+          "byte_start": 22433,
+          "byte_end": 24850,
+          "bytes": 2417,
           "h3_count": 0
         },
         {
           "name": "Detection Rules",
           "normalized_name": "detection-rules",
           "line": 348,
-          "byte_start": 24759,
-          "byte_end": 25448,
+          "byte_start": 24850,
+          "byte_end": 25539,
           "bytes": 689,
           "h3_count": 0
         },
@@ -104,8 +104,8 @@
           "name": "Defensive Countermeasure Mapping",
           "normalized_name": "defensive-countermeasure-mapping",
           "line": 371,
-          "byte_start": 25448,
-          "byte_end": 30110,
+          "byte_start": 25539,
+          "byte_end": 30201,
           "bytes": 4662,
           "h3_count": 0
         },
@@ -113,8 +113,8 @@
           "name": "Hand-Off / Related Skills",
           "normalized_name": "hand-off",
           "line": 387,
-          "byte_start": 30110,
-          "byte_end": 32318,
+          "byte_start": 30201,
+          "byte_end": 32409,
           "bytes": 2208,
           "h3_count": 0
         }
@@ -122,21 +122,21 @@
     },
     "ai-attack-surface": {
       "path": "skills/ai-attack-surface/skill.md",
-      "total_bytes": 29781,
+      "total_bytes": 29808,
       "total_lines": 337,
       "frontmatter": {
         "line_start": 1,
         "line_end": 63,
         "byte_start": 0,
-        "byte_end": 2759
+        "byte_end": 2786
       },
       "sections": [
         {
           "name": "Threat Context (mid-2026)",
           "normalized_name": "threat-context",
           "line": 67,
-          "byte_start": 2792,
-          "byte_end": 10679,
+          "byte_start": 2819,
+          "byte_end": 10706,
           "bytes": 7887,
           "h3_count": 11
         },
@@ -144,8 +144,8 @@
           "name": "Framework Lag Declaration",
           "normalized_name": "framework-lag-declaration",
           "line": 147,
-          "byte_start": 10679,
-          "byte_end": 17191,
+          "byte_start": 10706,
+          "byte_end": 17218,
           "bytes": 6512,
           "h3_count": 0
         },
@@ -153,8 +153,8 @@
           "name": "TTP Mapping (MITRE ATLAS v2026.10)",
           "normalized_name": "ttp-mapping",
           "line": 173,
-          "byte_start": 17191,
-          "byte_end": 19313,
+          "byte_start": 17218,
+          "byte_end": 19340,
           "bytes": 2122,
           "h3_count": 0
         },
@@ -162,8 +162,8 @@
           "name": "Exploit Availability Matrix",
           "normalized_name": "exploit-availability-matrix",
           "line": 190,
-          "byte_start": 19313,
-          "byte_end": 19939,
+          "byte_start": 19340,
+          "byte_end": 19966,
           "bytes": 626,
           "h3_count": 0
         },
@@ -171,8 +171,8 @@
           "name": "Analysis Procedure",
           "normalized_name": "analysis-procedure",
           "line": 202,
-          "byte_start": 19939,
-          "byte_end": 23266,
+          "byte_start": 19966,
+          "byte_end": 23293,
           "bytes": 3327,
           "h3_count": 6
         },
@@ -180,8 +180,8 @@
           "name": "Output Format",
           "normalized_name": "output-format",
           "line": 272,
-          "byte_start": 23266,
-          "byte_end": 24956,
+          "byte_start": 23293,
+          "byte_end": 24983,
           "bytes": 1690,
           "h3_count": 0
         },
@@ -189,8 +189,8 @@
           "name": "Defensive Countermeasure Mapping",
           "normalized_name": "defensive-countermeasure-mapping",
           "line": 311,
-          "byte_start": 24956,
-          "byte_end": 28695,
+          "byte_start": 24983,
+          "byte_end": 28722,
           "bytes": 3739,
           "h3_count": 0
         },
@@ -198,8 +198,8 @@
           "name": "Compliance Theater Check",
           "normalized_name": "compliance-theater-check",
           "line": 332,
-          "byte_start": 28695,
-          "byte_end": 29781,
+          "byte_start": 28722,
+          "byte_end": 29808,
           "bytes": 1086,
           "h3_count": 0
         }
@@ -301,7 +301,7 @@
     },
     "framework-gap-analysis": {
       "path": "skills/framework-gap-analysis/skill.md",
-      "total_bytes": 32922,
+      "total_bytes": 32913,
       "total_lines": 409,
       "frontmatter": {
         "line_start": 1,
@@ -351,16 +351,16 @@
           "normalized_name": "exploit-availability-matrix",
           "line": 93,
           "byte_start": 8755,
-          "byte_end": 10435,
-          "bytes": 1680,
+          "byte_end": 10426,
+          "bytes": 1671,
           "h3_count": 0
         },
         {
           "name": "Built-In Gap Catalog",
           "normalized_name": "built-in-gap-catalog",
           "line": 107,
-          "byte_start": 10435,
-          "byte_end": 21189,
+          "byte_start": 10426,
+          "byte_end": 21180,
           "bytes": 10754,
           "h3_count": 9
         },
@@ -368,8 +368,8 @@
           "name": "Analysis Procedure",
           "normalized_name": "analysis-procedure",
           "line": 239,
-          "byte_start": 21189,
-          "byte_end": 22907,
+          "byte_start": 21180,
+          "byte_end": 22898,
           "bytes": 1718,
           "h3_count": 4
         },
@@ -377,8 +377,8 @@
           "name": "Universal Gaps (No Framework Covers These Adequately)",
           "normalized_name": "universal-gaps-no-framework-covers-these-adequately",
           "line": 297,
-          "byte_start": 22907,
-          "byte_end": 24002,
+          "byte_start": 22898,
+          "byte_end": 23993,
           "bytes": 1095,
           "h3_count": 0
         },
@@ -386,8 +386,8 @@
           "name": "Output Format",
           "normalized_name": "output-format",
           "line": 317,
-          "byte_start": 24002,
-          "byte_end": 25941,
+          "byte_start": 23993,
+          "byte_end": 25932,
           "bytes": 1939,
           "h3_count": 0
         },
@@ -395,8 +395,8 @@
           "name": "Compliance Theater Check",
           "normalized_name": "compliance-theater-check",
           "line": 360,
-          "byte_start": 25941,
-          "byte_end": 28413,
+          "byte_start": 25932,
+          "byte_end": 28404,
           "bytes": 2472,
           "h3_count": 0
         },
@@ -404,8 +404,8 @@
           "name": "Defensive Countermeasure Mapping",
           "normalized_name": "defensive-countermeasure-mapping",
           "line": 386,
-          "byte_start": 28413,
-          "byte_end": 32922,
+          "byte_start": 28404,
+          "byte_end": 32913,
           "bytes": 4509,
           "h3_count": 0
         }
@@ -413,7 +413,7 @@
     },
     "compliance-theater": {
       "path": "skills/compliance-theater/skill.md",
-      "total_bytes": 38967,
+      "total_bytes": 38958,
       "total_lines": 409,
       "frontmatter": {
         "line_start": 1,
@@ -463,16 +463,16 @@
           "normalized_name": "exploit-availability-matrix",
           "line": 99,
           "byte_start": 14280,
-          "byte_end": 16431,
-          "bytes": 2151,
+          "byte_end": 16422,
+          "bytes": 2142,
           "h3_count": 0
         },
         {
           "name": "Theater Pattern Library",
           "normalized_name": "theater-pattern-library",
           "line": 118,
-          "byte_start": 16431,
-          "byte_end": 29385,
+          "byte_start": 16422,
+          "byte_end": 29376,
           "bytes": 12954,
           "h3_count": 7
         },
@@ -480,8 +480,8 @@
           "name": "Analysis Procedure",
           "normalized_name": "analysis-procedure",
           "line": 297,
-          "byte_start": 29385,
-          "byte_end": 30328,
+          "byte_start": 29376,
+          "byte_end": 30319,
           "bytes": 943,
           "h3_count": 4
         },
@@ -489,8 +489,8 @@
           "name": "Output Format",
           "normalized_name": "output-format",
           "line": 326,
-          "byte_start": 30328,
-          "byte_end": 32281,
+          "byte_start": 30319,
+          "byte_end": 32272,
           "bytes": 1953,
           "h3_count": 0
         },
@@ -498,8 +498,8 @@
           "name": "Compliance Theater Check",
           "normalized_name": "compliance-theater-check",
           "line": 360,
-          "byte_start": 32281,
-          "byte_end": 34986,
+          "byte_start": 32272,
+          "byte_end": 34977,
           "bytes": 2705,
           "h3_count": 0
         },
@@ -507,8 +507,8 @@
           "name": "Defensive Countermeasure Mapping",
           "normalized_name": "defensive-countermeasure-mapping",
           "line": 388,
-          "byte_start": 34986,
-          "byte_end": 38967,
+          "byte_start": 34977,
+          "byte_end": 38958,
           "bytes": 3981,
           "h3_count": 0
         }
@@ -516,7 +516,7 @@
     },
     "exploit-scoring": {
       "path": "skills/exploit-scoring/skill.md",
-      "total_bytes": 30607,
+      "total_bytes": 30549,
       "total_lines": 393,
       "frontmatter": {
         "line_start": 1,
@@ -566,16 +566,16 @@
           "normalized_name": "exploit-availability-matrix",
           "line": 87,
           "byte_start": 8675,
-          "byte_end": 10480,
-          "bytes": 1805,
+          "byte_end": 10490,
+          "bytes": 1815,
           "h3_count": 0
         },
         {
           "name": "RWEP Formula",
           "normalized_name": "rwep-formula",
           "line": 104,
-          "byte_start": 10480,
-          "byte_end": 13347,
+          "byte_start": 10490,
+          "byte_end": 13357,
           "bytes": 2867,
           "h3_count": 1
         },
@@ -583,17 +583,17 @@
           "name": "Pre-Calculated RWEP Scores",
           "normalized_name": "pre-calculated-rwep-scores",
           "line": 159,
-          "byte_start": 13347,
-          "byte_end": 19414,
-          "bytes": 6067,
+          "byte_start": 13357,
+          "byte_end": 19356,
+          "bytes": 5999,
           "h3_count": 5
         },
         {
           "name": "RWEP vs. CVSS Delta Analysis",
           "normalized_name": "rwep-vs-cvss-delta-analysis",
           "line": 255,
-          "byte_start": 19414,
-          "byte_end": 20925,
+          "byte_start": 19356,
+          "byte_end": 20867,
           "bytes": 1511,
           "h3_count": 0
         },
@@ -601,8 +601,8 @@
           "name": "Analysis Procedure",
           "normalized_name": "analysis-procedure",
           "line": 279,
-          "byte_start": 20925,
-          "byte_end": 22745,
+          "byte_start": 20867,
+          "byte_end": 22687,
           "bytes": 1820,
           "h3_count": 4
         },
@@ -610,8 +610,8 @@
           "name": "Output Format",
           "normalized_name": "output-format",
           "line": 317,
-          "byte_start": 22745,
-          "byte_end": 24390,
+          "byte_start": 22687,
+          "byte_end": 24332,
           "bytes": 1645,
           "h3_count": 0
         },
@@ -619,8 +619,8 @@
           "name": "Compliance Theater Check",
           "normalized_name": "compliance-theater-check",
           "line": 357,
-          "byte_start": 24390,
-          "byte_end": 26426,
+          "byte_start": 24332,
+          "byte_end": 26368,
           "bytes": 2036,
           "h3_count": 0
         },
@@ -628,8 +628,8 @@
           "name": "Defensive Countermeasure Mapping",
           "normalized_name": "defensive-countermeasure-mapping",
           "line": 369,
-          "byte_start": 26426,
-          "byte_end": 30607,
+          "byte_start": 26368,
+          "byte_end": 30549,
           "bytes": 4181,
           "h3_count": 0
         }
@@ -1000,7 +1000,7 @@
     },
     "threat-model-currency": {
       "path": "skills/threat-model-currency/skill.md",
-      "total_bytes": 33695,
+      "total_bytes": 33690,
       "total_lines": 447,
       "frontmatter": {
         "line_start": 1,
@@ -1068,16 +1068,16 @@
           "normalized_name": "exploit-availability-matrix",
           "line": 289,
           "byte_start": 20907,
-          "byte_end": 23658,
-          "bytes": 2751,
+          "byte_end": 23653,
+          "bytes": 2746,
           "h3_count": 0
         },
         {
           "name": "Compliance Theater Check",
           "normalized_name": "compliance-theater-check",
           "line": 308,
-          "byte_start": 23658,
-          "byte_end": 25226,
+          "byte_start": 23653,
+          "byte_end": 25221,
           "bytes": 1568,
           "h3_count": 0
         },
@@ -1085,8 +1085,8 @@
           "name": "Scoring",
           "normalized_name": "scoring",
           "line": 324,
-          "byte_start": 25226,
-          "byte_end": 25768,
+          "byte_start": 25221,
+          "byte_end": 25763,
           "bytes": 542,
           "h3_count": 0
         },
@@ -1094,8 +1094,8 @@
           "name": "Analysis Procedure",
           "normalized_name": "analysis-procedure",
           "line": 343,
-          "byte_start": 25768,
-          "byte_end": 26698,
+          "byte_start": 25763,
+          "byte_end": 26693,
           "bytes": 930,
           "h3_count": 4
         },
@@ -1103,8 +1103,8 @@
           "name": "Output Format",
           "normalized_name": "output-format",
           "line": 375,
-          "byte_start": 26698,
-          "byte_end": 28688,
+          "byte_start": 26693,
+          "byte_end": 28683,
           "bytes": 1990,
           "h3_count": 0
         },
@@ -1112,8 +1112,8 @@
           "name": "Defensive Countermeasure Mapping",
           "normalized_name": "defensive-countermeasure-mapping",
           "line": 417,
-          "byte_start": 28688,
-          "byte_end": 33695,
+          "byte_start": 28683,
+          "byte_end": 33690,
           "bytes": 5007,
           "h3_count": 0
         }
@@ -1242,7 +1242,7 @@
     },
     "zeroday-gap-learn": {
       "path": "skills/zeroday-gap-learn/skill.md",
-      "total_bytes": 42949,
+      "total_bytes": 42975,
       "total_lines": 476,
       "frontmatter": {
         "line_start": 1,
@@ -1292,16 +1292,16 @@
           "normalized_name": "exploit-availability-matrix",
           "line": 90,
           "byte_start": 7560,
-          "byte_end": 10280,
-          "bytes": 2720,
+          "byte_end": 10303,
+          "bytes": 2743,
           "h3_count": 0
         },
         {
           "name": "The Learning Loop",
           "normalized_name": "the-learning-loop",
           "line": 109,
-          "byte_start": 10280,
-          "byte_end": 11697,
+          "byte_start": 10303,
+          "byte_end": 11720,
           "bytes": 1417,
           "h3_count": 0
         },
@@ -1309,17 +1309,17 @@
           "name": "Pre-Run Lessons (Encoded from Documented Zero-Days)",
           "normalized_name": "pre-run-lessons-encoded-from-documented-zero-days",
           "line": 147,
-          "byte_start": 11697,
-          "byte_end": 33164,
-          "bytes": 21467,
+          "byte_start": 11720,
+          "byte_end": 33190,
+          "bytes": 21470,
           "h3_count": 8
         },
         {
           "name": "Analysis Procedure for New Zero-Days",
           "normalized_name": "analysis-procedure",
           "line": 339,
-          "byte_start": 33164,
-          "byte_end": 35288,
+          "byte_start": 33190,
+          "byte_end": 35314,
           "bytes": 2124,
           "h3_count": 6
         },
@@ -1327,8 +1327,8 @@
           "name": "Output Format",
           "normalized_name": "output-format",
           "line": 399,
-          "byte_start": 35288,
-          "byte_end": 36850,
+          "byte_start": 35314,
+          "byte_end": 36876,
           "bytes": 1562,
           "h3_count": 0
         },
@@ -1336,8 +1336,8 @@
           "name": "Compliance Theater Check",
           "normalized_name": "compliance-theater-check",
           "line": 438,
-          "byte_start": 36850,
-          "byte_end": 38674,
+          "byte_start": 36876,
+          "byte_end": 38700,
           "bytes": 1824,
           "h3_count": 0
         },
@@ -1345,8 +1345,8 @@
           "name": "Defensive Countermeasure Mapping",
           "normalized_name": "defensive-countermeasure-mapping",
           "line": 450,
-          "byte_start": 38674,
-          "byte_end": 42949,
+          "byte_start": 38700,
+          "byte_end": 42975,
           "bytes": 4275,
           "h3_count": 0
         }
@@ -2711,21 +2711,21 @@
     },
     "webapp-security": {
       "path": "skills/webapp-security/skill.md",
-      "total_bytes": 29668,
+      "total_bytes": 29695,
       "total_lines": 283,
       "frontmatter": {
         "line_start": 1,
         "line_end": 69,
         "byte_start": 0,
-        "byte_end": 1664
+        "byte_end": 1691
       },
       "sections": [
         {
           "name": "Threat Context (mid-2026)",
           "normalized_name": "threat-context",
           "line": 73,
-          "byte_start": 1704,
-          "byte_end": 5143,
+          "byte_start": 1731,
+          "byte_end": 5170,
           "bytes": 3439,
           "h3_count": 0
         },
@@ -2733,8 +2733,8 @@
           "name": "Framework Lag Declaration",
           "normalized_name": "framework-lag-declaration",
           "line": 87,
-          "byte_start": 5143,
-          "byte_end": 8702,
+          "byte_start": 5170,
+          "byte_end": 8729,
           "bytes": 3559,
           "h3_count": 0
         },
@@ -2742,8 +2742,8 @@
           "name": "TTP Mapping (MITRE ATT&CK Enterprise + ATLAS v2026.10)",
           "normalized_name": "ttp-mapping",
           "line": 107,
-          "byte_start": 8702,
-          "byte_end": 10222,
+          "byte_start": 8729,
+          "byte_end": 10249,
           "bytes": 1520,
           "h3_count": 0
         },
@@ -2751,8 +2751,8 @@
           "name": "Exploit Availability Matrix",
           "normalized_name": "exploit-availability-matrix",
           "line": 119,
-          "byte_start": 10222,
-          "byte_end": 13664,
+          "byte_start": 10249,
+          "byte_end": 13691,
           "bytes": 3442,
           "h3_count": 0
         },
@@ -2760,8 +2760,8 @@
           "name": "Analysis Procedure",
           "normalized_name": "analysis-procedure",
           "line": 137,
-          "byte_start": 13664,
-          "byte_end": 20342,
+          "byte_start": 13691,
+          "byte_end": 20369,
           "bytes": 6678,
           "h3_count": 1
         },
@@ -2769,8 +2769,8 @@
           "name": "Output Format",
           "normalized_name": "output-format",
           "line": 185,
-          "byte_start": 20342,
-          "byte_end": 24103,
+          "byte_start": 20369,
+          "byte_end": 24130,
           "bytes": 3761,
           "h3_count": 0
         },
@@ -2778,8 +2778,8 @@
           "name": "Compliance Theater Check",
           "normalized_name": "compliance-theater-check",
           "line": 246,
-          "byte_start": 24103,
-          "byte_end": 26137,
+          "byte_start": 24130,
+          "byte_end": 26164,
           "bytes": 2034,
           "h3_count": 0
         },
@@ -2787,8 +2787,8 @@
           "name": "Defensive Countermeasure Mapping",
           "normalized_name": "defensive-countermeasure-mapping",
           "line": 260,
-          "byte_start": 26137,
-          "byte_end": 28473,
+          "byte_start": 26164,
+          "byte_end": 28500,
           "bytes": 2336,
           "h3_count": 0
         },
@@ -2796,8 +2796,8 @@
           "name": "Hand-Off / Related Skills",
           "normalized_name": "hand-off",
           "line": 273,
-          "byte_start": 28473,
-          "byte_end": 29668,
+          "byte_start": 28500,
+          "byte_end": 29695,
           "bytes": 1195,
           "h3_count": 0
         }
@@ -3378,21 +3378,21 @@
     },
     "api-security": {
       "path": "skills/api-security/skill.md",
-      "total_bytes": 40095,
+      "total_bytes": 40122,
       "total_lines": 304,
       "frontmatter": {
         "line_start": 1,
         "line_end": 70,
         "byte_start": 0,
-        "byte_end": 1947
+        "byte_end": 1974
       },
       "sections": [
         {
           "name": "Threat Context (mid-2026)",
           "normalized_name": "threat-context",
           "line": 74,
-          "byte_start": 1975,
-          "byte_end": 7145,
+          "byte_start": 2002,
+          "byte_end": 7172,
           "bytes": 5170,
           "h3_count": 0
         },
@@ -3400,8 +3400,8 @@
           "name": "Framework Lag Declaration",
           "normalized_name": "framework-lag-declaration",
           "line": 100,
-          "byte_start": 7145,
-          "byte_end": 12688,
+          "byte_start": 7172,
+          "byte_end": 12715,
           "bytes": 5543,
           "h3_count": 0
         },
@@ -3409,8 +3409,8 @@
           "name": "TTP Mapping (MITRE ATT&CK Enterprise + ATLAS v2026.10)",
           "normalized_name": "ttp-mapping",
           "line": 128,
-          "byte_start": 12688,
-          "byte_end": 15421,
+          "byte_start": 12715,
+          "byte_end": 15448,
           "bytes": 2733,
           "h3_count": 0
         },
@@ -3418,8 +3418,8 @@
           "name": "Exploit Availability Matrix",
           "normalized_name": "exploit-availability-matrix",
           "line": 142,
-          "byte_start": 15421,
-          "byte_end": 19889,
+          "byte_start": 15448,
+          "byte_end": 19916,
           "bytes": 4468,
           "h3_count": 0
         },
@@ -3427,8 +3427,8 @@
           "name": "Analysis Procedure",
           "normalized_name": "analysis-procedure",
           "line": 162,
-          "byte_start": 19889,
-          "byte_end": 28339,
+          "byte_start": 19916,
+          "byte_end": 28366,
           "bytes": 8450,
           "h3_count": 1
         },
@@ -3436,8 +3436,8 @@
           "name": "Output Format",
           "normalized_name": "output-format",
           "line": 212,
-          "byte_start": 28339,
-          "byte_end": 32737,
+          "byte_start": 28366,
+          "byte_end": 32764,
           "bytes": 4398,
           "h3_count": 0
         },
@@ -3445,8 +3445,8 @@
           "name": "Compliance Theater Check",
           "normalized_name": "compliance-theater-check",
           "line": 267,
-          "byte_start": 32737,
-          "byte_end": 35150,
+          "byte_start": 32764,
+          "byte_end": 35177,
           "bytes": 2413,
           "h3_count": 0
         },
@@ -3454,8 +3454,8 @@
           "name": "Defensive Countermeasure Mapping",
           "normalized_name": "defensive-countermeasure-mapping",
           "line": 281,
-          "byte_start": 35150,
-          "byte_end": 38892,
+          "byte_start": 35177,
+          "byte_end": 38919,
           "bytes": 3742,
           "h3_count": 0
         },
@@ -3463,8 +3463,8 @@
           "name": "Hand-Off / Related Skills",
           "normalized_name": "hand-off",
           "line": 296,
-          "byte_start": 38892,
-          "byte_end": 40095,
+          "byte_start": 38919,
+          "byte_end": 40122,
           "bytes": 1203,
           "h3_count": 0
         }
@@ -3660,7 +3660,7 @@
     },
     "mlops-security": {
       "path": "skills/mlops-security/skill.md",
-      "total_bytes": 47024,
+      "total_bytes": 47028,
       "total_lines": 332,
       "frontmatter": {
         "line_start": 1,
@@ -3674,16 +3674,16 @@
           "normalized_name": "threat-context",
           "line": 70,
           "byte_start": 2817,
-          "byte_end": 8644,
-          "bytes": 5827,
+          "byte_end": 8648,
+          "bytes": 5831,
           "h3_count": 0
         },
         {
           "name": "Framework Lag Declaration",
           "normalized_name": "framework-lag-declaration",
           "line": 88,
-          "byte_start": 8644,
-          "byte_end": 14415,
+          "byte_start": 8648,
+          "byte_end": 14419,
           "bytes": 5771,
           "h3_count": 0
         },
@@ -3691,8 +3691,8 @@
           "name": "TTP Mapping",
           "normalized_name": "ttp-mapping",
           "line": 112,
-          "byte_start": 14415,
-          "byte_end": 18868,
+          "byte_start": 14419,
+          "byte_end": 18872,
           "bytes": 4453,
           "h3_count": 0
         },
@@ -3700,8 +3700,8 @@
           "name": "Exploit Availability Matrix",
           "normalized_name": "exploit-availability-matrix",
           "line": 137,
-          "byte_start": 18868,
-          "byte_end": 24423,
+          "byte_start": 18872,
+          "byte_end": 24427,
           "bytes": 5555,
           "h3_count": 0
         },
@@ -3709,8 +3709,8 @@
           "name": "Analysis Procedure",
           "normalized_name": "analysis-procedure",
           "line": 163,
-          "byte_start": 24423,
-          "byte_end": 33496,
+          "byte_start": 24427,
+          "byte_end": 33500,
           "bytes": 9073,
           "h3_count": 4
         },
@@ -3718,8 +3718,8 @@
           "name": "Output Format",
           "normalized_name": "output-format",
           "line": 228,
-          "byte_start": 33496,
-          "byte_end": 36918,
+          "byte_start": 33500,
+          "byte_end": 36922,
           "bytes": 3422,
           "h3_count": 0
         },
@@ -3727,8 +3727,8 @@
           "name": "Compliance Theater Check",
           "normalized_name": "compliance-theater-check",
           "line": 283,
-          "byte_start": 36918,
-          "byte_end": 39849,
+          "byte_start": 36922,
+          "byte_end": 39853,
           "bytes": 2931,
           "h3_count": 0
         },
@@ -3736,8 +3736,8 @@
           "name": "Defensive Countermeasure Mapping",
           "normalized_name": "defensive-countermeasure-mapping",
           "line": 299,
-          "byte_start": 39849,
-          "byte_end": 44070,
+          "byte_start": 39853,
+          "byte_end": 44074,
           "bytes": 4221,
           "h3_count": 0
         },
@@ -3745,8 +3745,8 @@
           "name": "Hand-Off / Related Skills",
           "normalized_name": "hand-off",
           "line": 319,
-          "byte_start": 44070,
-          "byte_end": 47024,
+          "byte_start": 44074,
+          "byte_end": 47028,
           "bytes": 2954,
           "h3_count": 0
         }
@@ -4130,7 +4130,7 @@
     },
     "cloud-iam-incident": {
       "path": "skills/cloud-iam-incident/skill.md",
-      "total_bytes": 44903,
+      "total_bytes": 44911,
       "total_lines": 416,
       "frontmatter": {
         "line_start": 1,
@@ -4171,16 +4171,16 @@
           "normalized_name": "exploit-availability-matrix",
           "line": 163,
           "byte_start": 19725,
-          "byte_end": 23113,
-          "bytes": 3388,
+          "byte_end": 23121,
+          "bytes": 3396,
           "h3_count": 0
         },
         {
           "name": "Analysis Procedure",
           "normalized_name": "analysis-procedure",
           "line": 185,
-          "byte_start": 23113,
-          "byte_end": 30729,
+          "byte_start": 23121,
+          "byte_end": 30737,
           "bytes": 7616,
           "h3_count": 12
         },
@@ -4188,8 +4188,8 @@
           "name": "Output Format",
           "normalized_name": "output-format",
           "line": 275,
-          "byte_start": 30729,
-          "byte_end": 32926,
+          "byte_start": 30737,
+          "byte_end": 32934,
           "bytes": 2197,
           "h3_count": 0
         },
@@ -4197,8 +4197,8 @@
           "name": "Compliance Theater Check",
           "normalized_name": "compliance-theater-check",
           "line": 338,
-          "byte_start": 32926,
-          "byte_end": 37520,
+          "byte_start": 32934,
+          "byte_end": 37528,
           "bytes": 4594,
           "h3_count": 0
         },
@@ -4206,8 +4206,8 @@
           "name": "Defensive Countermeasure Mapping",
           "normalized_name": "defensive-countermeasure-mapping",
           "line": 374,
-          "byte_start": 37520,
-          "byte_end": 41730,
+          "byte_start": 37528,
+          "byte_end": 41738,
           "bytes": 4210,
           "h3_count": 0
         },
@@ -4215,8 +4215,8 @@
           "name": "Hand-Off / Related Skills",
           "normalized_name": "hand-off",
           "line": 396,
-          "byte_start": 41730,
-          "byte_end": 44903,
+          "byte_start": 41738,
+          "byte_end": 44911,
           "bytes": 3173,
           "h3_count": 0
         }
@@ -4828,7 +4828,7 @@
     },
     "decompression-dos": {
       "path": "skills/decompression-dos/skill.md",
-      "total_bytes": 10038,
+      "total_bytes": 10030,
       "total_lines": 92,
       "frontmatter": {
         "line_start": 1,
@@ -4842,16 +4842,16 @@
           "normalized_name": "threat-context",
           "line": 57,
           "byte_start": 1303,
-          "byte_end": 3114,
-          "bytes": 1811,
+          "byte_end": 3110,
+          "bytes": 1807,
           "h3_count": 0
         },
         {
           "name": "Framework Lag Declaration",
           "normalized_name": "framework-lag-declaration",
           "line": 63,
-          "byte_start": 3114,
-          "byte_end": 3945,
+          "byte_start": 3110,
+          "byte_end": 3941,
           "bytes": 831,
           "h3_count": 0
         },
@@ -4859,8 +4859,8 @@
           "name": "TTP Mapping",
           "normalized_name": "ttp-mapping",
           "line": 67,
-          "byte_start": 3945,
-          "byte_end": 4775,
+          "byte_start": 3941,
+          "byte_end": 4771,
           "bytes": 830,
           "h3_count": 0
         },
@@ -4868,17 +4868,17 @@
           "name": "Exploit Availability Matrix",
           "normalized_name": "exploit-availability-matrix",
           "line": 71,
-          "byte_start": 4775,
-          "byte_end": 6103,
-          "bytes": 1328,
+          "byte_start": 4771,
+          "byte_end": 6095,
+          "bytes": 1324,
           "h3_count": 0
         },
         {
           "name": "Analysis Procedure",
           "normalized_name": "analysis-procedure",
           "line": 77,
-          "byte_start": 6103,
-          "byte_end": 7637,
+          "byte_start": 6095,
+          "byte_end": 7629,
           "bytes": 1534,
           "h3_count": 0
         },
@@ -4886,8 +4886,8 @@
           "name": "Output Format",
           "normalized_name": "output-format",
           "line": 81,
-          "byte_start": 7637,
-          "byte_end": 8525,
+          "byte_start": 7629,
+          "byte_end": 8517,
           "bytes": 888,
           "h3_count": 0
         },
@@ -4895,8 +4895,8 @@
           "name": "Compliance Theater Check",
           "normalized_name": "compliance-theater-check",
           "line": 85,
-          "byte_start": 8525,
-          "byte_end": 9195,
+          "byte_start": 8517,
+          "byte_end": 9187,
           "bytes": 670,
           "h3_count": 0
         },
@@ -4904,8 +4904,8 @@
           "name": "Defensive Countermeasure Mapping",
           "normalized_name": "defensive-countermeasure-mapping",
           "line": 89,
-          "byte_start": 9195,
-          "byte_end": 10038,
+          "byte_start": 9187,
+          "byte_end": 10030,
           "bytes": 843,
           "h3_count": 0
         }

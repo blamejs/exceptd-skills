@@ -82,7 +82,7 @@ The attack abuses a write primitive in the copy-on-write path of the page cache.
 ### Dirty Frag — CVE-2026-43284 + CVE-2026-43500
 
 **Classification:** Local Privilege Escalation Chain | Breaks IPsec Mitigations  
-**CVSS / RWEP:** CVE-2026-43284 (CVSS 8.8 High, RWEP 38/100), CVE-2026-43500 (CVSS 7.6 High, RWEP 32/100)
+**CVSS / RWEP:** CVE-2026-43284 (CVSS 8.8 High, RWEP 38/100), CVE-2026-43500 (CVSS 7.8 High, RWEP 32/100)
 
 Hyunwoo Kim, an independent researcher, reported both bugs to the kernel maintainers on 2026-04-30; no primary source says how they were found or credits an AI tool. A two-CVE chain exploiting page-cache write primitives in:
 - ESP/IPsec subsystem (CVE-2026-43284)
@@ -104,7 +104,7 @@ The IPsec dimension is critical: organizations with network segmentation control
 ### Fragnesia — CVE-2026-46300
 
 **Classification:** Local Privilege Escalation | Dirty Frag family sequel  
-**CVSS:** 7.8 (High) | **RWEP:** 35/100 (60 on a CISA KEV listing)
+**CVSS:** 7.8 (High) | **RWEP:** 80/100 | **CISA KEV:** 2026-10-28, due 2026-10-31
 
 Disclosed 2026-05-13 by William Bowling (V12 security team). V12's disclosure says the bug was "discovered by William Bowling with the V12 team"; only Help Net Security, a press report that cites no source, says an AI-agentic auditing tool helped, and The Hacker News does not mention AI. Fragnesia is in the same primitive class as Dirty Frag. The coalescing code it abuses dates from Linux 3.9 (commit cef401de7be8), and Hyunwoo Kim's analysis on oss-security says the flaw became exploitable after the Dirty Frag fix for CVE-2026-43284 (commit f4c50a4034e6, 2026-05-05), which made ESP input rely on the shared-fragment marker that `skb_try_coalesce()` drops. The defect is in `skb_try_coalesce()`: when transferring paged fragments between socket buffers, the kernel fails to propagate the `SKBFL_SHARED_FRAG` marker, losing track of externally-backed fragments (page-cache pages spliced from a file). An unprivileged local user can deterministically overwrite read-only file data in the kernel page cache without modifying the on-disk file. Public PoC targets `/usr/bin/su` for a one-line root shell.
 
@@ -114,7 +114,7 @@ Key characteristics:
 - **Page-cache corruption without on-disk write** — file-integrity tools that hash on-disk bytes (AIDE, Tripwire, IMA in measure-only mode) cannot detect the corruption.
 - **Module-unload mitigation is identical to Dirty Frag** — blacklist `esp4`, `esp6`, `rxrpc` in `/etc/modprobe.d/`. Any host already mitigated for Dirty Frag by module blacklist is already mitigated for Fragnesia, with no further action required.
 - **Live patches cover some kernels only** — Red Hat kpatch, SUSE kernel-livepatch, Amazon kernel-livepatch and KernelCare livepatches cover RHEL 8, 9 and 10, SLE 12 SP5, 15 SP4 to SP7 and 16.0, Amazon Linux 2 and 2023, AlmaLinux 8 to 10, Debian 11 to 13 and Ubuntu 22.04 and 24.04. Ubuntu 26.04 LTS, Ubuntu 25.10, the Ubuntu 24.04 AWS and 22.04 HWE Noble AWS kernels, Debian forky and sid, and mainline kernels built from source have no documented live patch. The entry takes no live-patch credit.
-- **Not CISA KEV-listed as of the 2026-09-27 KEV catalog**, and no active exploitation has been observed in the wild. RWEP is 35; a KEV listing takes it to 60, and confirmed active exploitation to 80.
+- **CISA KEV-listed on 2026-10-28**, due 2026-10-31 and flagged for forensic triage. The KEV entry says the flaw can be chained with two PHP remote code execution flaws to implant PHP webshells and run commands as root. RWEP is 80.
 
 **Lesson for operators:** when a CVE patch lands, retain the pre-patch compensating controls (module blacklists, sysctl restrictions) until the patched code has soaked. Fragnesia is the canonical case: the Dirty Frag fix made an older defect exploitable, and the same `modprobe -r esp4 esp6 rxrpc` mitigation covers both.
 
@@ -168,8 +168,8 @@ Note: ATLAS refs are intentionally empty in frontmatter — these are Linux kern
 |---|---|---|---|---|---|---|---|---|---|
 | CVE-2026-31431 (Copy Fail) | 7.8 | 100 | Yes (2026-05-01, due 2026-05-15) | Yes — 732-byte script | Yes | Confirmed | Yes | No (live patches cover some distributions' kernels only) | Yes |
 | CVE-2026-43284 (Dirty Frag ESP) | 8.8 | 38 | No | Yes | No | Suspected | Yes | No (kpatch RHEL-only) | Yes |
-| CVE-2026-43500 (Dirty Frag RxRPC) | 7.6 | 32 | No | Yes (chain component) | No | Suspected | Yes | No | Yes |
-| CVE-2026-46300 (Fragnesia) | 7.8 | 35 | No | Yes — one-liner vs /usr/bin/su | No | None observed | Yes | No (live patches cover some distributions' kernels only) | Yes (the kernel update needs a reboot; module unload is a non-reboot mitigation) |
+| CVE-2026-43500 (Dirty Frag RxRPC) | 7.8 | 32 | No | Yes (chain component) | No | Suspected | Yes | No | Yes |
+| CVE-2026-46300 (Fragnesia) | 7.8 | 80 | Yes (2026-10-28) | Yes, one-liner vs /usr/bin/su | No | Confirmed | Yes | No (live patches cover some distributions' kernels only) | Yes (the kernel update needs a reboot; module unload is a non-reboot mitigation) |
 
 ---
 
@@ -339,8 +339,8 @@ Produce this structure:
 ### RWEP Scores
 CVE-2026-31431: CVSS 7.8 / RWEP 100 — immediate action required (4h)
 CVE-2026-43284: CVSS 8.8 / RWEP 38, remediate within 30 days; disable RxRPC/IPsec chain if not required
-CVE-2026-43500: CVSS 7.6 / RWEP 32, remediate within 30 days; consider disabling RxRPC module
-CVE-2026-46300: CVSS 7.8 / RWEP 35, patch within 30 days; module unload (esp4/esp6/rxrpc) is the immediate non-reboot mitigation. Same mitigation set as Dirty Frag — already-blacklisted hosts are already covered. Reassess on a CISA KEV listing, which adds 25 points.
+CVE-2026-43500: CVSS 7.8 / RWEP 32, remediate within 30 days; consider disabling RxRPC module
+CVE-2026-46300: CVSS 7.8 / RWEP 80, patch within 24 hours; module unload (esp4/esp6/rxrpc) is the immediate non-reboot mitigation. The mitigation set is the same as for Dirty Frag, so already-blacklisted hosts are already covered. CISA KEV due date 2026-10-31; preserve forensic evidence before rebooting.
 ```
 
 ---

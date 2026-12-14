@@ -110,8 +110,7 @@
       "CVE-2023-36584",
       "CVE-2024-21412",
       "CVE-2024-43461",
-      "CVE-2024-43572",
-      "CVE-2026-32202"
+      "CVE-2024-43572"
     ],
     "description_full": "Adversaries may attempt to make an executable or file difficult to discover or analyze by encrypting, encoding, or otherwise obfuscating its contents on the system or in transit. This is common behavior that can be used across different platforms and the network to evade defenses. Payloads may be compressed, archived, or encrypted in order to avoid detection. These payloads may be used during Initial Access or later to mitigate detection. Sometimes a user's action may be required to open and [Deobfuscate/Decode Files or Information](https://attack.mitre.org/techniques/T1140) for [User Execution](https://attack.mitre.org/techniques/T1204). The user may also be required to input a password to open a password protected compressed/encrypted file that was provided by the adversary.(Citation: Volexity PowerDuke November 2016) Adversaries may also use compressed or archived scripts, such as JavaScript. Portions of files can also be encoded to hide the plain-text strings that would otherwise help defenders with discovery.(Citation: Linux/Cdorked.A We Live Security Analysis) Payloads may also be split into separate, seemingly benign files that only reveal malicious functionality when reassembled.(Citation: Carbon Black Obfuscation Sept 2016) Adversaries may also abuse [Command Obfuscation](https://attack.mitre.org/techniques/T1027/010) to obscure commands executed from payloads or directly via [Command and Scripting Interpreter](https://attack.mitre.org/techniques/T1059). Environment variables, aliases, characters, and other platform/language specific semantics can be used to evade signature based detections and application control mechanisms.(Citation: FireEye Obfuscation June 2017)(Citation: FireEye Revoke-Obfuscation July 2017)(Citation: PaloAlto EncodedCommand March 2017)",
     "platforms": [
@@ -602,7 +601,6 @@
       "CVE-2026-30625",
       "CVE-2026-31229",
       "CVE-2026-31230",
-      "CVE-2026-32202",
       "CVE-2026-33017",
       "CVE-2026-34159",
       "CVE-2026-34197",
@@ -1094,6 +1092,7 @@
       "CVE-2024-38107",
       "CVE-2024-38193",
       "CVE-2024-38813",
+      "CVE-2024-40635",
       "CVE-2024-43047",
       "CVE-2024-43093",
       "CVE-2024-4610",
@@ -1143,7 +1142,6 @@
       "CVE-2025-61624",
       "CVE-2025-62215",
       "CVE-2025-62221",
-      "CVE-2025-62849",
       "CVE-2025-6558",
       "CVE-2026-0300",
       "CVE-2026-102490",
@@ -1155,7 +1153,6 @@
       "CVE-2026-21385",
       "CVE-2026-21533",
       "CVE-2026-31431",
-      "CVE-2026-31635",
       "CVE-2026-33825",
       "CVE-2026-41091",
       "CVE-2026-42016",
@@ -1392,9 +1389,9 @@
       "CVE-2024-8190",
       "CVE-2024-9474",
       "CVE-2025-0108",
+      "CVE-2025-10725",
       "CVE-2025-12480",
       "CVE-2025-1796",
-      "CVE-2025-21085",
       "CVE-2025-21590",
       "CVE-2025-24472",
       "CVE-2025-24989",
@@ -1581,7 +1578,6 @@
     "version": "v19",
     "cve_refs": [
       "CVE-2023-22952",
-      "CVE-2025-53767",
       "CVE-2025-55241",
       "CVE-2026-45321",
       "CVE-2026-64849",
@@ -2555,6 +2551,7 @@
       "CVE-2025-10035",
       "CVE-2025-1094",
       "CVE-2025-11371",
+      "CVE-2025-11837",
       "CVE-2025-11953",
       "CVE-2025-12480",
       "CVE-2025-12686",
@@ -2662,7 +2659,7 @@
       "CVE-2025-6205",
       "CVE-2025-62593",
       "CVE-2025-62847",
-      "CVE-2025-62848",
+      "CVE-2025-62849",
       "CVE-2025-64328",
       "CVE-2025-64446",
       "CVE-2025-64496",
@@ -2755,7 +2752,6 @@
       "CVE-2026-30624",
       "CVE-2026-30625",
       "CVE-2026-32201",
-      "CVE-2026-32202",
       "CVE-2026-33017",
       "CVE-2026-33824",
       "CVE-2026-34159",
@@ -3643,9 +3639,7 @@
   "T1525": {
     "name": "Implant Internal Image",
     "version": "v19",
-    "cve_refs": [
-      "CVE-2024-40635"
-    ],
+    "cve_refs": [],
     "description_full": "Adversaries may implant cloud or container images with malicious code to establish persistence after gaining access to an environment. Amazon Web Services (AWS) Amazon Machine Images (AMIs), Google Cloud Platform (GCP) Images, and Azure Images as well as popular container runtimes such as Docker can be implanted or backdoored. Unlike [Upload Malware](https://attack.mitre.org/techniques/T1608/001), this technique focuses on adversaries implanting an image in a registry within a victim’s environment. Depending on how the infrastructure is provisioned, this could provide persistent access if the infrastructure provisioning tool is instructed to always use the latest image.(Citation: Rhino Labs Cloud Image Backdoor Technique Sept 2019) A tool has been developed to facilitate planting backdoors in cloud container images.(Citation: Rhino Labs Cloud Backdoor September 2019) If an adversary has access to a compromised AWS instance, and permissions to list the available container images, they may implant a backdoor such as a [Web Shell](https://attack.mitre.org/techniques/T1505/003).(Citation: Rhino Labs Cloud Image Backdoor Technique Sept 2019)",
     "platforms": [
       "IaaS",
@@ -3785,7 +3779,6 @@
       "CVE-2017-15944",
       "CVE-2020-3950",
       "CVE-2026-31431",
-      "CVE-2026-31635",
       "CVE-2026-43284"
     ],
     "description_full": "An adversary may abuse configurations where an application has the setuid or setgid bits set in order to get code running in a different (and possibly more privileged) user’s context. On Linux or macOS, when the setuid or setgid bits are set for an application binary, the application will run with the privileges of the owning user or group respectively.(Citation: setuid man page) Normally an application is run in the current user’s context, regardless of which user or group owns the application. However, there are instances where programs need to be executed in an elevated context to function properly, but the user running them may not have the specific required privileges. Instead of creating an entry in the sudoers file, which must be done by root, any user can specify the setuid or setgid flag to be set for their own applications (i.e. [Linux and Mac Permissions](https://attack.mitre.org/techniques/T1222/002)). The <code>chmod</code> command can set these bits with bitmasking, <code>chmod 4777 [file]</code> or via shorthand naming, <code>chmod u+s [file]</code>. This will enable the setuid bit. To enable the setgid bit, <code>chmod 2775</code> and <code>chmod g+s</code> can be used. Adversaries can use this mechanism on their own malware to make sure they're able to execute in elevated contexts in the future.(Citation: OSX Keydnap malware) This abuse is often part of a \"shell escape\" or other actions to bypass an execution environment with restricted permissions. Alternatively, adversaries may choose to find and target vulnerable binaries with the setuid or setgid bits already enabled (i.e. [File and Directory Discovery](https://attack.mitre.org/techniques/T1083)). The setuid and setguid bits are indicated with an \"s\" instead of an \"x\" when viewing a file's attributes via <code>ls -l</code>. The <code>find</code> command can also be used to search for such files. For example, <code>find / -perm +4000 2>/dev/null</code> can be used to find files with setuid set and <code>find / -perm +2000 2>/dev/null</code> may be used for setgid. Binaries that have these bits set may then be abused by adversaries.(Citation: GTFOBins Suid)",
@@ -3945,7 +3938,6 @@
       "CVE-2023-22952",
       "CVE-2024-48248",
       "CVE-2024-6587",
-      "CVE-2025-21085",
       "CVE-2025-25249",
       "CVE-2026-0770",
       "CVE-2026-21962",
@@ -4050,7 +4042,6 @@
       "CVE-2022-27518",
       "CVE-2022-42475",
       "CVE-2024-3094",
-      "CVE-2025-11837",
       "CVE-2025-47729"
     ],
     "description_full": "Adversaries may modify host software binaries to establish persistent access to systems. Software binaries/executables provide a wide range of system commands or services, programs, and libraries. Common software binaries are SSH clients, FTP clients, email clients, web browsers, and many other user or server applications. Adversaries may establish persistence though modifications to host software binaries. For example, an adversary may replace or otherwise infect a legitimate application binary (or support files) with a backdoor. Since these binaries may be routinely executed by applications or the user, the adversary can leverage this for persistent access to the host. An adversary may also modify a software binary such as an SSH client in order to persistently collect credentials during logins (i.e., [Modify Authentication Process](https://attack.mitre.org/techniques/T1556)).(Citation: Google Cloud Mandiant UNC3886 2024) An adversary may also modify an existing binary by patching in malicious functionality (e.g., IAT Hooking/Entry point patching)(Citation: Unit42 Banking Trojans Hooking 2022) prior to the binary’s legitimate execution. For example, an adversary may modify the entry point of a binary to point to malicious code patched in by the adversary before resuming normal execution flow.(Citation: ESET FontOnLake Analysis 2021) After modifying a binary, an adversary may attempt to impair defenses by preventing it from updating (e.g., via the `yum-versionlock` command or `versionlock.list` file in Linux systems that use the yum package manager).(Citation: Google Cloud Mandiant UNC3886 2024)",
@@ -4195,7 +4186,6 @@
       "CVE-2021-30860",
       "CVE-2022-4262",
       "CVE-2023-35311",
-      "CVE-2026-32202",
       "CVE-2026-42897"
     ],
     "description_full": "Adversaries may send phishing messages to gain access to victim systems. All forms of phishing are electronically delivered social engineering. Phishing can be targeted, known as spearphishing. In spearphishing, a specific individual, company, or industry will be targeted by the adversary. More generally, adversaries can conduct non-targeted phishing, such as in mass malware spam campaigns. Adversaries may send victims emails containing malicious attachments or links, typically to execute malicious code on victim systems. Phishing may also be conducted via third-party services, like social media platforms. Phishing may also involve social engineering techniques, such as posing as a trusted source, as well as evasive techniques such as removing or manipulating emails or metadata/headers from compromised accounts being abused to send messages (e.g., [Email Hiding Rules](https://attack.mitre.org/techniques/T1564/008)).(Citation: Microsoft OAuth Spam 2022)(Citation: Palo Alto Unit 42 VBA Infostealer 2014) Another way to accomplish this is by [Email Spoofing](https://attack.mitre.org/techniques/T1684/002)(Citation: Proofpoint-spoof) the identity of the sender, which can be used to fool both the human recipient as well as automated security tools,(Citation: cyberproof-double-bounce) or by including the intended target as a party to an existing email thread that includes malicious files or links (i.e., \"thread hijacking\").(Citation: phishing-krebs) Victims may also receive phishing messages that instruct them to call a phone number where they are directed to visit a malicious URL, download malware,(Citation: sygnia Luna Month)(Citation: CISA Remote Monitoring and Management Software) or install adversary-accessible remote management tools onto their computer (i.e., [User Execution](https://attack.mitre.org/techniques/T1204)).(Citation: Unit42 Luna Moth)",
@@ -4351,6 +4341,7 @@
       "CVE-2022-0609",
       "CVE-2022-24682",
       "CVE-2023-37580",
+      "CVE-2025-0133",
       "CVE-2026-85880"
     ]
   },
@@ -4380,6 +4371,7 @@
     "version": "v19",
     "cve_refs": [
       "CVE-2026-48027",
+      "CVE-2026-7482",
       "MAL-2026-SHAI-HULUD-OSS"
     ],
     "description_full": "Adversaries may use an existing, legitimate external Web service to exfiltrate data rather than their primary command and control channel. Popular Web services acting as an exfiltration mechanism may give a significant amount of cover due to the likelihood that hosts within a network are already communicating with them prior to compromise. Firewall rules may also already exist to permit traffic to these services. Web service providers also commonly use SSL/TLS encryption, giving adversaries an added level of protection.",
@@ -4968,9 +4960,7 @@
   "T1098.003": {
     "name": "Account Manipulation: Additional Cloud Roles",
     "version": "v19",
-    "cve_refs": [
-      "CVE-2025-10725"
-    ],
+    "cve_refs": [],
     "description_full": "An adversary may add additional roles or permissions to an adversary-controlled cloud account to maintain persistent access to a tenant. For example, adversaries may update IAM policies in cloud-based environments or add a new global administrator in Office 365 environments.(Citation: AWS IAM Policies and Permissions)(Citation: Google Cloud IAM Policies)(Citation: Microsoft Support O365 Add Another Admin, October 2019)(Citation: Microsoft O365 Admin Roles) With sufficient permissions, a compromised account can gain almost unlimited access to data and settings (including the ability to reset the passwords of other admins).(Citation: Expel AWS Attacker) (Citation: Microsoft O365 Admin Roles) This account modification may immediately follow [Create Account](https://attack.mitre.org/techniques/T1136) or other malicious account activity. Adversaries may also modify existing [Valid Accounts](https://attack.mitre.org/techniques/T1078) that they have compromised. This could lead to privilege escalation, particularly if the roles added allow for lateral movement to additional accounts. For example, in AWS environments, an adversary with appropriate permissions may be able to use the <code>CreatePolicyVersion</code> API to define a new version of an IAM policy or the <code>AttachUserPolicy</code> API to attach an IAM policy with additional or distinct permissions to a compromised user account.(Citation: Rhino Security Labs AWS Privilege Escalation) In some cases, adversaries may add roles to adversary-controlled accounts outside the victim cloud tenant. This allows these external accounts to perform actions inside the victim tenant without requiring the adversary to [Create Account](https://attack.mitre.org/techniques/T1136) or modify a victim-owned account.(Citation: Invictus IR DangerDev 2024)",
     "platforms": [
       "IaaS",
@@ -5262,7 +5252,6 @@
       "CVE-2023-34192",
       "CVE-2023-37450",
       "CVE-2023-6571",
-      "CVE-2024-27132",
       "CVE-2025-10585",
       "CVE-2025-14174",
       "CVE-2025-24201",
@@ -5388,9 +5377,7 @@
   "T1499.002": {
     "name": "Endpoint Denial of Service: Service Exhaustion Flood",
     "version": "v19",
-    "cve_refs": [
-      "CVE-2025-59529"
-    ],
+    "cve_refs": [],
     "description_full": "Adversaries may target the different network services provided by systems to conduct a denial of service (DoS). Adversaries often target the availability of DNS and web services, however others have been targeted as well.(Citation: Arbor AnnualDoSreport Jan 2018) Web server software can be attacked through a variety of means, some of which apply generally while others are specific to the software being used to provide the service. One example of this type of attack is known as a simple HTTP flood, where an adversary sends a large number of HTTP requests to a web server to overwhelm it and/or an application that runs on top of it. This flood relies on raw volume to accomplish the objective, exhausting any of the various resources required by the victim software to provide the service.(Citation: Cloudflare HTTPflood) Another variation, known as a SSL renegotiation attack, takes advantage of a protocol feature in SSL/TLS. The SSL/TLS protocol suite includes mechanisms for the client and server to agree on an encryption algorithm to use for subsequent secure connections. If SSL renegotiation is enabled, a request can be made for renegotiation of the crypto algorithm. In a renegotiation attack, the adversary establishes a SSL/TLS connection and then proceeds to make a series of renegotiation requests. Because the cryptographic renegotiation has a meaningful cost in computation cycles, this can cause an impact to the availability of the service when done in volume.(Citation: Arbor SSLDoS April 2012)",
     "platforms": [
       "Windows",
@@ -5454,8 +5441,7 @@
       "CVE-2021-27102",
       "CVE-2021-27103",
       "CVE-2021-27104",
-      "CVE-2022-24086",
-      "MAL-2025-PYPI-COLORAMA-SOLANA-STEALER"
+      "CVE-2022-24086"
     ],
     "description_full": "Adversaries may steal monetary resources from targets through extortion, social engineering, technical theft, or other methods aimed at their own financial gain at the expense of the availability of these resources for victims. Financial theft is the ultimate objective of several popular campaign types including extortion by ransomware,(Citation: FBI-ransomware) business email compromise (BEC) and fraud,(Citation: FBI-BEC) \"pig butchering,\"(Citation: wired-pig butchering) bank hacking,(Citation: DOJ-DPRK Heist) and exploiting cryptocurrency networks.(Citation: BBC-Ronin) Adversaries may [Compromise Accounts](https://attack.mitre.org/techniques/T1586) to conduct unauthorized transfers of funds.(Citation: Internet crime report 2022) In the case of business email compromise or email fraud, an adversary may utilize [Impersonation](https://attack.mitre.org/techniques/T1684/001) of a trusted entity. Once the social engineering is successful, victims can be deceived into sending money to financial accounts controlled by an adversary.(Citation: FBI-BEC) This creates the potential for multiple victims (i.e., compromised accounts as well as the ultimate monetary loss) in incidents involving financial theft.(Citation: VEC) Extortion by ransomware may occur, for example, when an adversary demands payment from a victim after [Data Encrypted for Impact](https://attack.mitre.org/techniques/T1486) (Citation: NYT-Colonial) and [Exfiltration](https://attack.mitre.org/tactics/TA0010) of data, followed by threatening to leak sensitive data to the public unless payment is made to the adversary.(Citation: Mandiant-leaks) Adversaries may use dedicated leak sites to distribute victim data.(Citation: Crowdstrike-leaks) Due to the potentially immense business impact of financial theft, an adversary may abuse the possibility of financial theft and seeking monetary gain to divert attention from their true goals such as [Data Destruction](https://attack.mitre.org/techniques/T1485) and business disruption.(Citation: AP-NotPetya)",
     "platforms": [
@@ -5600,6 +5586,7 @@
       "CVE-2025-1316",
       "CVE-2025-20352",
       "CVE-2025-30202",
+      "CVE-2025-59529",
       "CVE-2025-6543",
       "CVE-2026-20349",
       "CVE-2026-24215",
@@ -7302,7 +7289,8 @@
       "CVE-2024-13161",
       "CVE-2024-21410",
       "CVE-2024-43451",
-      "CVE-2025-24054"
+      "CVE-2025-24054",
+      "CVE-2026-32202"
     ]
   },
   "T1197": {
@@ -7436,6 +7424,7 @@
       "CVE-2024-11394",
       "CVE-2024-24590",
       "CVE-2024-24591",
+      "CVE-2024-27132",
       "CVE-2024-37052",
       "CVE-2024-37060",
       "CVE-2025-1550",
@@ -7751,7 +7740,8 @@
       "CVE-2026-18577",
       "CVE-2026-81578",
       "CVE-2026-82078",
-      "CVE-2026-84869"
+      "CVE-2026-84869",
+      "MAL-2025-PYPI-COLORAMA-SOLANA-STEALER"
     ]
   },
   "T1220": {
@@ -15692,10 +15682,13 @@
       "CVE-2021-22991",
       "CVE-2021-27562",
       "CVE-2021-31166",
+      "CVE-2025-21085",
       "CVE-2025-39682",
       "CVE-2025-39964",
+      "CVE-2025-62848",
       "CVE-2026-111497",
       "CVE-2026-20349",
+      "CVE-2026-31635",
       "CVE-2026-67277",
       "CVE-2026-88772"
     ]
@@ -18130,7 +18123,8 @@
       "CVE-2018-8581",
       "CVE-2022-26925",
       "CVE-2023-23397",
-      "CVE-2025-33073"
+      "CVE-2025-33073",
+      "CVE-2026-32202"
     ]
   },
   "T1557.002": {

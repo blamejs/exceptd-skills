@@ -1,6 +1,6 @@
 {
   "name": "@blamejs/exceptd-skills",
-  "version": "0.22.0",
+  "version": "0.22.1",
   "description": "AI security skills grounded in mid-2026 threat reality, not stale framework documentation. 51 skills, 11 catalogs (1894 CVEs / 242 CWEs / 793 ATT&CK + ICS / 171 ATLAS / 457 D3FEND / 8889 RFCs), 35 jurisdictions, 10-class catalog gap detector + budget gate, real XML parser + canonical-form diff + content-pattern regression detection, Ed25519-signed.",
   "keywords": [
     "ai-security",
@@ -43,7 +43,7 @@
   "license": "Apache-2.0",
   "author": "blamejs contributors",
   "engines": {
-    "node": ">=26.13.1"
+    "node": ">=26.15.0"
   },
   "bin": {
     "exceptd": "bin/exceptd.js"
@@ -93,6 +93,7 @@
     "refresh-sbom": "node scripts/refresh-sbom.js",
     "refresh-reverse-refs": "node scripts/refresh-reverse-refs.js",
     "refresh-rfc-index": "node scripts/refresh-rfc-index.js",
+    "reverify-cve-sources": "node scripts/reverify-cve-sources.js",
     "refresh-mitre-attack": "node scripts/refresh-mitre-attack.js",
     "refresh-mitre-ics-attack": "node scripts/refresh-mitre-ics-attack.js",
     "refresh-mitre-atlas": "node scripts/refresh-mitre-atlas.js",

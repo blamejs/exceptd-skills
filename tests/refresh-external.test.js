@@ -349,6 +349,59 @@ test('refresh parseArgs: --check-advisories is report-only and source-scoped', (
   assert.equal(b.apply, false);
 });
 
+test('refresh --exclude drops the named entries from the report and the apply', () => {
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'exclude-'));
+  try {
+    const catalog = path.join(dir, 'cat.json');
+    const fixtures = path.join(dir, 'fx');
+    fs.mkdirSync(fixtures);
+    fs.writeFileSync(catalog, JSON.stringify({ _meta: {}, 'CVE-2099-0001': { epss_score: 0.1 }, 'CVE-2099-0002': { epss_score: 0.1 } }));
+    const diff = (id) => ({ id, field: 'epss_score', before: 0.1, after: 0.9, severity: 'medium' });
+    fs.writeFileSync(path.join(fixtures, 'epss.json'), JSON.stringify({ diffs: [diff('CVE-2099-0001'), diff('CVE-2099-0002')] }));
+    const report = path.join(dir, 'report.json');
+    const r = require('node:child_process').spawnSync(process.execPath, [
+      path.join(__dirname, '..', 'lib', 'refresh-external.js'), '--source', 'epss', '--from-fixture', fixtures,
+      '--catalog', catalog, '--exclude', 'CVE-2099-0002', '--report-out', report, '--quiet',
+    ], { encoding: 'utf8', env: { ...process.env, EXCEPTD_TEST_HARNESS: '1' } });
+    assert.equal(r.status, 0, r.stderr);
+    const diffs = JSON.parse(fs.readFileSync(report, 'utf8')).sources.epss.diffs;
+    assert.deepEqual(diffs.map((d) => d.id), ['CVE-2099-0001']);
+
+    for (const args of [['--exclude'], ['--exclude', '--quiet'], ['--exclude=,']]) {
+      const bad = require('node:child_process').spawnSync(process.execPath, [
+        path.join(__dirname, '..', 'lib', 'refresh-external.js'), '--source', 'epss', '--from-fixture', fixtures,
+        '--catalog', catalog, '--report-out', report, ...args,
+      ], { encoding: 'utf8', env: { ...process.env, EXCEPTD_TEST_HARNESS: '1' } });
+      assert.equal(bad.status, 2, args.join(' '));
+      assert.match(bad.stderr, /--exclude requires/);
+    }
+    for (const args of [['--exclude', 'CVE-2099-0001'], ['--new-only']]) {
+      const bad = require('node:child_process').spawnSync(process.execPath, [
+        path.join(__dirname, '..', 'lib', 'refresh-external.js'), '--advisory', 'CVE-2099-0001', '--catalog', catalog, ...args,
+      ], { encoding: 'utf8', env: { ...process.env, EXCEPTD_TEST_HARNESS: '1' } });
+      assert.equal(bad.status, 2, args.join(' '));
+      assert.match(bad.stderr, /cannot be combined with --advisory/);
+    }
+
+    // --new-only keeps the discovered entries and every report-only source.
+    const held = { id: 'CVE-2099-0001', field: 'cisa_kev', before: false, after: true };
+    const added = { id: 'CVE-2099-0003', op: 'add', entry: {} };
+    const pin = { id: 'atlas_version', before: '1', after: '2' };
+    fs.writeFileSync(path.join(fixtures, 'kev.json'), JSON.stringify({ diffs: [held, added] }));
+    fs.writeFileSync(path.join(fixtures, 'pins.json'), JSON.stringify({ diffs: [pin] }));
+    const n = require('node:child_process').spawnSync(process.execPath, [
+      path.join(__dirname, '..', 'lib', 'refresh-external.js'), '--source', 'kev,pins', '--from-fixture', fixtures,
+      '--catalog', catalog, '--new-only', '--report-out', report, '--quiet',
+    ], { encoding: 'utf8', env: { ...process.env, EXCEPTD_TEST_HARNESS: '1' } });
+    assert.equal(n.status, 0, n.stderr);
+    const src = JSON.parse(fs.readFileSync(report, 'utf8')).sources;
+    assert.deepEqual(src.kev.diffs.map((d) => d.id), ['CVE-2099-0003']);
+    assert.deepEqual(src.pins.diffs.map((d) => d.id), ['atlas_version']);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('refresh parseArgs: --drift-only is recognised and defaults off', () => {
   const { parseArgs } = require(path.join(ROOT, 'lib', 'refresh-external.js'));
   assert.equal(parseArgs(['node', 'x', '--from-cache']).driftOnly, undefined,
@@ -2092,6 +2145,36 @@ test('Shape-A boolean factors keep their shape and re-derive through the canonic
   assert.equal(e.rwep_factors.cisa_kev, true, 'Shape-A factor follows the flag');
   assert.equal(e.rwep_score, scoring.deriveRwepFromFactors(factorsAfter),
     'rwep_score must match the canonical derivation of the post-flip factors');
+});
+
+test('a KEV listing confirms exploitation and restates the score and notes', async () => {
+  const listing = [
+    { id: 'CVE-2099-0001', field: 'cisa_kev', before: false, after: true },
+    { id: 'CVE-2099-0001', field: 'cisa_kev_date', before: null, after: '2026-10-27' },
+  ];
+  const base = {
+    cisa_kev: false, cisa_kev_date: null, active_exploitation: 'suspected',
+    active_exploitation_notes: 'One vendor reports attempts.',
+    rwep_factors: { cisa_kev: 0, poc_available: 20, active_exploitation: 10, blast_radius: 25, patch_available: -15 },
+    rwep_score: 40,
+  };
+  const computed = 'RWEP 40. poc_available +20, active_exploitation +10, blast_radius +25, patch_available -15. Σ factors === rwep_score.';
+  const expected = 'RWEP 75. cisa_kev +25, poc_available +20, active_exploitation +20, blast_radius +25, patch_available -15. Σ factors === rwep_score.';
+
+  const p = makeCatalog({ ...base, rwep_notes: computed });
+  await ALL_SOURCES.kev.applyDiff({ cvePath: p }, listing);
+  const e = readCatalog(p)['CVE-2099-0001'];
+  assert.equal(e.active_exploitation, 'confirmed');
+  assert.equal(e.rwep_factors.active_exploitation, 20);
+  assert.equal(e.rwep_score, 75);
+  assert.equal(e.rwep_notes, expected);
+  assert.equal(e.active_exploitation_notes,
+    'CISA added this CVE to the Known Exploited Vulnerabilities catalog on 2026-10-27. Before the KEV listing: One vendor reports attempts.');
+
+  const curated = makeCatalog({ ...base, rwep_notes: 'RWEP 40: blast radius 25 reflects default installs.' });
+  await ALL_SOURCES.kev.applyDiff({ cvePath: curated }, listing);
+  assert.equal(readCatalog(curated)['CVE-2099-0001'].rwep_notes,
+    `${expected} Before the KEV listing: RWEP 40: blast radius 25 reflects default installs.`);
 });
 
 test('a cisa_kev_date diff does not touch rwep_factors or rwep_score', async () => {

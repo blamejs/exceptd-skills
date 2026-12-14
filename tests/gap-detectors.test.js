@@ -81,6 +81,13 @@ test("temporal-staleness: source_verified older than threshold fires", () => {
     "source_verified > 180d must surface");
 });
 
+test("temporal-staleness: the later of source_verified and nvd_kev_verified counts", () => {
+  const find = (e) => D.temporalStalenessFindings(
+    makeCatalogs({ "cve-catalog": { _meta: {}, "CVE-2026-0001": e } }), { now: new Date("2026-05-19T00:00:00Z") });
+  assert.equal(find({ source_verified: "2024-01-01", nvd_kev_verified: "2026-05-01" }).length, 0);
+  assert.equal(find({ source_verified: "2024-01-01", nvd_kev_verified: "2024-06-01" }).length, 1);
+});
+
 test("temporal-staleness: a passed CISA KEV due-date is NOT a staleness finding (it's an external operator-remediation date, not catalog freshness)", () => {
   // The KEV due-date is a fixed external date about an operator's remediation
   // deadline; every historical KEV entry's due-date passes by calendar and says
@@ -1299,8 +1306,8 @@ test("shipped catalogs: extended-detector budgets (no silent regression on v0.13
     // data-freshness only (source_verified / last_updated / epss_date). The
     // calendar-driven KEV-due-passed sub-check was removed (external operator
     // date, not catalog freshness; grew unboundedly as KEV drafts got curated).
-    // 32 entries await re-curation against NVD before source_verified moves.
-    "temporal-staleness": 32,
+    // `npm run reverify-cve-sources -- --apply` dates aging entries that still match.
+    "temporal-staleness": 10,
     "logical-consistency": 5,
     "cross-ref-completeness": 5,
     "schema-evolution": 0,
