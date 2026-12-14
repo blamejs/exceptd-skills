@@ -6581,7 +6581,7 @@
     "name": "Path Equivalence: 'file.name' (Internal Dot)",
     "abstraction": "Variant",
     "category": "Path Resolution",
-    "description": "The product treats two distinct path spellings (e.g. with internal dots, trailing dots, or alternate separators) as the same or different targets inconsistently, so an attacker reaches a protected resource via an equivalent spelling the access check did not anticipate. A child of CWE-41 (Improper Resolution of Path Equivalence); cited by NVD for the Tomcat partial-PUT chain (CVE-2025-24813).",
+    "description": "The product accepts a path that contains an internal dot ('file.ordir') without resolving it to the resource that it is equivalent to, so an attacker reaches a protected resource through a spelling that the access check did not anticipate. Trailing dots are CWE-42. A child of CWE-41 (Improper Resolution of Path Equivalence); cited by NVD for the Tomcat partial-PUT chain (CVE-2025-24813).",
     "top_25_rank_2024": null,
     "top_25_rank_2025": null,
     "view_memberships": [

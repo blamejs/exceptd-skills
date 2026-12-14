@@ -135,6 +135,13 @@ test('a pins prefetch caches all four versions, and the refresh reads each one f
     assert.deepEqual(behind.diffs.map((d) => [d.id, d.before, d.after]), [['d3fend_version', '1.3.0', '1.6.0'], ['cwe_version', '4.20', '5.0']]);
     for (const diff of behind.diffs) assert.match(diff.source_url, /^https:\/\/\w+\.mitre\.org\//);
     assert.deepEqual((await ALL_SOURCES.pins.fetchDiff(context('1.6.0', '5.0'))).diffs, []);
+
+    // A response without a version is an error, and the last good one stays in the cache.
+    global.fetch = async () => new Response('{}', { status: 200 });
+    const broken = await prefetch({ source: 'pins', cacheDir: dir, quiet: true, force: true });
+    assert.deepEqual([broken.fetched, broken.errors_hard], [0, 4]);
+    const kept = await ALL_SOURCES.pins.fetchDiff(context('1.3.0', '4.20'));
+    assert.deepEqual(kept.diffs.map((d) => d.after), ['1.6.0', '5.0']);
   } finally {
     global.fetch = originalFetch;
     if (originalToken === undefined) delete process.env.GITHUB_TOKEN; else process.env.GITHUB_TOKEN = originalToken;
