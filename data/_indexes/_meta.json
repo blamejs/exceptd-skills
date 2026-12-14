@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1.0",
-  "generated_at": "2026-12-14T16:23:44.084Z",
+  "generated_at": "2026-12-14T16:36:12.857Z",
   "generator": "scripts/build-indexes.js",
   "source_count": 64,
   "source_hashes": {
-    "manifest.json": "6e2aaa917b17883ca756c3782ad4ca55e9dd4b78702f302724701714bbed3ba8",
+    "manifest.json": "c40483ca8d29db90b6c447dbacf77f25c1f6d8d7072c423ab94007f9824cacb2",
     "README.md": "232ad06c3553f185c9c517e523980127fbb07fc87c5fd479b8b10efd1361ebab",
     "data/atlas-ttps.json": "cb9c39c6590cdadc43f3ac1b1608c1ac9d2111c724d0f8e993b916a40e50b26d",
     "data/attack-techniques.json": "3c703eaa10693eae8b341a1264dca11b6fdda798abf1de55be75118059eed24d",
