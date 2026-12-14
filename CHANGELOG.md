@@ -6,7 +6,7 @@
 
 The server has ten tools: `list_playbooks`, `brief_playbook`, `run_playbook`, `lookup_cve`, `search_cves`, `lookup_reference`, `framework_gap`, `lookup_rfc`, `list_skills` and `read_skill`. It reads the installed package only. It does not write files, use the network, send notifications or start other programs, and it adds no dependencies. It supports the protocol versions 2025-06-18, 2025-11-25 and 2026-07-28.
 
-`run_playbook` returns `not_detected` only when the assistant submits every indicator as a miss and reports every artifact as captured. Without a hit, any gap in the evidence gives `inconclusive`, and `evidence_coverage` names what is missing. The assistant receives each indicator's false-positive checks and benign patterns before it reports a hit. A result holds at most 48,000 characters, so some evidence packages do not fit; the result then says so and gives the size.
+`run_playbook` returns `not_detected` only when the assistant submits every indicator as a miss and reports every artifact as captured. Without a hit, any gap in the evidence gives `inconclusive`, and `evidence_coverage` names what is missing. The assistant receives each indicator's false-positive checks and benign patterns before it reports a hit, and a hit counts as inconclusive until the assistant confirms each of those tests. A result holds at most 48,000 characters, so some evidence packages do not fit; the result then says so and gives the size.
 
 An evidence package without a signature now has `signed: false`. It had `signed: true` with `signature: null`, and it referred to a `sign-evidence` command that does not exist. To get an HMAC-SHA256 signature, pass `--session-key <hex>` to `exceptd run`.
 

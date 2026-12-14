@@ -124,8 +124,11 @@ function runServe(setup, messages) {
 /** Signal overrides that submit every indicator of a playbook with one verdict, with all checks attested. */
 function allIndicators(id, directive, verdict) {
   const out = {};
-  for (const i of runner._resolvedPhase(runner.loadPlaybook(id), directive, 'detect').indicators) {
+  const { indicators, false_positive_profile: profile = [] } = runner._resolvedPhase(runner.loadPlaybook(id), directive, 'detect');
+  for (const i of indicators) {
     out[i.id] = verdict;
+    const tests = profile.filter((p) => p.indicator_id === i.id);
+    if (verdict === 'hit' && tests.length) out[`${i.id}__fp_profile`] = Object.fromEntries(tests.map((_, n) => [n, true]));
     const checks = i.false_positive_checks_required || [];
     if (verdict === 'hit' && checks.length) out[`${i.id}__fp_checks`] = Object.fromEntries(checks.map((_, n) => [n, true]));
   }
@@ -145,7 +148,7 @@ const allPreconditions = (id) =>
 const KERNEL = {
   playbook: 'kernel',
   precondition_checks: { 'linux-platform': true, 'uname-available': true },
-  signal_overrides: { 'kver-in-affected-range': 'hit' },
+  signal_overrides: { 'kver-in-affected-range': 'hit', 'kver-in-affected-range__fp_profile': { 0: true, 1: true } },
 };
 
 /** One valid call for every tool. */
@@ -1193,6 +1196,39 @@ test('no text says that a separate run keeps the result of run_playbook', () => 
   }
 });
 
+test('an exceptd run with the listed changes reaches the verdict of the run whose package did not fit', () => {
+  let checked = 0;
+  let wouldDiffer = 0;
+  for (const id of runner.listPlaybooks()) {
+    const directive = runner.loadPlaybook(id).directives[0].id;
+    const submission = { precondition_checks: allPreconditions(id), signal_overrides: allIndicators(id, directive, 'miss'), artifacts: requiredArtifacts(id) };
+    const { body, result } = callWithEngineResult({ playbook: id, ...submission, include_evidence_package: true });
+    if (body.evidence_package !== null) {
+      assert.equal('changes_for_exceptd_run' in body, false);
+      continue;
+    }
+    checked++;
+    assert.match(body.evidence_package_note, /changes_for_exceptd_run are merged into it/);
+    const { signal_overrides, signals } = body.changes_for_exceptd_run;
+    const rerun = runner.run(id, directive, { ...submission, signals, signal_overrides: { ...submission.signal_overrides, ...signal_overrides } }, { readOnly: true });
+    assert.equal(rerun.verdict, result.verdict, id);
+    assert.equal(rerun.phases.analyze.compliance_theater_check.verdict, result.phases.analyze.compliance_theater_check.verdict, id);
+    if (runner.run(id, directive, submission, { readOnly: true }).verdict !== result.verdict) wouldDiffer++;
+  }
+  assert.ok(checked > 0 && wouldDiffer > 0, `${checked} packages did not fit, ${wouldDiffer} need the changes`);
+});
+
+test('a required data file of the package that was not submitted is listed with its reason', () => {
+  const directive = runner.loadPlaybook('citation-hygiene').directives[0].id;
+  const { 'rfc-index': _omitted, ...artifacts } = allArtifacts('citation-hygiene');
+  const { evidence_coverage: coverage } = call('run_playbook', {
+    playbook: 'citation-hygiene', precondition_checks: allPreconditions('citation-hygiene'),
+    signal_overrides: allIndicators('citation-hygiene', directive, 'miss'), artifacts,
+  }).body;
+  assert.deepEqual(coverage.required_artifacts_not_captured, ['rfc-index']);
+  assert.deepEqual(coverage.artifacts_not_captured, [{ id: 'rfc-index', reason: 'not submitted' }]);
+});
+
 test('missing or misspelled evidence never produces not_detected', () => {
   const run = (signal_overrides, more = {}) => ({ ...KERNEL, signal_overrides, ...more });
   toolError('run_playbook', run({}), /no indicator results/);
@@ -1343,7 +1379,7 @@ test('a miss counts as inconclusive while a required artifact is not captured', 
   assert.deepEqual(complete.evidence_coverage.misses_counted_as_inconclusive, []);
   assert.equal('note' in complete.evidence_coverage, false);
 
-  const hit = run({ ...misses, 'kver-in-affected-range': 'hit' }, inventory);
+  const hit = run({ ...misses, ...KERNEL.signal_overrides }, inventory);
   assert.equal(hit.verdict, 'detected', 'a hit stands without the required artifact');
 
   for (const id of runner.listPlaybooks()) {
@@ -1593,6 +1629,15 @@ test('the playbook overview lists the skills to load before evidence collection 
   assert.match(toolDefinitions().find((d) => d.name === 'brief_playbook').description, /load each skill in skill_preload with read_skill/);
 });
 
+test('framework_gap lists a universal control that matches the scenario among the control gaps', () => {
+  const [id, gap] = Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'framework-control-gaps.json'), 'utf8')))
+    .find(([, g]) => g.framework === 'ALL' && g.status === 'open' && g.real_requirement);
+  const { body } = call('framework_gap', { scenario: gap.real_requirement.slice(0, 80) });
+  assert.ok(body.control_gaps.some((g) => g.id === id && g.framework === 'ALL'));
+  assert.ok(body.gap_count_by_framework.ALL > 0);
+  assert.equal('note' in body, false);
+});
+
 test('framework_gap returns the theater test of every universal control', () => {
   const catalogGaps = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'framework-control-gaps.json'), 'utf8'));
   const expected = Object.values(catalogGaps).filter((g) => g.framework === 'ALL' && g.status === 'open');
@@ -1703,9 +1748,11 @@ test('a read-only run stops on a lock held by another live process and leaves ev
         assert.match(body.error, new RegExp(`pid ${child.pid}\\b`));
         assert.match(body.how_to_fix, /Wait for the other run/);
         assert.equal('preconditions' in body, false);
-        const { body: brief } = call('brief_playbook', { playbook: args.playbook });
-        assert.deepEqual(brief.running_now, ['kernel']);
-        assert.match(brief.running_block, /before you collect evidence/);
+        for (const section of ['overview', 'govern', 'direct', 'look', 'indicators']) {
+          const { body: brief } = call('brief_playbook', { playbook: args.playbook, section });
+          assert.deepEqual(brief.running_now, ['kernel'], section);
+          assert.match(brief.running_block, /before you collect evidence/);
+        }
       }
       // A lock that no other live process holds does not block and is not removed.
       for (const content of [payload(dead), payload(process.pid), payload(undefined), payload(-1), 'not json', 'null', '']) {
@@ -1814,6 +1861,24 @@ test('a hit without its false-positive checks is inconclusive', () => {
   for (const checks of [[true], { 99: true }, { 0: 'yes' }]) {
     toolError('run_playbook', { ...args, signal_overrides: { [indicator.id]: 'hit', [`${indicator.id}__fp_checks`]: checks } }, /__fp_checks/);
   }
+});
+
+test('a hit whose false-positive profile was not worked through is inconclusive', () => {
+  const id = 'kver-in-affected-range';
+  const run = (profile) => ({ ...KERNEL, signal_overrides: { [id]: 'hit', ...(profile === undefined ? {} : { [`${id}__fp_profile`]: profile }) } });
+  for (const [profile, open] of [[undefined, [0, 1]], [{}, [0, 1]], [{ 0: true }, [1]], [{ 0: false, 1: true }, [0]]]) {
+    const { body } = call('run_playbook', run(profile));
+    assert.equal(body.verdict, 'inconclusive');
+    assert.equal(body.indicators.find((i) => i.id === id).verdict, 'inconclusive');
+    assert.deepEqual(body.evidence_coverage.hits_counted_as_inconclusive, { [id]: open });
+  }
+  const { body, result } = callWithEngineResult(run({ 0: true, 1: true }));
+  assert.equal(body.verdict, 'detected');
+  assert.equal('hits_counted_as_inconclusive' in body.evidence_coverage, false);
+  assert.equal(JSON.stringify(result).includes('__fp_profile'), false);
+  for (const profile of [[true], { 2: true }, { 0: 'yes' }]) toolError('run_playbook', run(profile), /__fp_profile/);
+  toolError('run_playbook', { ...KERNEL, signal_overrides: { 'livepatch-active': 'hit', 'livepatch-active__fp_profile': { 0: true } } }, /must be empty, because the indicator lists no such check/);
+  assert.match(call('brief_playbook', { playbook: 'kernel', section: 'indicators' }).body.how_to_submit, /__fp_profile/);
 });
 
 test('run_playbook refuses inputs that override the verdict, hide CVEs or bypass checks', () => {
@@ -1933,7 +1998,7 @@ test('a damaged data file fails only the tools that use it, until it is repaired
   const BROKEN = '{ "broken": ';
   const ONLY_META = JSON.stringify({ _meta: { last_updated: '2026-01-01' } });
   const users = {
-    'cve-catalog.json': ['run_playbook', 'lookup_cve', 'search_cves', 'framework_gap', ...references],
+    'cve-catalog.json': ['brief_playbook', 'run_playbook','lookup_cve', 'search_cves', 'framework_gap', ...references],
     'cwe-catalog.json': ['lookup_reference CWE'],
     'attack-techniques.json': ['lookup_reference'],
     'atlas-ttps.json': ['lookup_reference ATLAS'],

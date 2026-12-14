@@ -190,6 +190,8 @@ test("a feed that fails leaves out only its own ids", async (t) => {
     ids.push("CVE-2024-0001", "CVE-2025-0001");
     const names = (...years) => years.map((y) => `nvdcve-2.0-${y}.json`);
     assert.deepEqual(await load(["2021", "2022", "2023"]), { ids: ["CVE-2020-0001"], failed: names("2021", "2022", "2023", "2024", "2025") });
+    assert.deepEqual(await load(["2020", "2022", "2024"], ["2021", "2023"]), { ids: ["CVE-2021-0001", "CVE-2023-0001"], failed: names("2020", "2022", "2024", "2025") },
+      "a cached feed between failed downloads does not restart the count");
     assert.deepEqual(await load(["2020", "2021", "2022"], ["2023", "2025"]), { ids: ["CVE-2023-0001", "CVE-2025-0001"], failed: names("2020", "2021", "2022", "2024") },
       "a cached feed is still read after the downloads stop, and does not start them again");
     const unknownAge = await loadNvdRecords(["CVE-2020-0001", "CVE-2023-0001"], {
