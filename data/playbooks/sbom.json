@@ -15,7 +15,7 @@
       {
         "version": "1.1.0",
         "date": "2026-05-13",
-        "summary": "Adds CVE-2026-45321 (Mini Shai-Hulud TanStack npm worm, 2026-05-11). Novel category: FIRST documented npm package shipping valid SLSA provenance while being malicious — provenance proves which pipeline built it, not that the pipeline behaved as intended. Detect path includes chained-primitives signature (pull_request_target + actions/cache + id-token:write co-residency), IoC sweep for .claude/settings.json SessionStart hooks + .vscode/tasks.json folder-open hooks + LaunchAgent / systemd-user persistence, registry-cooldown mitigation (.npmrc before=72h or minimumReleaseAge=4320).",
+        "summary": "Adds CVE-2026-45321 (Mini Shai-Hulud TanStack npm worm, 2026-05-11). StepSecurity describes it as the first documented npm worm whose malicious packages carry valid SLSA provenance. Provenance proves which pipeline built it, not that the pipeline behaved as intended. Detect path includes chained-primitives signature (pull_request_target + actions/cache + id-token:write co-residency), IoC sweep for .claude/settings.json SessionStart hooks + .vscode/tasks.json folder-open hooks + LaunchAgent / systemd-user persistence, registry-cooldown mitigation (.npmrc before=72h or minimumReleaseAge=4320).",
         "cves_added": [
           "CVE-2026-45321"
         ],
@@ -355,7 +355,7 @@
         }
       ],
       "framework_context": {
-        "gap_summary": "Supply-chain frameworks have advanced fastest of any class in this exceptd release: SLSA v1.2, in-toto attestations, Sigstore signing, CycloneDX 1.6 / SPDX 3.0 SBOM, CSAF 2.0 VEX are all operational. Frameworks have begun to incorporate them: EU CRA (2024/2847) makes SBOM and vulnerability handling mandatory for products with digital elements; US NIST 800-218 SSDF + EO 14028 mandate SBOM for federal procurement; NIS2 Art.21(2)(d) makes supply chain security an essential measure. The gap is implementation: orgs produce SBOMs as deliverables without continuous CVE correlation, lockfiles without integrity hashes, no VEX statements, no AI-generated-code provenance, model weights treated as content blobs not supply-chain artifacts. The XZ Utils backdoor (2024, CVE-2024-3094) remains the canonical example of maintainer-position long-game supply-chain compromise that no SBOM-only program detects — the defense is in-toto attestation chain plus reproducible builds plus maintainer-key transparency, none of which are mandated by current compliance frameworks. CVE-2026-30615 (Windsurf MCP zero-interaction RCE) extends the supply-chain attack surface to developer tools themselves. CVE-2026-31431 (Copy Fail) demonstrates the SBOM-to-RWEP path: a single matched CVE in the kernel package list, KEV-listed and AI-discovered, becomes a 4-hour incident.",
+        "gap_summary": "Supply-chain frameworks have advanced fastest of any class in this exceptd release: SLSA v1.2, in-toto attestations, Sigstore signing, CycloneDX 1.6 / SPDX 3.0 SBOM, CSAF 2.0 VEX are all operational. Frameworks have begun to incorporate them: EU CRA (2024/2847) makes SBOM and vulnerability handling mandatory for products with digital elements; US NIST 800-218 SSDF + EO 14028 mandate SBOM for federal procurement; NIS2 Art.21(2)(d) makes supply chain security an essential measure. The gap is implementation: orgs produce SBOMs as deliverables without continuous CVE correlation, lockfiles without integrity hashes, no VEX statements, no AI-generated-code provenance, model weights treated as content blobs not supply-chain artifacts. The XZ Utils backdoor (2024, CVE-2024-3094) remains the canonical example of maintainer-position long-game supply-chain compromise that no SBOM-only program detects — the defense is in-toto attestation chain plus reproducible builds plus maintainer-key transparency, none of which are mandated by current compliance frameworks. CVE-2026-30615 (Windsurf prompt injection to local RCE) extends the supply-chain attack surface to developer tools themselves. CVE-2026-31431 (Copy Fail) demonstrates the SBOM-to-RWEP path: a single matched CVE in the kernel package list, KEV-listed and AI-discovered, becomes a 4-hour incident.",
         "lag_score": 90,
         "per_framework_gaps": [
           {
@@ -447,7 +447,7 @@
       ]
     },
     "direct": {
-      "threat_context": "Supply-chain landscape Q1-Q2 2026: in-scope artifacts are every build-pipeline input, CI runner image, container base, transitive package, model weight loaded at inference, and AI-coding-assistant-emitted code committed to the repo. Defining incidents driving the current state: (1) CVE-2026-30615 (Windsurf MCP zero-interaction RCE, 150M+ download blast radius) — developer tool with no enforced manifest signing executes attacker-controlled code with zero user interaction. (2) CVE-2026-31431 (Copy Fail) — KEV-listed kernel LPE that matches via dpkg/rpm package inventory in seconds, becomes a 4-hour incident. (3) XZ Utils backdoor (CVE-2024-3094, 2024) — maintainer-position long-game compromise that no SBOM-only program detected. Typosquat campaigns target MCP, Hugging Face, npm @modelcontextprotocol/*, and PyPI ML namespaces (ATLAS AML.T0010). Model weights in code-executing serialization formats are CWE-502 deserialization vectors (ATLAS AML.T0018); hash-pinning a malicious blob does not prevent execution. AI-generated code is opaque-provenance code: Copilot/Cursor/Claude Code/Windsurf/Codex/Gemini emit code committed without attestation of which model produced it. Compliance trajectory: EU CRA (Art.13/14) and NIST SSDF have established SBOM as mandatory deliverable; implementing acts and program maturity continue to lag — orgs produce SBOMs without continuous correlation, VEX, transitive completeness, AI-code provenance, or model-weight signature verification.",
+      "threat_context": "Supply-chain landscape Q1-Q2 2026: in-scope artifacts are every build-pipeline input, CI runner image, container base, transitive package, model weight loaded at inference, and AI-coding-assistant-emitted code committed to the repo. Defining incidents driving the current state: (1) CVE-2026-30615 (Windsurf prompt injection to local RCE, CVSS 8.0): attacker-controlled HTML makes the developer tool change its own MCP configuration and run attacker commands without further user interaction. (2) CVE-2026-31431 (Copy Fail) — KEV-listed kernel LPE that matches via dpkg/rpm package inventory in seconds, becomes a 4-hour incident. (3) XZ Utils backdoor (CVE-2024-3094, 2024) — maintainer-position long-game compromise that no SBOM-only program detected. Typosquat campaigns target MCP, Hugging Face, npm @modelcontextprotocol/*, and PyPI ML namespaces (ATLAS AML.T0010). Model weights in code-executing serialization formats are CWE-502 deserialization vectors (ATLAS AML.T0018); hash-pinning a malicious blob does not prevent execution. AI-generated code is opaque-provenance code: Copilot/Cursor/Claude Code/Windsurf/Codex/Gemini emit code committed without attestation of which model produced it. Compliance trajectory: EU CRA (Art.13/14) and NIST SSDF have established SBOM as mandatory deliverable; implementing acts and program maturity continue to lag — orgs produce SBOMs without continuous correlation, VEX, transitive completeness, AI-code provenance, or model-weight signature verification.",
       "rwep_threshold": {
         "escalate": 80,
         "monitor": 50,
@@ -652,7 +652,7 @@
         {
           "id": "package-capability-surface",
           "type": "config_file",
-          "source": "For each installed/locked npm + PyPI package, read its manifest to enumerate declared/observable capabilities: package.json scripts (preinstall/install/postinstall), bin, gypfile/binding.gyp (native-binary build), and dependencies on known network/child-process modules; PyPI setup.py/pyproject.toml build hooks + .so/.pyd payloads. Classify each package into the capability vocabulary: network, filesystem, shell, env, eval, install-script, telemetry, native-binary.",
+          "source": "For each installed/locked npm + PyPI package, read its manifest to enumerate declared/observable capabilities: package.json scripts (preinstall/install/postinstall, and prepare in a git dependency), bin, gypfile/binding.gyp (native-binary build), and dependencies on known network/child-process modules; PyPI setup.py/pyproject.toml build hooks + .so/.pyd payloads. Classify each package into the capability vocabulary: network, filesystem, shell, env, eval, install-script, telemetry, native-binary.",
           "description": "Package-capability surface per dependency, using a capability taxonomy (network / filesystem / shell / env / eval / install-script / telemetry / native-binary). Complements the CVE-match register: a package with no catalogued CVE can still carry an outsized capability surface (an install-script that spawns a shell and reads env is the Shai-Hulud delivery shape). Capability is a property of the package, independent of any known vulnerability.",
           "required": false
         },
@@ -832,8 +832,8 @@
         {
           "id": "tanstack-worm-resolved-during-publish-window",
           "type": "log_pattern",
-          "value": "Within the repo-lockfiles artifact: any @tanstack/* entry resolved within 2026-05-11T19:20Z..2026-05-11T19:26Z (the malicious publish window)",
-          "description": "CVE-2026-45321 timing match — any @tanstack/* package whose lockfile-recorded resolution timestamp falls inside the 6-minute attacker publish window is suspect even if the payload markers were since cleaned.",
+          "value": "Within the repo-lockfiles artifact: any @tanstack/* entry resolved within 2026-05-11T19:20Z..2026-05-11T23:56Z (from the first malicious publish to npm's removal of the last tarball)",
+          "description": "CVE-2026-45321 timing match — any @tanstack/* package whose lockfile-recorded resolution timestamp falls between the first malicious publish and npm's removal of the last tarball is suspect even if the payload markers were since cleaned.",
           "confidence": "high",
           "deterministic": false,
           "attack_ref": "T1195.002"
@@ -902,7 +902,7 @@
         {
           "id": "package-capability-creep",
           "type": "config_value",
-          "value": "Within the package-capability-surface artifact: any direct or transitive package combines an install-time hook (install-script: preinstall/install/postinstall, or PyPI build hook) with at least one high-trust capability (shell, network, env, or eval). Capability vocabulary: network / filesystem / shell / env / eval / install-script / telemetry / native-binary. The install-script+shell+network+env quadruple is the credential-harvesting delivery shape (CVE-2026-45321 Mini Shai-Hulud, CVE-2024-3094 XZ class); install-script+native-binary is the compiled-payload shape.",
+          "value": "Within the package-capability-surface artifact: any direct or transitive package combines an install-time hook (install-script: preinstall/install/postinstall/prepare, or PyPI build hook) with at least one high-trust capability (shell, network, env, or eval). Capability vocabulary: network / filesystem / shell / env / eval / install-script / telemetry / native-binary. The install-script+shell+network+env quadruple is the credential-harvesting delivery shape (CVE-2026-45321 Mini Shai-Hulud, MAL-2026-MOIKA-DEPCONFUSION); install-script+native-binary is the compiled-payload shape.",
           "description": "Capability-surface screen — flags packages whose capability surface is disproportionate to their declared function, independent of CVE match. A no-CVE package that runs an install-script which spawns a shell, opens the network, and reads env vars is the supply-chain delivery primitive even when the catalog shows zero matched CVEs. Surfaces alongside, not in place of, package-matches-catalogued-cve; absolute-surface complement to the across-version-bump capability-creep detector.",
           "confidence": "medium",
           "deterministic": false,
@@ -1103,7 +1103,7 @@
           "signal_id": "windsurf-vulnerable-version",
           "rwep_factor": "blast_radius",
           "weight": 25,
-          "notes": "Zero-interaction RCE in developer endpoint."
+          "notes": "Prompt injection to local RCE on the developer endpoint, with no further user action once Windsurf processes the attacker's HTML."
         },
         {
           "signal_id": "model-weight-unsigned-and-executable-format",

@@ -3,8 +3,8 @@
 /**
  * tests/mal-2026-3083.test.js
  *
- * Per-subject coverage for MAL-2026-3083 (elementary-data PyPI worm, OSV-native
- * key). This id is the canonical OSV-source fixture exemplar
+ * Per-subject coverage for MAL-2026-3083 (elementary-data PyPI credential
+ * stealer, OSV-native key). This id is the canonical OSV-source fixture exemplar
  * (tests/fixtures/osv-mal-2026-3083.json) and also a curated catalog entry.
  * Covers: the catalog-entry shape + aliases, OSV source resolution /
  * normalization / diff / id-routing, the CSAF ids[] system_name routing, the

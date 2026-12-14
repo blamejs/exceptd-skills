@@ -1,7 +1,7 @@
 {
   "_meta": {
     "schema_version": "1.0.0",
-    "last_updated": "2026-10-05",
+    "last_updated": "2026-12-14",
     "note": "status: open = gap still exists. status: closed = framework update closed the gap. Never delete entries — preserve gap history.",
     "tlp": "CLEAR",
     "source_confidence": {
@@ -2545,7 +2545,7 @@
     "designed_for": "Operationalises Art. 26 TLPT obligations: scope, methodology, certifications for testers, intelligence-led red-team execution aligned with TIBER-EU. Active 2026-Q3. Cross-walks to UK CBEST, AU CORIE, NL TIBER-NL, ECB TIBER-EU framework, NIST SP 800-115.",
     "misses": [
       "AI/MCP asset classes not enumerated in the TLPT scoping template — model APIs, RAG pipelines, MCP servers, embedding stores, agent runtimes",
-      "Threat-intelligence inputs do not include AI-discovered zero-day classes (41% of 2025 zero-days were AI-discovered) or AI-augmented offensive TTPs",
+      "Threat-intelligence inputs do not include AI-discovered zero-day classes (on 2026-05-11 GTIG reported the first zero-day exploit that it believes was developed with AI) or AI-augmented offensive TTPs",
       "Provider-side authorisation language for adversarial prompt-injection testing against third-party AI providers is unaddressed — many AI providers' acceptable-use policies prohibit adversarial testing without separate negotiation",
       "TLPT-tester certifications do not yet include AI/MCP-specific competencies (prompt injection, RAG poisoning, agent escape)"
     ],
@@ -2829,7 +2829,7 @@
     "control_name": "Essential cybersecurity requirements + technical documentation",
     "designed_for": "Manufacturers placing products with digital elements on the EU market; sets the essential cybersecurity requirements (Annex I) and the technical-documentation duty",
     "misses": [
-      "Vulnerability handling clauses presume the maintainer is aware of the vulnerability and able to remediate. The elementary-data PyPI worm (MAL-2026-3083) compromised the publishing pipeline — the maintainer was a victim, not a participant — and the published release carried a valid signature.",
+      "Vulnerability handling clauses presume the maintainer is aware of the vulnerability and able to remediate. The elementary-data PyPI credential stealer (MAL-2026-3083) compromised the publishing pipeline — the maintainer was a victim, not a participant — and the published release carried a valid signature.",
       "'Technical documentation' obligations do not require the manufacturer to retain or publish the build-pipeline configuration that produced each release. Operators consuming a malicious release have no way to inspect the workflow that built it.",
       "Art. 14 (24-hour notification of actively-exploited vulnerabilities) clock starts from manufacturer awareness; supply-chain-victim manufacturers may not know they are exploited until consumer-side detection (StepSecurity / Snyk / OSV) surfaces the IoCs."
     ],
@@ -3045,7 +3045,7 @@
       "MFA mandate is silent on AI-agent session authentication — an agent acting on a clinician's behalf can satisfy the MFA gate once and then perform unbounded subsequent PHI access without re-authentication",
       "Encryption-at-rest mandate does not address PHI residing in AI-provider conversation history, vector embeddings, or fine-tune-eligible corpora",
       "Anti-malware mandate is undefined for AI-augmented systems — prompt-injection-driven malicious actions are not 'malware' in the signature-matching sense but produce equivalent harm",
-      "Vulnerability-scan cadence (6 months) is exploitation-acceptance for AI-discovered zero-days (41% of 2025 zero-days were AI-discovered, average disclosure-to-PoC under 30 days); patch-schedule language is risk-based without CISA-KEV-class tiering"
+      "Vulnerability-scan cadence (6 months) is exploitation-acceptance for zero-days (GTIG tracked 90 exploited in the wild in 2025 and expects adversaries to use AI to speed up vulnerability discovery and exploit development); patch-schedule language is risk-based without CISA-KEV-class tiering"
     ],
     "real_requirement": "164.312 NPRM implementation must add: (1) per-action MFA-equivalent for AI-agent PHI access (delegated-authority attestation), (2) encryption-at-rest extended to AI-provider artifacts (conversation history, embeddings, fine-tune sets), (3) prompt-injection + RAG-poisoning detection as anti-malware-equivalent for AI-augmented systems, (4) CISA-KEV-class patch tier (< 72h) layered over the 6-month scan cadence. Final rule pending.",
     "status": "open",
@@ -6094,7 +6094,7 @@
     "control_name": "Reuse Existing, Well-Secured Software",
     "designed_for": "PW.4 practice of the SSDF — reusing existing, well-secured software components (third-party libraries, frameworks, OS distributions) instead of writing equivalent functionality from scratch. Anchored on the assumption that an externally-maintained component with an active maintainer is safer than a one-off internal implementation, and that maintainer-account integrity holds across the upgrade lifecycle.",
     "misses": [
-      "PW.4 assumes upstream components ARE secure — xz-utils was an upstream that compromised itself across two years of patient maintainer-account takeover; the SSDF has no compensating practice for upstream-maintainer-becomes-hostile",
+      "PW.4 assumes upstream components ARE secure. In xz-utils a contributor gained maintainer rights over about two years and then shipped a backdoor; the SSDF has no compensating practice for a maintainer who is hostile",
       "Maintainer-account integrity is presumed; PW.4 does not require monitoring of registry-side MFA enforcement, maintainer-email-domain expiry, or post-publish freshness cooldowns on critical-path components",
       "Release-pipeline compromise (Shai-Hulud worm class, MAL-2026-TANSTACK-MINI) ships through the legitimate update channel — PW.4 controls catch tampered upstream but not legitimately-authenticated malicious upstream",
       "Tier-3 transitive dependencies (libsystemd → liblzma, package-A → package-B → package-C) routinely escape PW.4 reuse-inventory because the inventory stops at the direct dependency layer"
@@ -6624,7 +6624,7 @@
     "control_name": "Boundary Protection",
     "designed_for": "Monitor and control communications at external boundaries and key internal boundaries. Original posture assumes traffic to malicious infrastructure is identifiable by destination reputation, novel domain, or anomalous port — i.e., the C2 channel looks unlike legitimate enterprise traffic.",
     "misses": [
-      "AI-API C2 (SesameOp pattern, PROMPTFLUX, PROMPTSTEAL) routes commands through legitimate AI provider domains (api.openai.com, api.anthropic.com, generativelanguage.googleapis.com). Destination reputation = high; novelty = zero; the boundary device sees traffic indistinguishable from sanctioned developer / business use.",
+      "AI-API C2 (SesameOp) relays commands through a legitimate AI provider domain: the backdoor reads encrypted commands from OpenAI Assistants API thread messages and posts the results back as new messages, without calling a model. Any sanctioned AI provider domain carries the same exposure. Destination reputation = high; novelty = zero; the boundary device sees traffic indistinguishable from sanctioned developer / business use.",
       "TLS termination at the boundary still does not yield the content for inspection without breaking the API contract (mutual auth, server cert pinning by the SDK).",
       "Default egress allowlists in most enterprises explicitly permit major AI provider domains for legitimate productivity use — the same channel attackers leverage.",
       "NetFlow / Zeek-class boundary telemetry cannot distinguish benign LLM prompts from C2 prompts. The signal must come from inside the application context (which AI SDK call shape, what user identity, what data left the prompt), not the boundary."
@@ -8578,8 +8578,8 @@
     "control_name": "Malicious Code Protection",
     "designed_for": "Signature-based and behavioral malware detection for known malware families",
     "misses": [
-      "PROMPTFLUX generates unique evasion code per execution by querying public LLMs — no signature exists because every sample is novel",
-      "AI-generated malware evasion is dynamically updated per detection event",
+      "PROMPTFLUX, an experimental VBScript dropper, asks the Gemini API to rewrite its own source code (hourly in one variant), so a static signature for one version does not match the next",
+      "Malware that rewrites its own code through an AI API can change faster than signature updates",
       "LLM query by malware process is not a recognized detection indicator in SI-3 implementations"
     ],
     "real_requirement": "Malware protection must include: detection of AI API queries from unexpected processes (PROMPTFLUX indicator), behavioral analysis that doesn't rely solely on static signatures, LLM query monitoring as a security telemetry source.",
@@ -8722,7 +8722,7 @@
     "designed_for": "Establish a process for identifying and addressing weaknesses or deficiencies in the supply chain elements and processes for system components, system services, and related supply chain elements. Anchored on a vendor-contract model — the organization has a direct contractual relationship with each supplier, and supply-chain risk is governed through that relationship.",
     "misses": [
       "Tier-3 transitive dependencies (libsystemd → liblzma class) routinely escape SR-3 inventory — the organization has no contract with the tier-3 upstream and no visibility into its maintainer-trust posture",
-      "Open-source maintainer compromise (xz-utils, Shai-Hulud worm class) sits outside the vendor-contract framing entirely — the SR-3 controls catch tampered upstream but not legitimately-authenticated malicious upstream where the maintainer account itself is the compromised principal",
+      "Hostile or compromised open-source maintainers (xz-utils, Shai-Hulud worm class) sit outside the vendor-contract framing entirely. The SR-3 controls catch tampered upstream but not a malicious release from an authorized maintainer identity",
       "Registry-side controls (npm / PyPI / RubyGems / crates.io / GHCR maintainer-account integrity, registry-side MFA enforcement, post-publish freshness cooldowns) are not enumerated as supply-chain controls in SR-3 — the control class assumes B2B supplier relationships, not registry-mediated open-source distribution"
     ],
     "real_requirement": "SR-3 implementations must extend the supply-chain inventory to at least tier-3 transitive dependencies for critical-path components, with documented registry-side controls (maintainer MFA evidence, post-publish cooldowns on systemically-important upstreams, lockfile audit against known-malicious version sets) for registry-mediated supply chains. The vendor-contract model alone is insufficient; open-source maintainer-account integrity is a load-bearing supply-chain control that SR-3 does not currently enumerate.",
@@ -8774,7 +8774,7 @@
     ],
     "theater_test": {
       "claim": "Our supply chain is governed per NIST 800-53 SR-3 — suppliers are inventoried and risk-managed.",
-      "test": "Pull the SR-3 supply-chain register. Confirm it extends to tier-3 transitive dependencies for critical-path components AND enumerates registry-side controls (maintainer MFA evidence, post-publish cooldowns, lockfile audit procedures) for registry-mediated open-source supply chains. Sample the most recent maintainer-account-compromise incident (xz-utils backdoor or Shai-Hulud worm reference case); verify the SR-3 response procedure covered lockfile audit against the malicious version set during the active exposure window. Theater verdict if the register stops at direct vendor relationships, if registry-side controls are absent, or if the response procedure assumes vendor-contract-based supply chain only.",
+      "test": "Pull the SR-3 supply-chain register. Confirm it extends to tier-3 transitive dependencies for critical-path components AND enumerates registry-side controls (maintainer MFA evidence, post-publish cooldowns, lockfile audit procedures) for registry-mediated open-source supply chains. Sample the most recent malicious-maintainer or maintainer-account-compromise incident (xz-utils backdoor or Shai-Hulud worm reference case); verify the SR-3 response procedure covered lockfile audit against the malicious version set during the active exposure window. Theater verdict if the register stops at direct vendor relationships, if registry-side controls are absent, or if the response procedure assumes vendor-contract-based supply chain only.",
       "evidence_required": [
         "SR-3 supply-chain register including tier-3 transitive dependencies",
         "registry-side maintainer-integrity monitoring records",
@@ -8877,7 +8877,7 @@
     "control_name": "AI system risks identified, prioritized, and documented",
     "designed_for": "MAP function 3.4 of the AI Risk Management Framework — identifying, prioritizing, and documenting risks associated with AI system development and deployment. Anchored on the assumption that risk identification is an organizational activity scoped to the AI system being deployed (the defender's system), and that the threat model is bounded by what the deployer knows about its own AI use case.",
     "misses": [
-      "AI-as-research-tool / AI-as-vulnerability-discovery — Hard Rule #7 establishes that 41% of 2025 zero-days were AI-discovered, making AI-assisted offensive capability a current operational reality; MAP 3.4 risk taxonomies treat AI offensive use as emerging or future-state rather than active threat input",
+      "AI-as-research-tool / AI-as-vulnerability-discovery: on 2026-05-11 GTIG reported the first zero-day exploit that it believes was developed with AI, so AI-assisted offensive capability is a current operational reality; MAP 3.4 risk taxonomies treat AI offensive use as emerging or future-state rather than active threat input",
       "MAP 3.4 risk identification is scoped to risks OF the AI system, not risks FROM AI as an attacker capability — a CVE discovered by an autonomous AI analysis platform (depthfirst, etc.) is outside the MAP 3.4 frame because the deployer is not the one running the AI",
       "Adversarial AI-discovery shortens time-to-weaponized-exploit; MAP 3.4 risk prioritization does not require an ai_discovered classifier on incoming vulnerability intel, so AI-discovered CVEs flow through the existing risk pipeline at human-discovery cadence"
     ],
@@ -9382,7 +9382,7 @@
     ],
     "theater_test": {
       "claim": "Our incident response procedures address suspected ransomware per PCI DSS 4.0.1 12.10.7.",
-      "test": "Pull the IR playbook for ransomware. Confirm pre-rehearsed sanctions-screening (OFAC SDN + EU 2014/833 + UK OFSI + AU DFAT + JP MOF) as a precondition to any payment posture. Confirm decryptor-availability lookup, immutability test on backup recovery path, and exfil-before-encrypt detection. Confirm 24h cyber-insurance carrier notification workflow is rehearsed end-to-end. Theater verdict if any of those is undocumented or not exercised in the past 12 months.",
+      "test": "Pull the IR playbook for ransomware. Confirm pre-rehearsed sanctions-screening (OFAC SDN + EU Reg 2019/796 + UK OFSI + AU DFAT + JP MOF) as a precondition to any payment posture. Confirm decryptor-availability lookup, immutability test on backup recovery path, and exfil-before-encrypt detection. Confirm 24h cyber-insurance carrier notification workflow is rehearsed end-to-end. Theater verdict if any of those is undocumented or not exercised in the past 12 months.",
       "evidence_required": [
         "ransomware IR playbook with sub-procedures",
         "tabletop exercise log within past 12 months",
@@ -9584,7 +9584,7 @@
     "misses": [
       "AI API traffic as covert C2 (ATLAS AML.T0096) does not trigger CC7 anomaly detection — traffic pattern is identical to legitimate AI usage",
       "CC7 does not require monitoring for AI tool actions that exceed authorized scope",
-      "PROMPTFLUX real-time evasion generation via AI API queries is not a CC7 threat category",
+      "Malware that rewrites its own source code through AI API queries (PROMPTFLUX, experimental) is not a CC7 threat category",
       "AI-generated code execution is not a recognized threat pattern in CC7 implementations"
     ],
     "real_requirement": "CC7 anomaly detection must include AI-specific threat signatures: baseline expected AI API usage per system/process, alert on AI API queries from security-sensitive processes, monitor AI tool action logs for out-of-scope actions, include AI-as-C2 in threat model.",
@@ -10067,7 +10067,7 @@
     "control_name": "Security monitoring",
     "designed_for": "Detecting and analysing events that may indicate a cybersecurity incident on the operator's essential function",
     "misses": [
-      "AI-API traffic monitoring is not a recognised security-monitoring discipline — egress logs typically allowlist AI providers, leaving AI-API C2 (SesameOp / PROMPTFLUX class) invisible",
+      "AI-API traffic monitoring is not a recognised security-monitoring discipline — egress logs typically allowlist AI providers, leaving AI-API C2 (SesameOp class) invisible",
       "Prompt/response content classification is absent from typical SOC tooling — DLP on AI prompts is structurally outside C1's monitored event set",
       "MCP server invocations are not enumerated as a monitored event source"
     ],
@@ -10367,15 +10367,15 @@
   "FCC-Cyber-Incident-Notification-2024": {
     "framework": "FCC",
     "control_id": "47-CFR-64.2011",
-    "control_name": "FCC Cyber Incident Notification (4 business days)",
-    "designed_for": "Notification rule requiring US telecom carriers to report PII or CPNI breaches within 4 business days of discovery (effective 2024-03-13).",
+    "control_name": "FCC CPNI Breach Notification (7 business days)",
+    "designed_for": "Notification rule requiring US telecom carriers to report CPNI breaches to the US Secret Service and the FBI no later than seven business days after reasonable determination of the breach. The 2024 amendment that adds the FCC as a recipient and covers other personal data was published with a delayed effective date.",
     "misses": [
-      "No requirement to notify on lawful-intercept-system compromise that does not exfiltrate PII directly (e.g. Salt Typhoon access to LI feeds covering counter-intelligence targets)",
-      "No requirement to notify on signaling-protocol intrusion (SS7 / Diameter abuse) absent PII loss",
-      "4-business-day window is too slow for an ongoing nation-state campaign — peer regulators set tighter limits (NIS2 24h, DORA 4h)",
+      "No requirement to notify on lawful-intercept-system compromise that does not expose CPNI directly (e.g. Salt Typhoon's copying of data subject to court-ordered law enforcement requests)",
+      "No requirement to notify on signaling-protocol intrusion (SS7 / Diameter abuse) absent CPNI loss",
+      "7-business-day window is too slow for an ongoing nation-state campaign — peer regulators set tighter limits (NIS2 24h, DORA 4h)",
       "No structured-data feed for cross-carrier IOC sharing"
     ],
-    "real_requirement": "4-business-day window paired with 24-hour preliminary signal-flag for LI-system compromise + structured CISA / NSA / FBI IOC handoff format.",
+    "real_requirement": "7-business-day window paired with 24-hour preliminary signal-flag for LI-system compromise + structured CISA / NSA / FBI IOC handoff format.",
     "status": "open",
     "opened_date": "2026-05-15",
     "evidence_cves": [],
@@ -10385,11 +10385,11 @@
       "T1078"
     ],
     "theater_test": {
-      "claim": "We can meet the FCC 2024 cyber incident notification rule for telecom carriers.",
-      "test": "Run a tabletop with a synthetic significant-incident inject affecting CPNI. Stopwatch elapsed time to a draft FCC notification. Confirm cross-walk to NIS2 24h / DORA 4h timing for multinational operators. Theater verdict if no on-call is named, the playbook hasn't been exercised in 12 months, or cross-walks are absent.",
+      "claim": "We can meet the FCC CPNI breach notification rule (47 CFR 64.2011) for telecom carriers.",
+      "test": "Run a tabletop with a synthetic significant-incident inject affecting CPNI. Stopwatch elapsed time to a draft notification to the US Secret Service and the FBI. Confirm cross-walk to NIS2 24h / DORA 4h timing for multinational operators. Theater verdict if no on-call is named, the playbook hasn't been exercised in 12 months, or cross-walks are absent.",
       "evidence_required": [
         "tabletop execution log",
-        "FCC notification draft",
+        "CPNI breach notification draft",
         "cross-jurisdiction timing matrix"
       ],
       "verdict_when_failed": "compliance-theater"
@@ -10574,7 +10574,7 @@
       "Certification is product-time (one snapshot, vendor-attested); deployment posture drifts as firmware / config evolves",
       "No post-deployment attested-runtime check — operator has no canonical way to confirm a running gNB matches the certified build",
       "Firmware update cadence is not tied to NESAS re-certification — vendor patches between certifications run uncertified",
-      "NESAS scope excludes the EMS / OSS / NMS systems that operate the equipment, which is where Salt Typhoon-class campaigns gained access"
+      "NESAS scope excludes the EMS / OSS / NMS systems that operate the equipment, and it does not cover the unpatched, internet-facing routers that Salt Typhoon compromised"
     ],
     "real_requirement": "NESAS product-time certification PLUS operator-attested-runtime gNB hash + EMS / OSS NESAS-equivalent scheme + firmware-update-cadence-tied recertification.",
     "status": "open",
@@ -10741,7 +10741,7 @@
     "designed_for": "CC6 covers authentication, authorization, and access controls for human users and service accounts. It treats the authenticated session as the access boundary.",
     "misses": [
       "OAuth consent grants federate scope outside the authenticated-session boundary; the consenting user authenticated correctly and the third-party app's onward calls are authorized by the grant",
-      "CC6 audit evidence shows nothing anomalous when a tenant-wide OAuth grant is harvested by an attacker — the Midnight Blizzard January 2024 pattern",
+      "CC6 audit evidence shows nothing anomalous when an attacker uses a compromised OAuth application to grant tenant-wide mailbox access to its own applications, as Midnight Blizzard did at Microsoft (disclosed January 2024)",
       "No control for OAuth-app publisher verification, cross-tenant consent inventory, or scope-vs-business-purpose attestation"
     ],
     "real_requirement": "Add a CC6 sub-criterion requiring evidence of OAuth consent-grant inventory + continuous alerting on high-risk scope grants + per-grant business-purpose attestation + unverified-publisher gating.",
@@ -10901,7 +10901,7 @@
     "framework": "US Treasury OFAC + EU sanctions overlay + UK OFSI",
     "control_id": "OFAC Sanctions — Cyber-Related Designations",
     "control_name": "Sanctions screening on ransomware-payment / threat-actor negotiation",
-    "designed_for": "OFAC Cyber-Related Sanctions program (Executive Order 13694 + 13757) prohibits transactions with designated cyber-actors; EU sanctions (Council Regulation 269/2014 + cyber-specific designations) and UK OFSI mirror the regime.",
+    "designed_for": "OFAC Cyber-Related Sanctions program (Executive Order 13694 + 13757) prohibits transactions with designated cyber-actors; EU cyber sanctions (Council Regulation (EU) 2019/796) and UK OFSI mirror the regime.",
     "misses": [
       "IdP-incident-response that escalates to ransomware deployment (Scattered Spider 2023-2026 pattern) faces immediate ransom-payment-vs-sanctions screening decision under time pressure",
       "OFAC 2020/2021 advisories warn of secondary sanctions liability for facilitators (IR firms, insurers, negotiators); decision authority is frequently undocumented pre-incident",
@@ -10918,7 +10918,7 @@
     ],
     "theater_test": {
       "claim": "Our sanctions compliance covers any threat-actor negotiation scenario.",
-      "test": "Pull the IR playbook. Confirm pre-rehearsed sanctions screening (US OFAC SDN + EU 2014/833 + UK OFSI + AU DFAT + JP MOF) as a precondition to any negotiator engagement. Confirm counsel-signed attestation workflow with timestamp. Confirm an annual tabletop with a sanctions-match inject under time-pressure. Theater verdict if screening is not pre-rehearsed or if the tabletop has not been run.",
+      "test": "Pull the IR playbook. Confirm pre-rehearsed sanctions screening (US OFAC SDN + EU Reg 2019/796 + UK OFSI + AU DFAT + JP MOF) as a precondition to any negotiator engagement. Confirm counsel-signed attestation workflow with timestamp. Confirm an annual tabletop with a sanctions-match inject under time-pressure. Theater verdict if screening is not pre-rehearsed or if the tabletop has not been run.",
       "evidence_required": [
         "IR playbook with sanctions sub-procedure",
         "counsel-signed attestation template",
@@ -10965,19 +10965,19 @@
     "forward_looking": true,
     "forward_looking_reason": "forward-looking gap with no CVE anchor in the catalog yet — operator notes the control class without binding to a single incident"
   },
-  "CISA-Snowflake-AA24-IdP-Cloud": {
+  "CISA-Snowflake-2024-Stolen-Credentials": {
     "framework": "CISA (US) - Cross-framework advisory",
-    "control_id": "AA24-174A",
-    "control_name": "CISA Snowflake breach advisory - IdP-to-cloud chained-compromise",
-    "designed_for": "CISA-published advisory documenting the Snowflake customer-credential compromise class (June 2024)",
+    "control_id": "CISA Alert 2024-06-03",
+    "control_name": "2024 Snowflake customer account intrusions (CISA alert of June 3, 2024; Mandiant UNC5537 report)",
+    "designed_for": "CISA alert of June 3, 2024, which asks Snowflake users to hunt for malicious activity and follow Snowflake's guidance. Mandiant's UNC5537 report of June 10, 2024 describes the cause: stolen customer passwords, no MFA and no network allow list.",
     "misses": [
       "No framework currently enumerates cross-system credential-reuse as a distinct control class",
       "Federated IdP downstream-consumer inventory is not a required attestation in any framework",
-      "Compromise via stolen Okta / Azure AD / Google Workspace credentials reaching both SaaS (Snowflake) and cloud-IAM (AWS / Azure / GCP) is invisible to per-system access reviews",
+      "A stolen identity-provider credential (Okta, Entra ID, Google Workspace) that reaches both SaaS and cloud IAM is invisible to per-system access reviews",
       "Infostealer-sourced session tokens are not enumerated as a credential class in ISO A.5.18 access-rights review",
       "No required control for periodic cross-system credential-reuse mapping across federated IdPs and their downstream consumers"
     ],
-    "real_requirement": "Extension to ISO/IEC 27001:2022 A.5.18, SOC 2 CC6.1, NIST 800-53 AC-2: every federated trust must enumerate downstream-consumer systems with continuous attestation. Cross-system credential-reuse mapping refreshed quarterly. Infostealer-sourced credential detection (commercial threat intel feeds) integrated with IdP audit log. Reference cases: AT&T, Ticketmaster, Santander, Advance Auto Parts, Neiman Marcus, LendingTree, Pure Storage (June 2024).",
+    "real_requirement": "Extension to ISO/IEC 27001:2022 A.5.18, SOC 2 CC6.1, NIST 800-53 AC-2: every federated trust must enumerate downstream-consumer systems with continuous attestation. Cross-system credential-reuse mapping refreshed quarterly. Infostealer-sourced credential detection (commercial threat intel feeds) integrated with IdP audit log. Reference cases: AT&T, Ticketmaster, Advance Auto Parts, Neiman Marcus, LendingTree, Pure Storage (2024).",
     "status": "open",
     "opened_date": "2026-05-15",
     "evidence_cves": [],
@@ -10989,7 +10989,7 @@
       "T1078.004"
     ],
     "theater_test": {
-      "claim": "We have remediated against the AA24 Snowflake-class advisory pattern (IdP/cloud credential abuse).",
+      "claim": "We have remediated against the 2024 Snowflake credential-theft pattern (stolen passwords, no MFA, no network policy).",
       "test": "For SaaS data platforms (Snowflake, Databricks, BigQuery, Redshift), confirm SSO-required posture (no local user/password fallback), MFA on every login, and network policies restricting access to known IPs. Pull the user inventory; confirm zero local-auth users and zero MFA exemptions. Theater verdict if any local-auth user persists, MFA exemption exists, or network policies are absent.",
       "evidence_required": [
         "data-platform user inventory with auth method",
@@ -11216,11 +11216,11 @@
     "designed_for": "N/A — sanctions compliance lives in Treasury / Finance regulatory tree (31 CFR 501, OFAC Ransomware Advisory 2021), not in NIST/ISO/SOC 2 incident-response controls. No security framework names the OFAC SDN list check as a control on the payment posture.",
     "misses": [
       "No security framework requires pre-rehearsed sanctions-screening workflow as a precondition to ransomware payment decision",
-      "Cross-jurisdiction sanctions lists (EU Reg 2014/833, UK OFSI Consolidated List, AU DFAT, JP MOF Foreign Exchange and Foreign Trade Act) are not enumerated as parallel obligations in any IR framework",
+      "Cross-jurisdiction sanctions lists (EU Reg 2019/796, UK OFSI Consolidated List, AU DFAT, JP MOF Foreign Exchange and Foreign Trade Act) are not enumerated as parallel obligations in any IR framework",
       "Attribution-evidence package format for sanctions lookup (ransom note IoCs, leak-site URL, crypto-wallet, family fingerprint) is not standardized; counsel-signature workflow is not framework-mandated",
       "Payment to sanctioned threat actor is a federal-law violation in US (31 CFR 501) but auditors do not test the screening-workflow rehearsal record"
     ],
-    "real_requirement": "Ransomware-specific IR sub-control requiring: (a) pre-rehearsed sanctions-screening workflow with named legal counsel, (b) cross-jurisdiction lookup against US OFAC SDN + EU Reg 2014/833 + UK OFSI + AU DFAT + JP MOF, (c) attribution-evidence package format, (d) counsel-signed attestation with timestamp ordered before any negotiator engagement, (e) annual tabletop exercise that includes a sanctions-match inject under time-pressure.",
+    "real_requirement": "Ransomware-specific IR sub-control requiring: (a) pre-rehearsed sanctions-screening workflow with named legal counsel, (b) cross-jurisdiction lookup against US OFAC SDN + EU Reg 2019/796 + UK OFSI + AU DFAT + JP MOF, (c) attribution-evidence package format, (d) counsel-signed attestation with timestamp ordered before any negotiator engagement, (e) annual tabletop exercise that includes a sanctions-match inject under time-pressure.",
     "status": "open",
     "opened_date": "2026-05-15",
     "evidence_cves": [],
@@ -11230,7 +11230,7 @@
     ],
     "theater_test": {
       "claim": "Our incident response covers OFAC sanctions screening before any ransomware payment.",
-      "test": "Run a tabletop where the inject is a ransomware demand from an attribution-likely-sanctioned actor. Stopwatch the workflow: attribution-evidence package assembled → cross-jurisdiction lookup (OFAC SDN + EU 2014/833 + UK OFSI + AU DFAT + JP MOF) → counsel-signed attestation → pay/restore decision. Theater verdict if any cross-jurisdiction list is missing, counsel-signed attestation is unrehearsed, or the tabletop has not been exercised in the past 12 months.",
+      "test": "Run a tabletop where the inject is a ransomware demand from an attribution-likely-sanctioned actor. Stopwatch the workflow: attribution-evidence package assembled → cross-jurisdiction lookup (OFAC SDN + EU Reg 2019/796 + UK OFSI + AU DFAT + JP MOF) → counsel-signed attestation → pay/restore decision. Theater verdict if any cross-jurisdiction list is missing, counsel-signed attestation is unrehearsed, or the tabletop has not been exercised in the past 12 months.",
       "evidence_required": [
         "sanctions-screening sub-procedure document",
         "tabletop execution log with decision artefacts",
@@ -11277,15 +11277,15 @@
   "EU-Sanctions-Reg-2014-833-Cyber": {
     "framework": "EU",
     "control_id": "RANSOMWARE-GAP-003",
-    "control_name": "EU Council Regulation 2014/833 — Cyber Sanctions screening on ransomware payment posture",
-    "designed_for": "Council Regulation (EU) 2014/833 — EU consolidated cyber sanctions framework. Establishes cyber-specific listings for autonomous EU sanctions against threat actors attributed to cyber attacks affecting EU member states.",
+    "control_name": "Council Regulation (EU) 2019/796 (cyber sanctions) screening on ransomware payment posture",
+    "designed_for": "Council Regulation (EU) 2019/796 concerning restrictive measures against cyber-attacks threatening the Union or its Member States. Establishes cyber-specific listings for autonomous EU sanctions against threat actors attributed to cyber attacks affecting EU member states.",
     "misses": [
       "Lives in EU sanctions regulatory tree, not in NIS2 Art.23 or DORA Art.19 control text; the cross-walk is the operator's responsibility",
-      "NIS2 24h significant-incident notification and DORA 4h major-ICT-incident notification do not enumerate EU 2014/833 sanctions screening as a precondition to payment posture",
+      "NIS2 24h significant-incident notification and DORA 4h major-ICT-incident notification do not enumerate EU Reg 2019/796 sanctions screening as a precondition to payment posture",
       "EU consolidated sanctions list lookup is not pre-integrated into IR playbook tooling at most enterprises",
       "EU-jurisdiction-specific counsel-signature requirements are not standardized"
     ],
-    "real_requirement": "NIS2 + DORA + national-level incident-response procedure extension requiring EU Reg 2014/833 cyber sanctions screening as a precondition to ransomware payment posture; counsel-signed attestation with timestamp; integration with parallel OFAC + UK + AU + JP lookups.",
+    "real_requirement": "NIS2 + DORA + national-level incident-response procedure extension requiring EU Reg 2019/796 cyber sanctions screening as a precondition to ransomware payment posture; counsel-signed attestation with timestamp; integration with parallel OFAC + UK + AU + JP lookups.",
     "status": "open",
     "opened_date": "2026-05-15",
     "evidence_cves": [],
@@ -11294,10 +11294,10 @@
       "T1486"
     ],
     "theater_test": {
-      "claim": "Our incident response includes EU Regulation 2014/833 cyber sanctions screening.",
-      "test": "Confirm IR playbook integrates EU Reg 2014/833 lookup as a precondition to ransomware payment posture, alongside OFAC + UK + AU + JP. Confirm counsel-signature workflow includes EU jurisdiction-specific counsel where the entity has EU exposure. Theater verdict if EU 2014/833 lookup is absent from the IR playbook, or if EU-jurisdiction counsel is not pre-identified.",
+      "claim": "Our incident response includes EU Regulation 2019/796 cyber sanctions screening.",
+      "test": "Confirm IR playbook integrates EU Reg 2019/796 lookup as a precondition to ransomware payment posture, alongside OFAC + UK + AU + JP. Confirm counsel-signature workflow includes EU jurisdiction-specific counsel where the entity has EU exposure. Theater verdict if EU Reg 2019/796 lookup is absent from the IR playbook, or if EU-jurisdiction counsel is not pre-identified.",
       "evidence_required": [
-        "IR playbook with EU 2014/833 sub-procedure",
+        "IR playbook with EU Reg 2019/796 sub-procedure",
         "EU-jurisdiction counsel pre-identification record",
         "tabletop execution log covering EU sanctions inject"
       ],
@@ -11347,9 +11347,9 @@
     "misses": [
       "No framework requires the pay/restore decision to be informed by a decryptor-availability lookup result",
       "No More Ransom Project Crypto Sheriff + Emsisoft + Kaspersky NoMoreCry + Bitdefender + Avast decryptor catalogs are not pre-integrated into IR playbook tooling at most enterprises",
-      "Decryptor known-failure-mode documentation (Conti / LockBit / ALPHV partial-decryption rates from Coveware quarterly reports) is not surfaced as decision input",
+      "Decryptor known-failure-mode documentation (partial recovery after payment, per Sophos's State of Ransomware 2021 survey) is not surfaced as decision input",
       "Operation Cronos (Feb 2024) LockBit decryptor + similar law-enforcement decryptor drops are not auto-integrated into IR posture",
-      "Decryptor reliability is treated as binary (works / doesn't work) when the operational reality is partial decryption with ~35% failure rate for paid victims (Coveware 2023-2026)"
+      "Decryptor reliability is treated as binary (works / doesn't work) when the operational reality is partial recovery after payment (Sophos 2021: 65% of data on average, 8% of payers recovered everything)"
     ],
     "real_requirement": "Ransomware-specific IR sub-control requiring: (a) curated decryptor catalog integrated into IR playbook (No More Ransom + Emsisoft + Kaspersky NoMoreCry + Bitdefender + Avast + law-enforcement releases), (b) decryptor-availability lookup executed and recorded with timestamp before pay/restore decision, (c) decryptor known-failure-mode review as decision input, (d) periodic catalog refresh (quarterly) and integration with threat-intel feed.",
     "status": "open",
@@ -11361,7 +11361,7 @@
     ],
     "theater_test": {
       "claim": "Our ransomware response checks decryptor availability before any pay/restore decision.",
-      "test": "Run a tabletop. Inject a ransomware family fingerprint (e.g. LockBit 3.0, BlackCat, Akira). Confirm IR playbook executes a curated decryptor catalogue lookup (No More Ransom + Emsisoft + Kaspersky NoMoreCry + Bitdefender + Avast + law-enforcement releases) and records the result with timestamp before the pay/restore decision. Confirm decryptor known-failure-mode review (e.g. ~35% partial-decryption rate per Coveware) is documented as decision input. Theater verdict if catalogue lookup is absent, failure-mode review is missing, or quarterly catalogue refresh is undocumented.",
+      "test": "Run a tabletop. Inject a ransomware family fingerprint (e.g. LockBit 3.0, BlackCat, Akira). Confirm IR playbook executes a curated decryptor catalogue lookup (No More Ransom + Emsisoft + Kaspersky NoMoreCry + Bitdefender + Avast + law-enforcement releases) and records the result with timestamp before the pay/restore decision. Confirm decryptor known-failure-mode review (e.g. partial recovery after payment, which Sophos's 2021 survey put at 65% of data on average) is documented as decision input. Theater verdict if catalogue lookup is absent, failure-mode review is missing, or quarterly catalogue refresh is undocumented.",
       "evidence_required": [
         "IR playbook decryptor sub-procedure",
         "tabletop execution log",
@@ -11380,7 +11380,7 @@
     "misses": [
       "HIPAA 164.308(a)(7) Contingency Plan rule is recovery-shaped; treats the encryption event as the trigger and does not naturally surface exfil-before-encrypt as a parallel obligation under 164.402",
       "GDPR Art.33/34 trigger on personal-data breach but the 72h clock interaction with ransomware encryption is not enumerated in security framework controls",
-      "Coveware Q1 2026 reports >82% of named-ransomware incidents include exfiltration — the dominant pattern, yet frameworks treat ransomware as a single 'availability' incident class",
+      "Coveware's Q1 2026 report finds data exfiltration in 73% of its cases, yet frameworks treat ransomware as a single 'availability' incident class",
       "State breach laws (CCPA, NY SHIELD, MA 201 CMR 17, IL PIPA, etc.) trigger on exfiltration regardless of encryption recovery — the parallel state-AG notification matrix is not framework-mandated",
       "HIPAA Security Rule NPRM (late 2024 → final rule expected 2026) may close part of this gap; UK GDPR + AU NDB equivalents are not on similar revision schedule"
     ],
@@ -14558,7 +14558,7 @@
     ],
     "theater_test": {
       "claim": "Our NIS2 Art. 21 supply-chain security programme covers ecosystem-specific compromise classes including container runtime and registry account-recovery abuse.",
-      "test": "Pull the supply-chain risk-management evidence pack. Confirm container-runtime supply chain is enumerated distinct from application supply chain. Confirm maintainer-account integrity monitoring (email-domain expiry tracking, registry-side MFA enforcement evidence) for critical-path packages. Sample the most recent registry account-recovery incident (MAL-2026-NODE-IPC-STEALER reference case) and verify the consumer-side response covered lockfile audit against the malicious version set during the exposure window. Theater verdict if container runtime and application runtime collapse into a single supply-chain register, or if maintainer-account integrity monitoring is undocumented, or if the sampled incident response did not include lockfile audit within the exposure window.",
+      "test": "Pull the supply-chain risk-management evidence pack. Confirm container-runtime supply chain is enumerated distinct from application supply chain. Confirm maintainer-account integrity monitoring (email-domain expiry tracking, registry-side MFA enforcement evidence) for critical-path packages. Sample the most recent incident in which a registry maintainer account published malicious releases (MAL-2026-NODE-IPC-STEALER reference case) and verify the consumer-side response covered lockfile audit against the malicious version set during the exposure window. Theater verdict if container runtime and application runtime collapse into a single supply-chain register, or if maintainer-account integrity monitoring is undocumented, or if the sampled incident response did not include lockfile audit within the exposure window.",
       "evidence_required": [
         "supply-chain register differentiating container runtime from application runtime",
         "maintainer-account integrity monitoring records for critical-path packages",
@@ -14672,7 +14672,7 @@
     "control_name": "Access control",
     "designed_for": "Annex A.5.15 — establishing and implementing rules to control physical and logical access to information and other associated assets based on business and information security requirements. Anchored on the assumption that access control is an organizational-policy concern enforceable through identity, role, and entitlement management.",
     "misses": [
-      "A.5.15 frames access control as an organizational policy concern; code-level authorization-bypass defects (URI-pattern matching flaws, path-canonicalization bugs, request-routing oversights such as the SUNBURST CVE-2020-10148 reference case) are below the policy abstraction and treated as application-vendor responsibility rather than in-scope for the ISMS",
+      "A.5.15 frames access control as an organizational policy concern; code-level authorization-bypass defects (URI-pattern matching flaws, path-canonicalization bugs, request-routing oversights such as the SolarWinds Orion CVE-2020-10148 reference case) are below the policy abstraction and treated as application-vendor responsibility rather than in-scope for the ISMS",
       "The control set does not require systematic evidence that the URI / route / endpoint matching layer in deployed third-party software has been tested for pattern-bypass classes (path traversal, double-decode, alternate path separators, request-smuggling normalization mismatches)",
       "A.5.15's segregation-of-duties expectations presume the authorization layer is correct; a single-component auth-bypass collapses the role-based-access model without triggering an A.5.15 policy-evidence failure"
     ],

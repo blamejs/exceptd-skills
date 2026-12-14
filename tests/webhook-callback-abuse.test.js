@@ -342,6 +342,20 @@ test('webhook-callback-abuse: artifacts present', () => {
   assert.deepEqual(ids, expected);
 });
 
+test('webhook-callback-abuse: a leaked callback token alone raises RWEP without a blast radius score', () => {
+  const runner = require(path.join(ROOT, 'lib', 'playbook-runner.js'));
+  const pb = loadPb('webhook-callback-abuse');
+  const preconditionChecks = Object.fromEntries((pb._meta.preconditions || []).map((c) => [c.id, true]));
+  const run = (signals) => runner.run('webhook-callback-abuse', pb.directives[0].id,
+    { signals, precondition_checks: preconditionChecks }, { forceStale: true }).phases.analyze;
+  const id = 'long-lived-callback-token-in-ci-log';
+  const fired = run({ [id]: true });
+  assert.equal(fired.blast_radius_score, null, 'the run supplies no blast radius score');
+  assert.equal(fired.rwep.adjusted, 25);
+  assert.equal(run({ [id]: true, blast_radius_score: 1 }).rwep.adjusted, 25);
+  assert.equal(run({}).rwep.adjusted, 0);
+});
+
 test('all 4 new playbooks declare feeds_into[] chains', () => {
   for (const id of ['webhook-callback-abuse', 'cicd-pipeline-compromise', 'identity-sso-compromise', 'llm-tool-use-exfil']) {
     const pb = loadPb(id);

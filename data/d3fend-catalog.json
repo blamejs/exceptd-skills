@@ -1,7 +1,7 @@
 {
   "_meta": {
     "schema_version": "1.0.0",
-    "last_updated": "2026-11-04",
+    "last_updated": "2026-12-14",
     "d3fend_version": "1.3.0",
     "d3fend_release_date": "2025-12-16",
     "source": "https://d3fend.mitre.org",
@@ -126,7 +126,7 @@
       "ISO-27001-2022-A.8.9"
     ],
     "ai_pipeline_applicability": "Inherited from the underlying kernel; container and serverless workloads receive DEP/NX automatically. Not a workload-configurable control in ephemeral environments — verify only that the host kernel has SMEP/SMAP enabled and that JIT runtimes (Python ML stacks with native extensions) do not disable W^X for performance.",
-    "lag_notes": "SI-16 (memory protection) is present in nearly all compliance baselines but never specifies SMEP/SMAP/PXN enforcement at the kernel level. For Copy Fail class LPEs (CVE-2026-49105) DEP is a prerequisite, not a sufficient defense — the exploit operates inside the kernel's executable mapping where SMEP/SMAP applies but is bypassable via the underlying class flaw.",
+    "lag_notes": "SI-16 (memory protection) is present in nearly all compliance baselines but never specifies SMEP/SMAP/PXN enforcement at the kernel level. For Copy Fail class LPEs (CVE-2026-31431) DEP is a prerequisite, not a sufficient defense — the exploit operates inside the kernel's executable mapping where SMEP/SMAP applies but is bypassable via the underlying class flaw.",
     "last_verified": "2026-05-19",
     "description_full": "Preventing execution of any address in a memory region other than the code segment.",
     "synonyms": [
@@ -436,7 +436,7 @@
       "ISO-27001-2022-A.8.16"
     ],
     "ai_pipeline_applicability": "Primary control for AML.T0096 (AI-API C2). Because the AI provider endpoint is allowlisted by SC-7 in nearly all enterprises, the entire C2 lifecycle is inside the trust boundary; NTA on AI-API flows is the only practical detection. Requires per-process attribution — flow-only analysis at the network boundary cannot distinguish legitimate from malicious AI use.",
-    "lag_notes": "No framework requires NTA on AI-API traffic specifically. SI-4 is interpreted as IDS at the perimeter; AI-API egress is categorically allowed and unmonitored. SesameOp and PROMPTFLUX operate entirely within compliance-accepted egress patterns.",
+    "lag_notes": "No framework requires NTA on AI-API traffic specifically. SI-4 is interpreted as IDS at the perimeter; AI-API egress is categorically allowed and unmonitored. SesameOp operates entirely within compliance-accepted egress patterns.",
     "last_verified": "2026-05-19",
     "description_full": "Analyzing intercepted or summarized computer network traffic to detect unauthorized activity.",
     "enables": [

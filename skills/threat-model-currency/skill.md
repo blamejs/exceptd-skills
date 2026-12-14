@@ -97,11 +97,12 @@ This skill produces a currency score and a specific update roadmap. Currency is 
 
 ### Class 5: MCP Supply Chain RCE
 
-**2026 reality:** CVE-2026-30615 (Windsurf MCP) demonstrated local-vector RCE via the MCP tool ecosystem (CVSS 8.0 / AV:L — attacker controls HTML the client processes). 150M+ combined downloads across MCP-capable assistants. Every major AI coding assistant has the same architectural attack surface.
+**2026 reality:** CVE-2026-30615 (Windsurf, CVSS 8.0 / AV:L) is a prompt injection flaw. When Windsurf processes attacker-controlled HTML, the injected instructions change the local MCP configuration and register a malicious STDIO server, which runs arbitrary commands with no further user action. OX Security estimates that the MCP software with the same STDIO execution design has more than 150 million downloads and more than 7,000 publicly accessible servers. CVE-2026-30615 itself affects Windsurf.
 
 **Currency check questions:**
 - Does the threat model include AI tool supply chain as an attack surface?
 - Are MCP servers treated as third-party code with supply chain risk?
+- Does every change to a local MCP configuration need approval and raise an alert?
 - Is developer workstation compromise via AI tool plugins in scope?
 
 **If unchecked:** Supply chain threat model covers npm packages, Docker images, and cloud providers — but not AI tool plugins, which now have an equal or greater attack surface.
@@ -110,7 +111,7 @@ This skill produces a currency score and a specific update roadmap. Currency is 
 
 ### Class 6: AI-Assisted Exploit Development (Attacker-Side)
 
-**2026 reality:** 41% of 2025 zero-days involved AI-assisted reverse engineering on the attacker side. AI has compressed the weaponization timeline from weeks to hours for a significant class of vulnerabilities.
+**2026 reality:** GTIG tracked 90 zero-days exploited in the wild in 2025 and expects adversaries to use AI to speed up reconnaissance, vulnerability discovery and exploit development. On 2026-05-11 GTIG reported the first zero-day exploit that it believes was developed with AI. AI has compressed the weaponization timeline from weeks to hours for a significant class of vulnerabilities.
 
 **Currency check questions:**
 - Does the threat model account for AI-compressed exploit development timelines?
@@ -123,7 +124,7 @@ This skill produces a currency score and a specific update roadmap. Currency is 
 
 ### Class 7: AI as Covert C2 (SesameOp Pattern)
 
-**2026 reality:** Adversaries are using legitimate AI API endpoints as covert C2 channels (ATLAS AML.T0096). Traffic is indistinguishable from legitimate AI usage. Traditional C2 detection (DGA, beaconing, protocol anomalies) has zero coverage.
+**2026 reality:** The SesameOp backdoor, which Microsoft found in July 2025, used the OpenAI Assistants API as a covert C2 relay (ATLAS AML.T0096). It did not call a model and had no separate C2 domain. Its traffic goes to the same endpoint as legitimate AI usage, so C2 detection built on DGAs and domain reputation does not flag it.
 
 **Currency check questions:**
 - Does the threat model include AI APIs as potential C2 channels?
@@ -136,14 +137,14 @@ This skill produces a currency score and a specific update roadmap. Currency is 
 
 ### Class 8: AI-Generated Malware Evasion (PROMPTFLUX Pattern)
 
-**2026 reality:** PROMPTFLUX queries public LLMs in real-time to generate novel evasion code. Every execution produces a unique sample. Signature-based detection has zero coverage.
+**2026 reality:** PROMPTFLUX (GTIG, November 2025) is an experimental VBScript dropper. It asks the Gemini API to rewrite its source code (one variant does so every hour), then saves the new version to the Startup folder. GTIG says its current state does not demonstrate an ability to compromise a victim network or device. PROMPTSTEAL (APT28, observed in operations against Ukraine in 2025) asks a model through the Hugging Face API to generate Windows commands, runs them, and sends the collected data to an actor-controlled server. Signatures for one version of self-rewriting code do not match the next.
 
 **Currency check questions:**
 - Does the threat model include AI-generated dynamic malware evasion?
 - Does the detection architecture go beyond signature matching for malware detection?
 - Is behavioral detection the primary malware detection mechanism?
 
-**If unchecked:** Malware detection architecture is primarily signature-based. For PROMPTFLUX class, signature-based detection is bypassed by design.
+**If unchecked:** Malware detection architecture is primarily signature-based. Malware that rewrites its own code, the PROMPTFLUX design, is built to evade signatures.
 
 ---
 
@@ -173,29 +174,29 @@ This skill produces a currency score and a specific update roadmap. Currency is 
 
 ---
 
-### Class 11: AI-Speed Reconnaissance
+### Class 11: Automated Reconnaissance at Scale
 
-**2026 reality:** AI-assisted reconnaissance is observed at 36,000 probes per second per campaign. Rate-based detection thresholds set for human-speed reconnaissance (hundreds to low thousands of probes per second) don't fire until significant intelligence has already been gathered.
+**2026 reality:** FortiGuard Labs observed automated scanning at a worldwide rate of 36,000 scans per second in 2024. Scans spread over many sources stay below per-source rate thresholds.
 
 **Currency check questions:**
-- Do network monitoring thresholds account for AI-speed reconnaissance rates?
-- Is asset exposure to the internet minimized given the AI-speed enumeration baseline?
+- Does network monitoring correlate scans that are spread over many sources?
+- Is asset exposure to the internet minimized given continuous automated scanning?
 - Are external attack surface management tools in place?
 
-**If unchecked:** Reconnaissance detection thresholds allow complete infrastructure mapping before an alert fires.
+**If unchecked:** Per-source detection thresholds allow infrastructure mapping with no alert.
 
 ---
 
 ### Class 12: AI-Generated Credential Phishing
 
-**2026 reality:** 82.6% of phishing emails contain AI-generated content. AI-generated phishing is indistinguishable from legitimate emails by grammar/style analysis. Credential theft via AI-assisted phishing increased 160% in 2025.
+**2026 reality:** KnowBe4 found some use of AI in 82.6% of the phishing emails it analyzed between September 2024 and February 2025. Do not rely on grammar or style errors to detect phishing. Check Point reported a 160% increase in compromised credentials in 2025 to date compared with 2024. The figure is not limited to AI-driven theft or to phishing.
 
 **Currency check questions:**
 - Does the threat model reflect AI-generated phishing as the baseline phishing capability (not an advanced technique)?
 - Are phishing detection controls updated for AI-generated content?
 - Is MFA phishing-resistant (passkeys/hardware keys)? SMS/TOTP remains vulnerable to real-time AI-assisted phishing.
 
-**If unchecked:** Phishing threat model is built on detection of human-generated templates. 82.6% of actual phishing bypasses these detectors.
+**If unchecked:** Phishing threat model is built on detection of human-generated templates and does not cover AI-written messages.
 
 ---
 
@@ -230,10 +231,10 @@ This skill produces a currency score and a specific update roadmap. Currency is 
 Most organizational threat models in circulation today are 2022–2024 vintage. They were written before the operational reality of mid-2026:
 
 - **AI-discovered LPEs.** Copy Fail (CVE-2026-31431) was found by an AI system in roughly one hour in a code path that had been in every major Linux distribution for nine years. A threat model that does not name "AI-assisted vulnerability discovery" as an attacker capability cannot reason about Copy Fail-class exposure.
-- **Local-vector MCP RCE.** CVE-2026-30615 (Windsurf, CVSS 8.0 / AV:L) demonstrated that a malicious MCP server can drive an AI coding assistant to execute code in the developer's user context once installed. 150M+ combined downloads of MCP-capable assistants share the same architectural surface. A threat model that lists "third-party software" but not "AI tool plugins" is no longer comprehensive.
-- **AI-API C2 (SesameOp).** Adversaries are using legitimate AI API endpoints (ATLAS AML.T0096) as covert command-and-control channels. Traffic is indistinguishable from legitimate usage at the network layer. A threat model whose C2 chapter still lists only DGAs, beaconing, and protocol anomalies has a documented blind spot.
-- **AI-accelerated weaponization.** 41% of 2025 zero-days involved AI-assisted reverse engineering on the attacker side. The window between disclosure and reliable exploitation has compressed from weeks to hours for a meaningful class of CVEs.
-- **AI-generated phishing as baseline.** 82.6% of phishing in 2025 contained AI-generated content. Threat models that treat AI-generated phishing as an "emerging" or "advanced" capability are scoring below the actual median attacker.
+- **Local-vector MCP RCE.** CVE-2026-30615 (Windsurf, CVSS 8.0 / AV:L) showed that attacker-controlled HTML can make an AI coding assistant register a malicious STDIO server in its own MCP configuration, and that server runs arbitrary commands in the developer's user context. A threat model that lists "third-party software" but not "AI tool plugins" is no longer comprehensive.
+- **AI-API C2 (SesameOp).** The SesameOp backdoor used the OpenAI Assistants API (ATLAS AML.T0096) as a covert command-and-control relay. Its traffic goes to the same endpoint as legitimate usage. A threat model whose C2 chapter still lists only DGAs, beaconing, and protocol anomalies has a documented blind spot.
+- **AI-accelerated weaponization.** GTIG tracked 90 zero-days exploited in the wild in 2025 and expects adversaries to use AI to speed up vulnerability discovery and exploit development. The window between disclosure and reliable exploitation has compressed from weeks to hours for a meaningful class of CVEs.
+- **AI-generated phishing as baseline.** KnowBe4 found some use of AI in 82.6% of the phishing emails it analyzed between September 2024 and February 2025. Threat models that treat AI-generated phishing as an "emerging" or "advanced" capability understate what attackers commonly use.
 
 Currency is the gap. The threat-model document is rarely "wrong" — it is usually correct *for 2022*. This skill measures the delta.
 
@@ -274,10 +275,10 @@ The 14-class checklist above *is* the TTP map. Each class is a coverage requirem
 | 5 — MCP supply chain RCE | AML.T0010 (Supply Chain Compromise), T1190 (Exploit Public-Facing Application) | atlas-ttps.json + CVE-2026-30615 | AI plugin ecosystem out of supply-chain scope |
 | 6 — AI-assisted weaponization | AML.T0017 (Develop Capabilities) | atlas-ttps.json | Patch SLAs sized for 2019 attacker speed |
 | 7 — AI as covert C2 | AML.T0096 (AI Service API, C2) | atlas-ttps.json | C2 detection architecture has total blind spot |
-| 8 — AI-generated malware evasion | AML.T0016 (Obtain Capabilities, payload generation) | atlas-ttps.json | Detection stack signature-bound; PROMPTFLUX bypasses by design |
+| 8 — AI-generated malware evasion | AML.T0016 (Obtain Capabilities, payload generation) | atlas-ttps.json | Detection stack signature-bound; self-rewriting code (PROMPTFLUX) is designed to evade it |
 | 9 — RAG exfiltration | AML.T0043 (Craft Adversarial Data) | atlas-ttps.json | Vector store treated as database, not as semantic exfil surface |
 | 10 — Model poisoning | AML.T0020 (Training Data Poisoning) | atlas-ttps.json | ML decision systems treated as standard software |
-| 11 — AI-speed reconnaissance | T1595 (Active Scanning), T1190 | ATT&CK | Rate-based detection thresholds calibrated for human-speed scans |
+| 11 — Automated reconnaissance at scale | T1595 (Active Scanning), T1190 | ATT&CK | Per-source rate thresholds miss scans spread over many sources |
 | 12 — AI-generated phishing | AML.T0016 (Obtain Capabilities, payload crafting via public AI APIs), T1566 (Phishing) | atlas-ttps.json + ATT&CK | Detection rules tuned for 2021 phishing |
 | 13 — ATLAS coverage | All AML.T* in atlas-ttps.json | atlas-ttps.json `_meta.atlas_version` | SOC detection programs are ATT&CK-only |
 | 14 — Post-quantum adversary | T1557 (harvest-now-decrypt-later context) | global-frameworks.json (PQC standards) | Long-lived sensitive traffic captured today, decrypted later |
@@ -360,8 +361,8 @@ For each class:
 
 Prioritize unchecked classes by RWEP impact:
 1. Classes where a real, exploited CVE (Copy Fail, Windsurf MCP) means current exposure
-2. Classes where detection architecture has zero coverage (AI C2, PROMPTFLUX)
-3. Classes that affect future risk posture (PQC, AI reconnaissance speed)
+2. Classes where detection architecture has zero coverage (AI C2, malware that queries an LLM)
+3. Classes that affect future risk posture (PQC, automated reconnaissance at scale)
 
 ### Step 4: Generate update roadmap
 
@@ -398,7 +399,7 @@ The skill produces a structured Threat Model Currency Assessment that scores the
 | 8 | AI-Generated Malware Evasion | 0/1/2 | |
 | 9 | RAG Data Exfiltration | 0/1/2 | |
 | 10 | Model Poisoning | 0/1/2 | |
-| 11 | AI-Speed Reconnaissance | 0/1/2 | |
+| 11 | Automated Reconnaissance at Scale | 0/1/2 | |
 | 12 | AI-Generated Credential Phishing | 0/1/2 | |
 | 13 | MITRE ATLAS v2026.10 Coverage | 0/1/2 | |
 | 14 | Post-Quantum Adversary Timeline | 0/1/2 | |
@@ -431,7 +432,7 @@ A threat model is current only when each of the 14 threat classes above has a na
 | 8 — AI-generated malware evasion (PROMPTFLUX) | AML.T0016 | `D3-PA` | Process Analysis | Endpoint — behavioral detection of in-process LLM-query patterns |
 | 9 — RAG exfiltration | AML.T0043 | `D3-FAPA` | File Access Pattern Analysis | Data tier — RAG-corpus retrieval-pattern baselining |
 | 10 — Model poisoning | AML.T0020 | `D3-FAPA` | File Access Pattern Analysis | Data tier — training-corpus access-pattern baselining |
-| 11 — AI-speed reconnaissance | T1595 | `D3-NTA` | Network Traffic Analysis | Network ingress — recalibrated thresholds for AI-speed probe rates |
+| 11 — Automated reconnaissance at scale | T1595 | `D3-NTA` | Network Traffic Analysis | Network ingress — correlation of scans spread over many sources |
 | 12 — AI-generated phishing | T1566, AML.T0016 | `D3-MFA` | Multi-factor Authentication (passkey class) | Identity — remove the credential-disclosure win condition AI phishing optimizes for |
 | 12 — AI-generated phishing (gateway tier) | T1566 | `D3-CSPP` | Client-server Payload Profiling | Email gateway — stylometric drift detection for LLM-generated lures |
 | 13 — ATLAS coverage | All AML.T* | `D3-CSPP` + `D3-NTA` | Client-server Payload Profiling + Network Traffic Analysis | SDK + network — the two-layer minimum for AI TTP detection |

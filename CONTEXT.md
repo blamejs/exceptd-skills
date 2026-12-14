@@ -266,5 +266,5 @@ The `researcher` **skill** (front-door dispatcher) and `threat-researcher` **age
 | Copy Fail | CVE-2026-31431 — RWEP 100, CISA KEV, 732-byte deterministic root |
 | Dirty Frag | CVE-2026-43284/43500 — IPsec subsystem LPE chain |
 | SesameOp | AI API as covert C2 channel (ATLAS AML.T0096) |
-| PROMPTFLUX | Malware querying LLMs for real-time AV evasion code |
-| PROMPTSTEAL | Malware querying LLMs for target intelligence |
+| PROMPTFLUX | Experimental dropper that asks an LLM to rewrite its own source code |
+| PROMPTSTEAL | APT28 data miner that asks an LLM for the Windows commands it runs |

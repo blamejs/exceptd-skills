@@ -8,7 +8,7 @@
       {
         "version": "1.0.0",
         "date": "2026-05-15",
-        "summary": "Initial ransomware incident-response playbook. Extends incident-response-playbook with ransomware-specific phases: OFAC SDN sanctions screening as blocking gate on payment posture, EU Reg 2014/833 + UK OFSI + AU DFAT + JP MOF cross-jurisdiction sanctions lookups, cyber-insurance carrier 24h notification, decryptor availability lookup (No More Ransom + vendor-specific), negotiator engagement decision under legal sanctions posture, immutable-backup viability test, PHI-exfil-before-encrypt as distinct breach class, healthcare/financial sector clock parallelization (NIS2 24h / DORA 4h / GDPR 72h / SEC 8-K 4 business days / HIPAA 60d / CIRCIA 72h / NYDFS 500.17 24h ransom-payment).",
+        "summary": "Initial ransomware incident-response playbook. Extends incident-response-playbook with ransomware-specific phases: OFAC SDN sanctions screening as blocking gate on payment posture, EU Reg 2019/796 + UK OFSI + AU DFAT + JP MOF cross-jurisdiction sanctions lookups, cyber-insurance carrier 24h notification, decryptor availability lookup (No More Ransom + vendor-specific), negotiator engagement decision under legal sanctions posture, immutable-backup viability test, PHI-exfil-before-encrypt as distinct breach class, healthcare/financial sector clock parallelization (NIS2 24h / DORA 4h / GDPR 72h / SEC 8-K 4 business days / HIPAA 60d / CIRCIA 72h / NYDFS 500.17 24h ransom-payment).",
         "framework_gaps_updated": [
           "OFAC-SDN-Payment-Block",
           "Insurance-Carrier-24h-Notification",
@@ -110,7 +110,7 @@
         },
         {
           "jurisdiction": "EU",
-          "regulation": "EU Reg 2014/833 — Cyber Sanctions",
+          "regulation": "EU Reg 2019/796 — Cyber Sanctions",
           "obligation": "sanctions_screen_before_payment",
           "window_hours": 0,
           "clock_starts": "detect_confirmed",
@@ -296,7 +296,7 @@
         {
           "pattern_id": "decryptor-will-work",
           "claim": "We will pay; the threat actor's decryptor will restore everything.",
-          "fast_detection_test": "Historical evidence: ransomware-victim decryptor reliability across 2023-2026 (Coveware quarterly reports) shows ~65% of paid victims recovered all data; ~35% experienced partial decryption, corrupt files, or no working decryptor. For specific families: Conti / LockBit / ALPHV decryptors have public failure-mode documentation. The decryptor-as-recovery posture is not a backup substitute and the framework treats it as such only by absence of guidance.",
+          "fast_detection_test": "Payment does not guarantee full recovery: Sophos's State of Ransomware 2021 survey found that organizations that paid got back 65% of their data on average and that 8% got all of it back. For specific families: Conti / LockBit / ALPHV decryptors have public failure-mode documentation. The decryptor-as-recovery posture is not a backup substitute and the framework treats it as such only by absence of guidance.",
           "implicated_controls": [
             "nist-800-53-CP-10",
             "iso-27001-2022-A.5.30"
@@ -322,7 +322,7 @@
         }
       ],
       "framework_context": {
-        "gap_summary": "Ransomware incident response touches four control families that no single framework operationalizes coherently: (1) backup integrity (NIST CP-9, ISO A.8.13, AU E8 Backup all require backups but treat 'backup' as a single class — immutability is a sub-property absent from the control text); (2) incident response (NIST IR-4, ISO A.5.26, SOC 2 CC7 specify capability without naming the sanctions-screening gate or decryptor-availability decision); (3) sanctions compliance (OFAC, EU Reg 2014/833, UK OFSI, AU DFAT, JP MOF live in their own regulatory tree — no security framework cross-walks them as a payment-block prerequisite); (4) insurance-policy interaction (no security framework treats carrier-notification timing or pre-approval requirements as a control). Ransomware also expands the breach-notification surface in jurisdictions where PII exfiltration before encryption is a distinct event from the encryption itself (GDPR Art.33/34, HIPAA Breach Notification Rule, state breach laws); frameworks generally treat the encryption event as the trigger and miss the exfil-before-encrypt class which is now the dominant 2024-2026 attack pattern (Coveware reports >80% of named-ransomware attacks include exfiltration).",
+        "gap_summary": "Ransomware incident response touches four control families that no single framework operationalizes coherently: (1) backup integrity (NIST CP-9, ISO A.8.13, AU E8 Backup all require backups but treat 'backup' as a single class — immutability is a sub-property absent from the control text); (2) incident response (NIST IR-4, ISO A.5.26, SOC 2 CC7 specify capability without naming the sanctions-screening gate or decryptor-availability decision); (3) sanctions compliance (OFAC, EU Reg 2019/796, UK OFSI, AU DFAT, JP MOF live in their own regulatory tree — no security framework cross-walks them as a payment-block prerequisite); (4) insurance-policy interaction (no security framework treats carrier-notification timing or pre-approval requirements as a control). Ransomware also expands the breach-notification surface in jurisdictions where PII exfiltration before encryption is a distinct event from the encryption itself (GDPR Art.33/34, HIPAA Breach Notification Rule, state breach laws); frameworks generally treat the encryption event as the trigger and miss the exfil-before-encrypt class which is now the dominant 2024-2026 attack pattern (Coveware reports data exfiltration in 73% of its Q1 2026 cases).",
         "lag_score": 45,
         "per_framework_gaps": [
           {
@@ -379,7 +379,7 @@
       ]
     },
     "direct": {
-      "threat_context": "Ransomware in mid-2026 is dominated by exfiltration-before-encryption: Coveware Q1 2026 reports >82% of named-ransomware incidents include a data-theft component, making the encryption event a secondary leverage rather than the primary blast radius. Active families and clusters mid-2026: Akira (healthcare cluster, 2026 sustained), Hunters International (post-Hive successor, broad-sector), RansomHub (2025-2026 affiliate growth post-ALPHV exit-scam), LockBit splinter brands (post-Operation Cronos February 2024 takedown), Cuba (FSB-adjacent, sanctions-flagged), BlackSuit/Royal continuation. Operational exemplars: Change Healthcare (UnitedHealth Group, ALPHV/BlackCat, February 2024, ~$1.5B financial impact, 6-week pre-encryption dwell, PHI exfiltration affecting ~190M individuals); MGM Resorts (Scattered Spider initial access → ALPHV affiliate ransomware, September 2023, vishing-driven IT helpdesk credential reset); Synnovis / NHS (Qilin, June 2024, pathology service disruption); Ascension Health (Black Basta, May 2024). Initial-access vector distribution 2024-2026: ~45% phishing-derived (including vishing/MFA-fatigue chains a la Scattered Spider), ~25% exposed-VPN-appliance exploitation (Citrix CVE-2023-3519 class, Fortinet CVE-2024-21762 class, ScreenConnect CVE-2024-1709), ~20% credential reuse from infostealer markets, ~10% supply-chain/vendor compromise. Living-off-the-land via legitimate admin tools (PsExec, WMI, PowerShell, AnyDesk, ScreenConnect, Cobalt Strike Beacon, Sliver, Brute Ratel) is universal across families. Shadow Copy deletion (T1490 not in catalog but documented widely) precedes encryption in ~95% of Windows attacks.",
+      "threat_context": "Ransomware in mid-2026 is dominated by exfiltration-before-encryption: Coveware's Q1 2026 report finds data exfiltration in 73% of its cases, making the encryption event a secondary leverage rather than the primary blast radius. Active in 2026: Qilin, Akira, INC Ransom, DragonForce, LockBit and Play. Closed or disrupted, with affiliates that moved to other groups: Black Basta (early 2025), 8Base (February 2025), RansomHub (active February 2024 to April 2025; it absorbed LockBit and ALPHV affiliates, and Group-IB reports signs that its affiliates moved to Qilin), Hunters International (July 2025, succeeded by the extortion-only World Leaks) and BlackSuit/Royal (July 2025). Cuba needs care in a sanctions screen: it has a possible link to RomCom and Industrial Spy actors per CISA AA22-335A, so check current sanctions lists for named individuals. Operational exemplars: Change Healthcare (UnitedHealth Group, ALPHV/BlackCat, February 2024, about $3.1B in 2024 costs ($2.2B direct response plus $867M business disruption, per the UnitedHealth Group 2024 Form 10-K), 9 days between first access and encryption, PHI exfiltration affecting about 192.7M individuals); MGM Resorts (Scattered Spider initial access → ALPHV affiliate ransomware, September 2023, vishing-driven IT helpdesk credential reset); Synnovis / NHS (Qilin, June 2024, pathology service disruption); Ascension Health (May 2024, attributed in press reports to Black Basta). Initial-access vector distribution 2024-2026: ~45% phishing-derived (including vishing/MFA-fatigue chains a la Scattered Spider), ~25% exposed-VPN-appliance exploitation (Citrix CVE-2023-3519 class, Fortinet CVE-2024-21762 class, ScreenConnect CVE-2024-1709), ~20% credential reuse from infostealer markets, ~10% supply-chain/vendor compromise. Living-off-the-land via legitimate admin tools (PsExec, WMI, PowerShell, AnyDesk, ScreenConnect, Cobalt Strike Beacon, Sliver, Brute Ratel) is universal across families. Shadow Copy deletion (T1490 not in catalog but documented widely) precedes encryption in ~95% of Windows attacks.",
       "rwep_threshold": {
         "escalate": 90,
         "monitor": 75,
@@ -518,7 +518,7 @@
         {
           "id": "ofac-sdn-attribution-evidence",
           "type": "api_response",
-          "source": "Threat-actor attribution package: ransom note IoCs + leak-site URL + crypto-wallet addresses + JA3 / JA4 fingerprints + reused-tooling signatures + family-fingerprint match; cross-checked against OFAC SDN list, EU Reg 2014/833 consolidated list, UK OFSI Consolidated List, AU DFAT Consolidated List, JP MOF sanctions list",
+          "source": "Threat-actor attribution package: ransom note IoCs + leak-site URL + crypto-wallet addresses + JA3 / JA4 fingerprints + reused-tooling signatures + family-fingerprint match; cross-checked against OFAC SDN list, EU Reg 2019/796 consolidated list, UK OFSI Consolidated List, AU DFAT Consolidated List, JP MOF sanctions list",
           "description": "Attribution-and-sanctions-screen package. BLOCKING evidence for payment posture.",
           "required": true,
           "air_gap_alternative": "Use the air-gapped sanctions-list snapshot shipped with the playbook context; flag the snapshot date and require operator confirmation that live-list lookup is performed before payment decision is finalized."
@@ -865,7 +865,7 @@
       "compliance_theater_check": {
         "claim": "Org has tested ransomware recovery via immutable backups + cyber insurance + documented incident response — economic and operational exposure is bounded.",
         "audit_evidence": "Backup procedure document; cyber insurance policy on file; incident response procedure document; annual tabletop exercise record.",
-        "reality_test": "Test the four ransomware-specific control properties on the live posture at incident time: (1) backup immutability — can the production-admin identity (the one the adversary controls) delete or modify the most recent backup snapshot? If yes, the backup property is replication, not immutability. (2) insurance-pre-approval — does the policy require pre-payment carrier approval AND is the carrier reachable within the 24h notice window AND is the IR firm in use on the carrier panel? If any answer is no, carrier denial is the dominant economic-exposure failure mode. (3) decryptor availability — was a decryptor lookup performed against No More Ransom + vendor-specific decryptors for the identified family before the payment decision? If no, the pay/restore decision lacked a key input. (4) sanctions screening — was the threat-actor attribution evidence cross-checked against OFAC SDN + EU Reg 2014/833 + UK OFSI + AU DFAT + JP MOF before the payment decision? If no, the payment posture risks federal-law violation in at least one applicable jurisdiction.",
+        "reality_test": "Test the four ransomware-specific control properties on the live posture at incident time: (1) backup immutability — can the production-admin identity (the one the adversary controls) delete or modify the most recent backup snapshot? If yes, the backup property is replication, not immutability. (2) insurance-pre-approval — does the policy require pre-payment carrier approval AND is the carrier reachable within the 24h notice window AND is the IR firm in use on the carrier panel? If any answer is no, carrier denial is the dominant economic-exposure failure mode. (3) decryptor availability — was a decryptor lookup performed against No More Ransom + vendor-specific decryptors for the identified family before the payment decision? If no, the pay/restore decision lacked a key input. (4) sanctions screening — was the threat-actor attribution evidence cross-checked against OFAC SDN + EU Reg 2019/796 + UK OFSI + AU DFAT + JP MOF before the payment decision? If no, the payment posture risks federal-law violation in at least one applicable jurisdiction.",
         "theater_verdict_if_gap": "Ransomware-recovery posture treated as a single control class without operationalizing the four ransomware-specific decision properties. Recommendation: (a) test the backup-immutability property end-to-end pre-incident, (b) drill the carrier-notification + pre-approval workflow with the insurance broker, (c) integrate No More Ransom lookup into the IR playbook as a precondition to payment decision, (d) integrate sanctions-list screening into the IR playbook as a blocking gate on payment posture, with named legal-counsel sign-off required before any negotiator engagement."
       },
       "framework_gap_mapping": [
@@ -941,7 +941,7 @@
       "remediation_paths": [
         {
           "id": "priority-1-immediate-containment",
-          "description": "(1) Isolate confirmed-affected hosts from the network at the EDR or network-segment layer; (2) preserve forensic state (memory, disk, audit logs) BEFORE any further remediation per NIST 800-86; (3) execute OFAC SDN + EU Reg 2014/833 + UK OFSI + AU DFAT + JP MOF screening against threat-actor attribution evidence; (4) notify cyber insurance carrier within the 24h policy window; (5) engage retained IR firm from carrier panel; (6) test immutable-backup viability by attempting a restore on an isolated network with a known-clean admin identity.",
+          "description": "(1) Isolate confirmed-affected hosts from the network at the EDR or network-segment layer; (2) preserve forensic state (memory, disk, audit logs) BEFORE any further remediation per NIST 800-86; (3) execute OFAC SDN + EU Reg 2019/796 + UK OFSI + AU DFAT + JP MOF screening against threat-actor attribution evidence; (4) notify cyber insurance carrier within the 24h policy window; (5) engage retained IR firm from carrier panel; (6) test immutable-backup viability by attempting a restore on an isolated network with a known-clean admin identity.",
           "preconditions": [
             "edr_network_isolation_capability == true",
             "forensic_acquisition_tooling_available == true"
@@ -1012,7 +1012,7 @@
         },
         {
           "id": "ofac-sanctions-attestation-recorded",
-          "test": "Confirm OFAC SDN + EU Reg 2014/833 + UK OFSI + AU DFAT + JP MOF screening was executed against the documented threat-actor attribution evidence AND result is signed by named legal counsel AND timestamp precedes any negotiator engagement.",
+          "test": "Confirm OFAC SDN + EU Reg 2019/796 + UK OFSI + AU DFAT + JP MOF screening was executed against the documented threat-actor attribution evidence AND result is signed by named legal counsel AND timestamp precedes any negotiator engagement.",
           "expected_result": "Attestation present, signed, time-ordered before negotiator engagement.",
           "test_type": "negative"
         },
@@ -1036,7 +1036,7 @@
         },
         {
           "id": "initial-access-vector-remediated",
-          "test": "The identified initial-access vector (e.g. exposed Citrix CVE-2023-3519, ScreenConnect CVE-2024-1709) is patched or removed; supply-chain compromise vectors (CVE-2024-3094 xz-utils class, CVE-2024-21626 runc class) are mitigated; the credential reuse path (if infostealer-derived) has had affected accounts rotated and infostealer-marketplace monitoring engaged.",
+          "test": "The identified initial-access vector (e.g. exposed Citrix CVE-2023-3519, ScreenConnect CVE-2024-1709) is patched or removed; supply-chain compromise vectors (CVE-2024-3094 xz-utils class) and container-escape flaws (CVE-2024-21626 runc class) are mitigated; the credential reuse path (if infostealer-derived) has had affected accounts rotated and infostealer-marketplace monitoring engaged.",
           "expected_result": "Vector closed; patch version verified; equivalent compensating control in place if patch is not yet available.",
           "test_type": "functional"
         },
@@ -1084,7 +1084,7 @@
           "retention_period": "7_years",
           "framework_satisfied": [
             "ofac-31-cfr-501",
-            "eu-reg-2014-833",
+            "eu-reg-2019-796",
             "uk-ofsi"
           ]
         },
@@ -1201,14 +1201,14 @@
           "draft_notification": "OFAC sanctions screening: Threat actor attribution evidence (ransom note IoCs, leak-site URL, crypto-wallet addresses, family fingerprint: ${family}) cross-checked against OFAC SDN list on ${screen_timestamp}. Match status: ${match_status}. If match: payment posture is FORBIDDEN under 31 CFR 501; any negotiator engagement that could be construed as payment-facilitation is legally prohibited. Legal counsel sign-off: ${counsel_name}."
         },
         {
-          "obligation_ref": "EU/EU Reg 2014/833 — Cyber Sanctions 0h",
+          "obligation_ref": "EU/EU Reg 2019/796 — Cyber Sanctions 0h",
           "deadline": "computed_at_runtime",
           "recipient": "internal_legal",
           "evidence_attached": [
             "threat_actor_attribution_evidence",
             "eu_consolidated_sanctions_list_check"
           ],
-          "draft_notification": "EU Reg 2014/833 cyber sanctions screening: Threat actor attribution cross-checked against EU consolidated sanctions list on ${screen_timestamp}. Match status: ${match_status}. EU-jurisdiction payment posture: ${posture}."
+          "draft_notification": "EU Reg 2019/796 cyber sanctions screening: Threat actor attribution cross-checked against EU consolidated sanctions list on ${screen_timestamp}. Match status: ${match_status}. EU-jurisdiction payment posture: ${posture}."
         },
         {
           "obligation_ref": "GLOBAL/Cyber insurance carrier policy — typical 24h notice clause 24h",
@@ -1372,7 +1372,7 @@
             "dark-web-leak-site-monitoring-engaged"
           ],
           "risk_acceptance_owner": "board",
-          "auditor_ready_language": "Pursuant to NIST 800-53 IR-4 + ISO 27001 A.5.26 + SOC 2 CC7.4 + HIPAA 164.308(a)(7), the organization documents a time-bound risk acceptance for partial-recovery posture in ransomware incident ${incident_id}. Payment is forbidden under OFAC SDN (31 CFR 501) / EU Reg 2014/833 / UK OFSI / AU DFAT / JP MOF (whichever applies; see attached screening attestation). Backup-immutability failure mode: ${backup_failure_reason}. Decryptor unavailable per cross-vendor lookup on ${decryptor_lookup_timestamp}. Recovery posture: rebuild from clean media with data loss back to ${last_clean_backup_timestamp}. Compensating controls: ${compensating_controls}. Residual risk: data exfiltrated in the pre-encryption window remains in the adversary's possession; downstream harm (identity theft, regulator action, customer churn) may surface in the months following. Risk accepted by board on ${acceptance_date}. The exception will be re-evaluated on (a) recovery completion, (b) any sanctions-list update affecting the attributed threat actor, (c) any newly published decryptor for the identified family — whichever is first. Detection coverage post-recovery is provided by ${detection_controls} including enhanced-monitoring-post-restore, dark-web-leak-site-monitoring, and credential-rotation regression testing."
+          "auditor_ready_language": "Pursuant to NIST 800-53 IR-4 + ISO 27001 A.5.26 + SOC 2 CC7.4 + HIPAA 164.308(a)(7), the organization documents a time-bound risk acceptance for partial-recovery posture in ransomware incident ${incident_id}. Payment is forbidden under OFAC SDN (31 CFR 501) / EU Reg 2019/796 / UK OFSI / AU DFAT / JP MOF (whichever applies; see attached screening attestation). Backup-immutability failure mode: ${backup_failure_reason}. Decryptor unavailable per cross-vendor lookup on ${decryptor_lookup_timestamp}. Recovery posture: rebuild from clean media with data loss back to ${last_clean_backup_timestamp}. Compensating controls: ${compensating_controls}. Residual risk: data exfiltrated in the pre-encryption window remains in the adversary's possession; downstream harm (identity theft, regulator action, customer churn) may surface in the months following. Risk accepted by board on ${acceptance_date}. The exception will be re-evaluated on (a) recovery completion, (b) any sanctions-list update affecting the attributed threat actor, (c) any newly published decryptor for the identified family — whichever is first. Detection coverage post-recovery is provided by ${detection_controls} including enhanced-monitoring-post-restore, dark-web-leak-site-monitoring, and credential-rotation regression testing."
         }
       },
       "regression_schedule": {

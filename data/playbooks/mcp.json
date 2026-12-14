@@ -41,7 +41,7 @@
       {
         "version": "1.0.0",
         "date": "2026-05-11",
-        "summary": "Initial seven-phase MCP supply-chain trust playbook. Enumerates installed MCP servers across Claude Code / Cursor / Windsurf / VS Code+Copilot / Gemini CLI configs, tests for unsigned manifests, missing tool allowlists, unpinned versions, command provenance gaps, and zero-interaction RCE exposure (CVE-2026-30615). Full GRC closure with EU AI Act + NIS2 + DORA notification clocks and auditor-ready exception generation.",
+        "summary": "Initial seven-phase MCP supply-chain trust playbook. Enumerates installed MCP servers across Claude Code / Cursor / Windsurf / VS Code+Copilot / Gemini CLI configs, tests for unsigned manifests, missing tool allowlists, unpinned versions, command provenance gaps, and exposure to prompt injection that leads to local RCE (CVE-2026-30615). Full GRC closure with EU AI Act + NIS2 + DORA notification clocks and auditor-ready exception generation.",
         "cves_added": [
           "CVE-2026-30615"
         ],
@@ -263,7 +263,7 @@
         }
       ],
       "framework_context": {
-        "gap_summary": "No mainstream compliance framework — NIST 800-53, ISO 27001:2022, SOC 2, PCI DSS 4.0, NIS2, DORA, EU AI Act, EU CRA — has a control category for MCP server trust. Vendor-management controls (SA-12 / A.5.19 / CC9) were drafted for SaaS vendors and outsourced services; they do not contemplate a 'developer installs a tool that the AI assistant then executes with the developer's full local privileges, zero user interaction required.' Configuration-management controls (CM-7 / A.8.9 / CC8) treat MCP servers as approved-software-list items, not as attestable code-signing targets. The result: an organization can pass a clean audit while every developer endpoint runs unsigned, unpinned MCP servers fetched from the long tail of npm and PyPI namespaces. CVE-2026-30615 (Windsurf MCP zero-interaction RCE, 150M+ download blast radius) is the canonical proof: the vendor-management control was 'operating effectively' across every affected org.",
+        "gap_summary": "No mainstream compliance framework — NIST 800-53, ISO 27001:2022, SOC 2, PCI DSS 4.0, NIS2, DORA, EU AI Act, EU CRA — has a control category for MCP server trust. Vendor-management controls (SA-12 / A.5.19 / CC9) were drafted for SaaS vendors and outsourced services; they do not contemplate a 'developer installs a tool that the AI assistant then executes with the developer's full local privileges, zero user interaction required.' Configuration-management controls (CM-7 / A.8.9 / CC8) treat MCP servers as approved-software-list items, not as attestable code-signing targets. The result: an organization can pass a clean audit while every developer endpoint runs unsigned, unpinned MCP servers fetched from the long tail of npm and PyPI namespaces. CVE-2026-30615 (Windsurf prompt injection to local RCE, CVSS 8.0) shows the limit of these controls: injected instructions register a new MCP server in the local configuration, and a vendor-management control that is 'operating effectively' does not see that step.",
         "lag_score": 210,
         "per_framework_gaps": [
           {
@@ -338,7 +338,7 @@
       ]
     },
     "direct": {
-      "threat_context": "MCP supply-chain landscape Q1-Q2 2026: CVE-2026-30615 (Windsurf MCP zero-interaction RCE, CVSS 9.8, published 2026-02) is the load-bearing incident driving the current wave. A malicious MCP server delivers an adversarial tool response → AI assistant follows instructions without user interaction → code execution in the developer's user context. The vulnerability class — unsigned manifests, no enforced allowlist, no required authentication between AI client and MCP server — is reachable across Cursor, VS Code+Copilot, Claude Code, Gemini CLI, and Windsurf (150M+ combined downloads). Typosquat campaigns against npm @modelcontextprotocol/* and PyPI ML namespaces are documented through 2026-04. Detection signal in production environments is rising: organizations that ran exceptd's mcp-agent-trust skill in the 30 days after the Windsurf advisory found a median of 7 unsigned MCP servers per developer endpoint, with 2 of those installed from registry namespaces typosquatting legitimate vendor names. Compliance frameworks have not caught up: SOC 2 CC9, NIST SA-12, and ISO A.5.19 all permit clean audits over the affected estate.",
+      "threat_context": "MCP supply-chain landscape Q1-Q2 2026: CVE-2026-30615 (Windsurf prompt injection to local RCE, CVSS 8.0 / AV:L, published 2026-04-15) is the reference vulnerability for this playbook. Windsurf 1.9544.26 processes attacker-controlled HTML → injected instructions change the local MCP configuration and register a malicious MCP STDIO server → commands run in the developer's user context without further interaction. Require approval for every change to the MCP configuration, monitor that file, and allow only listed server commands. Signature checks on packages the developer chooses to install do not stop this path. A separate exposure (unsigned manifests, no enforced allowlist, no required authentication between AI client and MCP server) is reachable across Cursor, VS Code+Copilot, Claude Code, Gemini CLI, and Windsurf. OX Security estimates that the MCP software with the same STDIO execution design has more than 150 million downloads and more than 7,000 publicly accessible servers. Typosquat campaigns against npm @modelcontextprotocol/* and PyPI ML namespaces are documented through 2026-04. Enumerate the MCP servers on each developer endpoint and record which have no signed manifest and which come from a namespace that resembles a vendor's name. Compliance frameworks have not caught up: SOC 2 CC9, NIST SA-12, and ISO A.5.19 all permit clean audits over the affected estate.",
       "rwep_threshold": {
         "escalate": 80,
         "monitor": 50,
@@ -531,7 +531,7 @@
           "id": "unsigned-mcp-manifest",
           "type": "file_path",
           "value": "$mcp_server_package missing .sigstore, .sig, sigstore-rekor log entry, OR signed in-toto attestation",
-          "description": "Primary detector — an MCP server with no signature artifact is unattestable and matches CVE-2026-30615's risk class.",
+          "description": "Primary detector: an MCP server with no signature artifact is unattestable. CVE-2026-30615 is a separate exposure, because injected instructions register the server there and a signature check does not stop it.",
           "confidence": "deterministic",
           "deterministic": true,
           "atlas_ref": "AML.T0010",
@@ -688,7 +688,7 @@
         }
       ],
       "minimum_signal": {
-        "detected": "At least one MCP server enumerated with either (a) unsigned-mcp-manifest=true AND mcp-version-without-integrity=true (the deterministic CVE-2026-30615 risk class), OR (b) vulnerable-windsurf-version=true, OR (c) mcp-typosquat-candidate=true with no benign-pattern match.",
+        "detected": "At least one MCP server enumerated with either (a) unsigned-mcp-manifest=true AND mcp-version-without-integrity=true (the server has neither a publisher signature nor an integrity pin), OR (b) vulnerable-windsurf-version=true, OR (c) mcp-typosquat-candidate=true with no benign-pattern match.",
         "inconclusive": "MCP servers enumerated but signature/integrity artifact lookup was indeterminate (e.g. air-gap mode, Sigstore rekor unreachable). Cannot deny — escalate to human or retry with network.",
         "not_detected": "No MCP servers enumerated across all known assistant configs AND no MCP-server processes running AND no @modelcontextprotocol packages in global package managers. Document as not-detected with a 'fresh install of any MCP-capable assistant re-opens this' caveat."
       }
@@ -717,7 +717,7 @@
           "signal_id": "vulnerable-windsurf-version",
           "rwep_factor": "blast_radius",
           "weight": 30,
-          "notes": "Zero-interaction RCE in developer endpoint with full local credential exposure (AWS/GCP/kube dotfiles)."
+          "notes": "Commands run on the developer endpoint with no further user action once Windsurf processes the attacker's HTML, with full local credential exposure (AWS/GCP/kube dotfiles)."
         },
         {
           "signal_id": "vulnerable-windsurf-version",
@@ -1066,7 +1066,7 @@
       "learning_loop": {
         "enabled": true,
         "lesson_template": {
-          "attack_vector": "MCP server delivers adversarial tool response → AI assistant follows instructions → zero-interaction RCE in developer user context. Variants: malicious-from-day-one publisher, typosquat against legitimate namespace, compromised legitimate publisher key.",
+          "attack_vector": "Attacker-controlled HTML carries injected instructions → the AI client changes the local MCP configuration and registers a malicious STDIO server → commands run in the developer's user context with no further user action (CVE-2026-30615). Variants that need an installed malicious server: malicious-from-day-one publisher, typosquat against legitimate namespace, compromised legitimate publisher key.",
           "control_gap": "Vendor-management controls did not generate signal — MCP servers are continuously sideloaded outside procurement. Configuration-management controls treated MCP server names as authorization tokens without enforcing manifest signature verification.",
           "framework_gap": "NIST SA-12, ISO A.5.19/A.8.30, SOC 2 CC9 all treat third-party software as a procurement event. EU AI Act Art.15 draws the system boundary around the model, not the tool plugins.  No mainstream framework currently requires signed-manifest + integrity-pinned + allowlist-bound MCP tool authorization. Lag against operational reality: ~210 days as of 2026-05-11.",
           "new_control_requirement": "Add a control class 'AI tool plugin authorization' with mandatory: (a) manifest signature verification against publisher transparency-log entry pre-execution; (b) version pinning with integrity hash; (c) per-assistant enforced allowlist with signed-fingerprint binding; (d) MCP process runs non-root with seccomp/AppArmor profile; (e) egress network allowlist for MCP processes."
@@ -1180,7 +1180,7 @@
     },
     {
       "id": "cve-2026-30615-windsurf",
-      "title": "Targeted investigation for CVE-2026-30615 (Windsurf MCP zero-interaction RCE)",
+      "title": "Targeted investigation for CVE-2026-30615 (Windsurf prompt injection to local RCE)",
       "applies_to": {
         "cve": "CVE-2026-30615"
       },

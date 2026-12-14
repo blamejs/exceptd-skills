@@ -266,6 +266,10 @@ Diff-coverage analyzer. Walks the staged/working-tree diff for the changed-surfa
 
 Compares `sbom.cdx.json` against the live `manifest.json` skill count and `data/*.json` catalog counts. Fails the predeploy gate when the SBOM drifts from the shipped surface. Refresh with `npm run refresh-sbom`.
 
+### `scripts/check-incident-citations.js`
+
+Compares every CISA advisory, alert and analysis report id in the shipped text with the reviewed list in `tests/.incident-citations.json`, and every CVE id in a playbook, skill, hand-written data file, index builder or document with `data/cve-catalog.json` and that list. It does not check the CVE ids in `data/cve-catalog.json`, `data/zeroday-lessons.json` and `data/attack-techniques.json`, or in code other than `scripts/builders/` and `scripts/backfill-theater-test.js`. Fails the predeploy gate on an id that neither holds, on a malformed CISA id, and on a list entry that nothing cites. To add an id, open its page, confirm that the title fits the sentence, and record the id, the title and the date.
+
 ### `scripts/verify-shipped-tarball.js`
 
 Packs the project with `npm pack`, extracts the tarball, and runs Ed25519 signature verification against the extracted bytes — the same path a downstream `npm install` exercises. Predeploy gate guaranteeing the shipped tarball verifies, independent of source-tree verification.

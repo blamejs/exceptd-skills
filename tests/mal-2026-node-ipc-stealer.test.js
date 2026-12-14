@@ -4,7 +4,7 @@
  * tests/mal-2026-node-ipc-stealer.test.js
  *
  * Per-subject coverage for MAL-2026-NODE-IPC-STEALER (node-ipc 2026-05-14
- * expired-domain account-recovery compromise). Combines the catalog entry shape
+ * credential stealer, suspected expired-domain account recovery). Combines the catalog entry shape
  * (kev_scope_note, Shape-B rwep factors, iocs object, malicious versions), the
  * remediation-status state-change, the Package-Confidence Score invariants, and
  * the zeroday-lessons entry with its headline NEW-CTRL-047.

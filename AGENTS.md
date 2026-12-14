@@ -223,7 +223,7 @@ Right: the global-grc skill runs alongside any framework-gap-analysis for orgs o
 
 **DR-5: AI-as-future drift**
 Wrong: "AI-assisted attacks are an emerging threat to monitor."
-Right: "41% of 2025 zero-days were discovered by attackers using AI-assisted reverse engineering. Copy Fail was AI-discovered in ~1 hour. AI acceleration of the exploit development cycle is current operational reality, not a future consideration."
+Right: "On 2026-05-11 GTIG reported the first zero-day exploit that it believes was developed with AI. Copy Fail was AI-discovered in ~1 hour. AI acceleration of the exploit development cycle is current operational reality, not a future consideration."
 
 **DR-6: Placeholder propagation**
 Wrong: adding a new CVE to `data/cve-catalog.json` without completing all required fields.

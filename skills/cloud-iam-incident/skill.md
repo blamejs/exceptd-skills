@@ -1,7 +1,7 @@
 ---
 name: cloud-iam-incident
 version: "1.0.0"
-description: Cloud-IAM incident response for AWS / GCP / Azure — account takeover, IAM role assumption abuse, access-key compromise, cross-account assume-role chains, federated-trust attacks (IAM Identity Center / Workload Identity Federation / Azure managed identity), IMDS metadata exfiltration, and Snowflake-AA24-class IdP-to-cloud credential reuse
+description: Cloud-IAM incident response for AWS / GCP / Azure — account takeover, IAM role assumption abuse, access-key compromise, cross-account assume-role chains, federated-trust attacks (IAM Identity Center / Workload Identity Federation / Azure managed identity), IMDS metadata exfiltration, and cross-system credential reuse where one IdP serves SaaS and cloud
 triggers:
   - cloud iam compromise
   - aws account takeover
@@ -16,7 +16,7 @@ triggers:
   - imds metadata abuse
   - imdsv1 ssrf
   - scattered spider aws
-  - snowflake aa24
+  - snowflake unc5537
   - aws sso compromise
   - iam identity center
   - crypto mining cloud
@@ -32,11 +32,13 @@ attack_refs:
   - T1078.004
   - T1098.001
   - T1552.005
+  - T1556.006
+  - T1566.004
   - T1580
   - T1538
 framework_gaps:
   - FedRAMP-IL5-IAM-Federated
-  - CISA-Snowflake-AA24-IdP-Cloud
+  - CISA-Snowflake-2024-Stolen-Credentials
   - NIST-800-53-AC-2-Cross-Account
   - ISO-27017-Cloud-IAM
   - SOC2-CC6-Access-Key-Leak-Public-Repo
@@ -65,7 +67,7 @@ forward_watch:
   - AWS IAM Identity Center session-policy refresh and step-up-on-admin enforcement (anticipated 2026-H2 release)
   - GCP Workload Identity Federation principal-set attribute mapping tightening (post-2026 Q3 Federation hardening guide)
   - Azure managed-identity continuous-access-evaluation rollout for cross-tenant trust scenarios
-  - CISA Snowflake AA24 follow-up advisories on IdP-to-cloud chained-compromise patterns (continuous 2025-2026)
+  - New CISA or Mandiant guidance on stolen-credential intrusions against cloud data platforms
   - FedRAMP Rev 5 cloud-IAM control overlay; cross-IL trust patterns in IL6 sovereign cloud
   - NIST 800-53 Rev 6 (anticipated 2027) Account Management chain-of-assumptions sub-control
   - ISO/IEC 27017:2027 (anticipated) cloud-IAM hardening including managed-identity token-binding and IMDS hardening
@@ -84,7 +86,7 @@ Cloud-IAM compromise has been the dominant cloud-breach root cause across all th
 
 **Reference cases driving this skill.**
 
-1. **CISA Snowflake AA24-174A advisory (June 2024).** Stolen Okta / SSO credentials from a series of customer-environment infostealer infections were reused against the customers' Snowflake tenants. The same federated IdPs frequently held trust into the customer's AWS / Azure / GCP estate, enabling lateral movement from a Snowflake-scoped credential into the customer's cloud-IAM principal set. Reported impact: AT&T, Ticketmaster, Santander, Advance Auto Parts, Neiman Marcus, LendingTree, Pure Storage, plus dozens of unattributed downstream customers. The dominant cross-system vector — credential reuse across federated IdP downstream consumers — is not enumerated in any framework's evidence surface.
+1. **2024 Snowflake customer intrusions (UNC5537).** Infostealer malware on non-Snowflake systems, including contractor laptops, stole Snowflake usernames and passwords. The attackers used them to log in to customer accounts that had no MFA and no network allow list, then exported the data. Named victims include AT&T, Ticketmaster, Advance Auto Parts, Neiman Marcus, LendingTree, and Pure Storage; court documents put the number of compromised customers at 165 or more. The same weakness applies to cloud IAM: a static credential that works from any address stays usable until someone rotates it. Where one identity provider serves both SaaS and cloud accounts, a stolen credential can reach both, and no framework's evidence surface lists that exposure.
 
 2. **2024-2025 AWS-key-in-public-repo crypto-mining campaigns.** Scraper bots monitoring the GitHub firehose monetize within ~5 minutes of public exposure. Typical spend pattern: 50-500 USD/hour of GPU instances in an unused region (where the victim has no resources to alert on regional anomalies). Common compromise window: 30 minutes to 4 hours before the victim notices. Even after revocation, the attacker often establishes long-lived persistence by creating their own IAM user with AdministratorAccess inside the compromised account before the original key is revoked.
 
@@ -118,7 +120,7 @@ The playbook `cloud-iam-incident` operationalizes this skill into a seven-phase 
 | NIST 800-53 Rev 5 | AC-2 — Account Management | Establish, activate, modify, review, disable, and remove accounts | Lifecycle controls treat principals individually. Cross-account assume-role chains are valid AC-2-compliant actions individually; the compromise is the chain across boundaries, which AC-2 cannot see. Captured in `data/framework-control-gaps.json#NIST-800-53-AC-2-Cross-Account`. |
 | NIST 800-53 Rev 5 | AC-6 — Least Privilege | Principle-of-least-privilege application across roles and permissions | Static-analysis-shaped (Access Analyzer / Policy Analyzer flag overly-broad policies). Does not see principal-action behavior that precedes a privileged action. |
 | ISO/IEC 27001:2022 | A.5.15 — Access Control | Rules for physical and logical access established and reviewed | Governs the access-rules baseline. Federated trust configurations (SAML / OIDC / Workload Identity Federation) are technically access rules but their security depends on claim-validation and trust-policy condition specificity that A.5.15 does not enumerate. |
-| ISO/IEC 27001:2022 | A.5.18 — Access Rights | Provision, review, and removal of access rights | Treats credentials as fungible. Federated IdP credentials and cloud-IAM credentials are reviewed independently. Cross-system credential-reuse compromise (CISA Snowflake AA24) is invisible. Captured in `data/framework-control-gaps.json#CISA-Snowflake-AA24-IdP-Cloud`. |
+| ISO/IEC 27001:2022 | A.5.18 — Access Rights | Provision, review, and removal of access rights | Treats credentials as fungible. Federated IdP credentials and cloud-IAM credentials are reviewed independently. Cross-system credential reuse through a shared IdP is invisible. Captured in `data/framework-control-gaps.json#CISA-Snowflake-2024-Stolen-Credentials`. |
 | ISO/IEC 27001:2022 | A.5.23 — Cloud Services Information Security | Acquisition, use, management, and exit for cloud services | Generic cloud-services control. Provider-specific IAM constructs (cross-account role assumption, managed-identity tokens, IMDS access patterns) are not enumerated. Audit evidence is a cloud-provider risk assessment, not behavioral telemetry. |
 | ISO/IEC 27017 | Cloud-specific extension to A-controls | Cloud-services extension to ISO/IEC 27001 controls | Cloud-IAM extension lags on managed-identity token replay and IMDS hardening. Captured in `data/framework-control-gaps.json#ISO-27017-Cloud-IAM`. |
 | SOC 2 | CC6.1 — Logical Access Controls | Restrict logical access to data and system resources | Authentication-shaped. Treats the authenticated session as the access boundary. Leaked access keys produce fully-authenticated sessions; CC6.1 evidence is satisfied regardless of how the key reached the attacker. Captured in `data/framework-control-gaps.json#SOC2-CC6-Access-Key-Leak-Public-Repo`. |
@@ -144,7 +146,7 @@ The playbook `cloud-iam-incident` operationalizes this skill into a seven-phase 
 
 | Surface | TTP | Matrix | Variant in mid-2026 | Gap Flag |
 |---|---|---|---|---|
-| Stolen federated IdP credentials reused against cloud IAM | T1078 — Valid Accounts | ATT&CK Enterprise | Snowflake AA24 chain (Okta-to-Snowflake-to-AWS); infostealer-sourced session tokens | Captured in `data/framework-control-gaps.json#CISA-Snowflake-AA24-IdP-Cloud`. ISO A.5.18 treats credentials as fungible; cross-system reuse is invisible. CWE-287 + CWE-522. |
+| Stolen federated IdP credentials reused against cloud IAM | T1078 — Valid Accounts | ATT&CK Enterprise | Infostealer-sourced passwords used directly against accounts without MFA (2024 Snowflake intrusions); cross-system reuse where one IdP serves SaaS and cloud | Captured in `data/framework-control-gaps.json#CISA-Snowflake-2024-Stolen-Credentials`. ISO A.5.18 treats credentials as fungible; cross-system reuse is invisible. CWE-287 + CWE-522. |
 | Cloud account credential abuse | T1078.004 — Valid Accounts: Cloud Accounts | ATT&CK Enterprise | Leaked access keys via public repository; managed-identity token replay; SAML assertion replay | Captured in `data/framework-control-gaps.json#SOC2-CC6-Access-Key-Leak-Public-Repo`. CC6.1 satisfied by authenticated session regardless of credential source. |
 | IAM-principal creation outside IaC for persistence | T1098.001 — Account Manipulation: Additional Cloud Credentials | ATT&CK Enterprise | CreateUser + CreateAccessKey in burst pattern; AssumeRole-and-grant-self-admin chain | NIST AC-2 records the event as compliant lifecycle action; AC-2 has no concept of "outside IaC" vs "inside IaC" baselining. Captured in `data/framework-control-gaps.json#NIST-800-53-AC-2-Cross-Account`. |
 | IMDS metadata-service exfiltration | T1552.005 — Unsecured Credentials: Cloud Instance Metadata API | ATT&CK Enterprise | IMDSv1 SSRF; Azure managed-identity token theft via IMDS; hop-limit bypass | Captured in `data/framework-control-gaps.json#ISO-27017-Cloud-IAM`. ISO/IEC 27017 cloud extension does not enumerate IMDS hardening. CWE-863. |
@@ -153,7 +155,7 @@ The playbook `cloud-iam-incident` operationalizes this skill into a seven-phase 
 | Cross-account assume-role chains | (No native TTP — closest T1078.004 chain) | ATT&CK Enterprise | Source principal compromise -> AssumeRole into target account -> further AssumeRole into prod -> KMS key policy self-grant | NIST AC-2 treats each link as compliant. Captured in `data/framework-control-gaps.json#NIST-800-53-AC-2-Cross-Account`. The chain is the compromise. |
 | Wildcard federated trust policy abuse | (No native TTP — closest T1078.004) | ATT&CK Enterprise | GitHub Actions OIDC role with `repo:*` subject claim; fork-PR-to-takeover | No framework enumerates trust-policy condition specificity as a sub-control. UK CAF B2 outcome treats this as "control specification"; AU ISM-1546 is silent. |
 | Crypto-mining workload deployment post-compromise | (No native TTP — closest T1580 + T1496) | ATT&CK Enterprise | GPU instance spike in unused region; outbound traffic to known mining-pool ASNs | Detectable via billing + region anomaly + GPU-instance-family selection. No framework enumerates billing anomaly as a security signal. |
-| Help-desk social engineering for MFA reset | (Social engineering — no MITRE TTP for the SE step itself; result T1078) | ATT&CK Enterprise | Voice-clone + impersonation of authorized user; SE'd help-desk agent resets MFA | OOB-callback policy + voice-channel deepfake-resistant verification is operational; coverage fragmentary. Companion skill `identity-assurance` for AAL/FAL framing. |
+| Help-desk social engineering for MFA reset | T1566.004 (Spearphishing Voice) for the call, T1556.006 (Multi-Factor Authentication) for the replaced factor; result T1078 | ATT&CK Enterprise | Voice-clone + impersonation of authorized user; SE'd help-desk agent resets MFA | OOB-callback policy + voice-channel deepfake-resistant verification is operational; coverage fragmentary. Companion skill `identity-assurance` for AAL/FAL framing. |
 | Audit-log disablement for defense evasion | (No precise mapping — closest T1685.002 Cloud Logs) | ATT&CK Enterprise | StopLogging / DeleteTrail / DiagnosticSettingsDelete; sink redirection to attacker-controlled bucket | Detected via meta-event firing on the disable action. Absence-is-evidence: any account with logging currently disabled is a finding regardless of an observable disable event. |
 
 **Note on TTP coverage.** ATT&CK Enterprise covers cloud-IAM compromise reasonably well at the technique level. The gap is the chain shape — multi-step cross-account chains are not represented as first-class objects in either ATT&CK or ATLAS. Detection-strategy support (ATT&CK DSxxxx) for cloud techniques improves with v18-v19 releases but lags behavioral-graph monitoring.
@@ -169,7 +171,7 @@ The playbook `cloud-iam-incident` operationalizes this skill into a seven-phase 
 | CVE-2024-3094 xz-utils supply-chain backdoor | 10.0 | 45 | No | Yes | No | Suspected | Vendor patch | SBOM-driven detection |
 | CVE-2026-20182 Cisco SD-WAN cloud-edge | 10.0 | 65 | Yes (2026-05-14) | No | No | Confirmed | Vendor patch | Network telemetry |
 | CVE-2026-30623 LiteLLM MCP server creation (cloud-hosted AI gateways) | 9.8 | 40 | No | Yes | No | Suspected | Vendor patch + config hardening | MCP-aware telemetry |
-| Leaked access key in public repo (Snowflake-AA24-class) | n/a (config) | high (exploited within minutes) | n/a | Documented at scale | n/a | Confirmed mass exploitation | Configuration hardening + key rotation + scraper-bot countermeasures | GitGuardian / Trufflehog firehose; behavioral detection on CreateAccessKey + key-use anomaly |
+| Leaked access key in public repo | n/a (config) | high (exploited within minutes) | n/a | Documented at scale | n/a | Confirmed mass exploitation | Configuration hardening + key rotation + scraper-bot countermeasures | GitGuardian / Trufflehog firehose; behavioral detection on CreateAccessKey + key-use anomaly |
 | IMDSv1 SSRF / metadata exfil | n/a (design class) | high | n/a | Documented at scale | n/a | Confirmed ongoing | IMDSv2 enforcement | VPC Flow Logs + CloudTrail Insights |
 | OIDC trust-policy wildcard subject claim (fork-PR-to-takeover) | n/a (config class) | high | n/a | Demonstrated 2024-2026 | n/a | Suspected ongoing | Trust-policy tightening + per-environment OIDC trust | Trust-policy static analysis + assume-role telemetry |
 | Cross-account assume-role chain | n/a (behavioral class) | risk-modeled, not CVSS | n/a | Demonstrated in red-team | n/a | Confirmed in IR data 2024-2026 | Mitigation only — cross-account chain monitoring, SCP tightening, external-id enforcement | CloudTrail graph analytics (rare) |
@@ -242,7 +244,7 @@ For every recently-modified resource policy (S3 bucket policy, KMS key policy, L
 
 Cross-reference billing anomalies (GPU-instance spike, unused-region cost, egress spike) against the operator's documented workload inventory. Untagged spikes in regions outside the baseline are crypto-mining-shaped. Tag presence + ML-platform service-principal as creator demotes the indicator.
 
-### Step 8 — Snowflake-AA24-class cross-system check
+### Step 8 — Cross-system credential reuse check
 
 If the operator has any third-party IdP integrated with both downstream SaaS and the cloud (Okta, Azure AD, Google Workspace, Auth0): enumerate which SaaS systems honor the IdP AND which cloud-IAM trust policies honor the IdP. If a cross-system compromise of the IdP credential would reach both, document it as a chained-compromise exposure regardless of whether a current incident is in progress.
 
@@ -348,7 +350,7 @@ Ask: "Show me a 90-day inventory of cross-account assume-role events where the s
 **Theater Test 2 — "Root account has MFA so identity hygiene is complete."**
 Ask: "Inventory every IAM user, service account, managed identity, and federated principal with active long-lived access keys (last_used <= 90 days). For each, name the MFA posture on the underlying principal and the principal's last-used timestamp."
 
-- If the answer is "all root accounts have MFA": root MFA is a 1-of-N control. The dominant 2024-2026 compromise vectors target non-root principals (Snowflake-AA24-class), service accounts (no human MFA), federated principals (bearer-token-based, MFA already evaluated at the IdP), and managed identities (token-based, no human MFA). Root MFA covers 1 principal class out of many.
+- If the answer is "all root accounts have MFA": root MFA is a 1-of-N control. The dominant 2024-2026 compromise vectors target non-root principals, service accounts (no human MFA), federated principals (bearer-token-based, MFA already evaluated at the IdP), and managed identities (token-based, no human MFA). Root MFA covers 1 principal class out of many.
 - Acceptable: MFA posture documented across every human principal, bearer-token TTL ceilings on every non-human principal, federated-trust hygiene documented separately.
 
 **Theater Test 3 — "Security Hub / SCC / Defender for Cloud is all green so the account is secure."**
@@ -381,7 +383,7 @@ Maps cloud-IAM offensive findings to MITRE D3FEND IDs from `data/d3fend-catalog.
 | D3-UAP | User Account Permissions | API + management plane; access-key issuance and rotation | Per-credential scope (action + resource + time window); CWE-798 prohibition on hard-coded credentials | Credential issuance just-in-time where feasible (IAM Identity Center session policies, GCP impersonation tokens, Azure Just-In-Time access); rotation cadence per documented policy | Applicable. Bearer-token TTL ceilings on every non-human principal (<= 1h non-CAE, <= 24h with Continuous Access Evaluation). |
 | D3-NTA | Network Traffic Analysis | Inter-account / inter-zone boundary; IMDS metadata-service network; AI-API egress from administrative jump zones | Operator alerting scoped to operator's account / project / management group | Network-hostile-until-proven posture; IMDSv2 enforced; AI-API egress explicitly allowlisted | Applicable. AI-API egress monitoring from cloud-hosted workloads to LLM provider endpoints (OpenAI, Anthropic, Google) is a sub-control of DLP-aware NTA. |
 | D3-UBA | User Behavior Analysis | CloudTrail / Cloud Audit Logs / Activity Logs analytics; behavioral-graph monitoring | Cross-account assume-role graphs over rolling 24h windows; IAM-mutation events outside IaC apply baselines; billing anomalies | Every behavioral pattern verified against historical norm and against adversary-known patterns | Critical. Behavioral-analytics on cloud-IAM is the primary defensive control gap in mid-2026. Posture tools do not provide this; D3-UBA placement is required. |
-| D3-RAPA | Resource Access Pattern Analysis | Federated-trust-policy posture; cross-system credential-reuse mapping; per-identity resource-access baselines in cloud audit logs | Per-IdP downstream-consumer inventory; per-federated-role trust-policy condition specificity; per-identity baseline of the resources each identity accesses | Federated trust treated as untrusted-until-claim-validated; resources accessed by a federated identity compared against that identity's baseline | Applicable. Cross-system credential-reuse is the Snowflake-AA24-class vector; D3-RAPA placement flags a federated identity reaching resources outside its baseline. |
+| D3-RAPA | Resource Access Pattern Analysis | Federated-trust-policy posture; cross-system credential-reuse mapping; per-identity resource-access baselines in cloud audit logs | Per-IdP downstream-consumer inventory; per-federated-role trust-policy condition specificity; per-identity baseline of the resources each identity accesses | Federated trust treated as untrusted-until-claim-validated; resources accessed by a federated identity compared against that identity's baseline | Applicable. D3-RAPA placement flags a federated identity that reaches resources outside its baseline, which is how cross-system credential reuse shows up. |
 
 **AI-pipeline-specific posture.** Cloud-hosted AI workloads (SageMaker, Vertex AI, Azure ML, plus self-hosted on EC2 / GCE / Azure VM) introduce three AI-specific attack surfaces:
 
@@ -412,4 +414,4 @@ After producing the cloud-IAM incident assessment, chain into the following skil
 - **`sector-healthcare`** — for HIPAA breach notification when the compromise affects PHI.
 - **`sector-federal-government`** — for FedRAMP / FISMA framing when the compromise affects a US-government workload.
 
-**Forward watch.** AWS IAM Identity Center session-policy refresh and step-up-on-admin enforcement (anticipated 2026-H2); GCP Workload Identity Federation principal-set attribute mapping tightening (post-2026 Q3); Azure managed-identity continuous-access-evaluation rollout for cross-tenant trust; CISA Snowflake AA24 follow-up advisories; FedRAMP Rev 5 cloud-IAM control overlay; NIST 800-53 Rev 6 chain-of-assumptions sub-control (anticipated 2027); ISO/IEC 27017:2027 cloud-IAM hardening; UK CAF v4 cloud-IAM specificity in B2; AU ISM update enumerating cloud non-human-principal credential hygiene; DORA TLPT first-cycle aggregate findings on cloud-account-compromise scenarios; CSP shared-fate / shared-responsibility recalibration for federated-trust hygiene.
+**Forward watch.** AWS IAM Identity Center session-policy refresh and step-up-on-admin enforcement (anticipated 2026-H2); GCP Workload Identity Federation principal-set attribute mapping tightening (post-2026 Q3); Azure managed-identity continuous-access-evaluation rollout for cross-tenant trust; new CISA or Mandiant guidance on stolen-credential intrusions against cloud data platforms; FedRAMP Rev 5 cloud-IAM control overlay; NIST 800-53 Rev 6 chain-of-assumptions sub-control (anticipated 2027); ISO/IEC 27017:2027 cloud-IAM hardening; UK CAF v4 cloud-IAM specificity in B2; AU ISM update enumerating cloud non-human-principal credential hygiene; DORA TLPT first-cycle aggregate findings on cloud-account-compromise scenarios; CSP shared-fate / shared-responsibility recalibration for federated-trust hygiene.

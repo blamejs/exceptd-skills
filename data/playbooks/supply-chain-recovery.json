@@ -8,7 +8,7 @@
       {
         "version": "1.0.0",
         "date": "2026-05-18",
-        "summary": "Initial seven-phase post-compromise supply-chain recovery playbook. Distinct from `sbom` (pre-incident SBOM hygiene) and `mcp-supply-chain` (MCP tool trust): supply-chain-recovery covers the operator workflow AFTER a maintainer-credential compromise or poisoned-package install — full credential rotation across npm / PyPI / GitHub / cloud / AI-assistant configs, install-window audit (every install since the suspected compromise window), lateral exfil detection on hosts that ran the malicious postinstall, downstream blast-radius enumeration for packages the operator publishes, and provenance-revocation processing through OpenSSF + sigstore + ecosystem advisories. Anchors on MAL-2026-SHAI-HULUD-OSS (TeamPCP open-source release 2026-05-12), MAL-2026-TANSTACK-MINI (42 @tanstack/* packages May 2026), MAL-2026-NODE-IPC-STEALER, the September 2025 + November 2025 + May 2026 Shai-Hulud waves, and the Snowflake credential-leak class. Closes the GRC loop with NIST IR-4 + IR-6 + IR-8 gaps (incident response is undefined for ecosystem-package compromise), ISO A.5.24 + A.5.26 + A.5.27 (incident planning / response / learning), NIS2 Art.21(2)(f) crisis-management gap, DORA Art.17-20 ICT-incident-management gap, EU CRA Art.14 actively-exploited reporting gap, and SOC 2 CC7.4 incident-response gap. Cross-walks to cred-stores (rotation primitive), to idp-incident (when SSO compromise observed), to sbom (downstream consumer notification), to mcp (when AI-assistant configs are exfil targets — Shai-Hulud explicitly reads ~/.cursor, ~/.codeium, ~/.claude). The NEW-CTRL-050 / NEW-CTRL-051 / NEW-CTRL-052 controls from the Shai-Hulud lesson are encoded as remediation paths.",
+        "summary": "Initial seven-phase post-compromise supply-chain recovery playbook. Distinct from `sbom` (pre-incident SBOM hygiene) and `mcp-supply-chain` (MCP tool trust): supply-chain-recovery covers the operator workflow AFTER a maintainer-credential compromise or poisoned-package install — full credential rotation across npm / PyPI / GitHub / cloud / AI-assistant configs, install-window audit (every install since the suspected compromise window), lateral exfil detection on hosts that ran the malicious postinstall, downstream blast-radius enumeration for packages the operator publishes, and provenance-revocation processing through OpenSSF + sigstore + ecosystem advisories. Anchors on MAL-2026-SHAI-HULUD-OSS (TeamPCP open-source release 2026-05-12), MAL-2026-TANSTACK-MINI (42 @tanstack/* packages May 2026), MAL-2026-NODE-IPC-STEALER, the September 2025 + November 2025 + May 2026 Shai-Hulud waves, and long-lived credentials left on compromised hosts. Closes the GRC loop with NIST IR-4 + IR-6 + IR-8 gaps (incident response is undefined for ecosystem-package compromise), ISO A.5.24 + A.5.26 + A.5.27 (incident planning / response / learning), NIS2 Art.21(2)(f) crisis-management gap, DORA Art.17-20 ICT-incident-management gap, EU CRA Art.14 actively-exploited reporting gap, and SOC 2 CC7.4 incident-response gap. Cross-walks to cred-stores (rotation primitive), to idp-incident (when SSO compromise observed), to sbom (downstream consumer notification), to mcp (when AI-assistant configs are exfil targets: Shai-Hulud reads ~/.claude.json, ~/.claude/mcp.json and ~/.kiro/settings/mcp.json). The NEW-CTRL-050 / NEW-CTRL-051 / NEW-CTRL-052 controls from the Shai-Hulud lesson are encoded as remediation paths.",
         "cves_added": [
           "MAL-2026-SHAI-HULUD-OSS",
           "MAL-2026-TANSTACK-MINI",
@@ -226,7 +226,7 @@
         {
           "pattern_id": "slsa-l3-as-compromise-immunity",
           "claim": "We require SLSA L3 provenance on every dependency, so a compromised upstream cannot reach us.",
-          "fast_detection_test": "Read the SLSA provenance attestation for a sample of installed packages. SLSA L3 attests that the build was reproducible from a tamper-evident source — it does NOT attest that the source itself is benign. A maintainer-credential compromise where the attacker pushes malicious code through the legitimate signing key produces SLSA-L3-valid provenance for a malicious package. Verification: a fully L3-conformant package that runs malicious postinstall against the operator's host is not a theoretical case — Shai-Hulud 2.0 family attacks include this exact pattern.",
+          "fast_detection_test": "Read the SLSA provenance attestation for a sample of installed packages. SLSA L3 attests that the build was reproducible from a tamper-evident source — it does NOT attest that the source itself is benign. An attacker who runs code inside the legitimate release workflow produces SLSA-L3-valid provenance for a malicious package. In the May 2026 TanStack compromise (CVE-2026-45321), 84 malicious versions were published through the project's own release workflow with valid SLSA Build Level 3 provenance.",
           "implicated_controls": [
             "slsa-l3-build-platform",
             "nist-800-53-SR-3",
@@ -236,7 +236,7 @@
         {
           "pattern_id": "maintainer-credential-rotation-as-recovery",
           "claim": "We rotated the compromised maintainer's npm token, so the incident is closed.",
-          "fast_detection_test": "Rotation closes the FUTURE-publish window. It does NOT close the past-install window. Every host that ran `npm install` on a compromised version during the window between malicious-publish and rotation has executed the postinstall payload. Recovery is incomplete without (a) install-window audit on every host, (b) lateral-credential rotation for every credential the postinstall could have exfil'd (cloud SDK creds, GITHUB_TOKEN, .ssh/, ~/.aws, ~/.config/gcloud, ~/.kube, ~/.cursor, ~/.codeium, ~/.claude, ~/.npmrc), (c) downstream-consumer notification if the operator's own packages republished the compromised dependency."
+          "fast_detection_test": "Rotation closes the FUTURE-publish window. It does NOT close the past-install window. Every host that ran `npm install` on a compromised version during the window between malicious-publish and rotation has executed the postinstall payload. Recovery is incomplete without (a) install-window audit on every host, (b) lateral-credential rotation for every credential the postinstall could have exfil'd (cloud SDK creds, GITHUB_TOKEN, .ssh/, ~/.aws, ~/.config/gcloud, ~/.kube, ~/.claude.json, ~/.claude (including ~/.claude/mcp.json), ~/.kiro/settings/mcp.json, ~/.cursor, ~/.codeium, ~/.npmrc), (c) downstream-consumer notification if the operator's own packages republished the compromised dependency."
         },
         {
           "pattern_id": "npm-audit-fix-as-resolution",
@@ -274,7 +274,7 @@
             "framework": "nist-800-53",
             "control_id": "IR-8 — Incident Response Plan",
             "designed_for": "Documented IR plan covering all reasonable incident types.",
-            "insufficient_because": "Plans typically cover ransomware, DDoS, insider, account-compromise, data-breach. Supply-chain-recovery is rarely a named scenario; when present, it usually omits AI-assistant-config-exfil scope (the Shai-Hulud-class explicit exfil targets ~/.cursor, ~/.codeium, ~/.claude)."
+            "insufficient_because": "Plans typically cover ransomware, DDoS, insider, account-compromise, data-breach. Supply-chain-recovery is rarely a named scenario; when present, it usually omits AI-assistant-config-exfil scope (the Shai-Hulud framework reads Claude and Kiro configuration files)."
           },
           {
             "framework": "nist-800-53",
@@ -344,7 +344,7 @@
       ]
     },
     "direct": {
-      "threat_context": "Supply-chain-recovery landscape mid-2026 is dominated by the Shai-Hulud worm family. The September 2025 Shai-Hulud wave (180+ npm packages) established the modular pattern: postinstall harvests local credentials (~/.aws, ~/.config/gcloud, ~/.kube, ~/.ssh, ~/.cursor, ~/.codeium, ~/.claude, ~/.npmrc) and republishes to other packages the host has npm-publish access to. The November 2025 Shai-Hulud 2.0 wave doubled down on AI-assistant config exfil — explicit targets included Claude Code settings, Cursor MCP config, Codeium / Windsurf MCP config, plus startup hooks that re-execute the worm on Claude restart. The May 2026 Mini Shai-Hulud wave (Microsoft Security Research, 2026-05-11) compromised 170+ npm + 2 PyPI packages across 404 malicious versions including the @tanstack/* family (42 packages). TeamPCP open-sourced the complete Shai-Hulud framework to GitHub on 2026-05-12 under MIT license with a $1,000 USD (Monero) bounty contest judged on downstream supply-chain impact. Ox Security observed third-party copycats within hours of release. CVE-2026-45321 is the named worm-via-GitHub-Actions instance — a compromised package's postinstall captures the runner's GITHUB_TOKEN + cloud-OIDC token and uses them to publish more compromised packages from the operator's own pipeline. MAL-2026-NODE-IPC-STEALER extends the pattern to node-ipc-class targeted exfil. The 2024 Snowflake intrusion class remains the canonical credential-leak side: long-lived OIDC / API tokens leaked in CI logs or workstation config files become persistent take-over primitives across cloud, source-control, and AI-assistant planes. The unifying recovery primitive: every credential that EVER lived on a host that ran a compromised postinstall must be considered exfil'd; rotation must be exhaustive across every ecosystem (npm + PyPI + GitHub + cloud + AI-assistant + secret-store). NEW-CTRL-050 (post-compromise maintainer-credential-rotation exhaustiveness), NEW-CTRL-051 (install-window audit across the full ecosystem reach), and NEW-CTRL-052 (AI-assistant config exfil as first-class recovery primitive) emerged from the Shai-Hulud lesson and are encoded in this playbook's remediation paths.",
+      "threat_context": "Supply-chain-recovery landscape mid-2026 is dominated by the Shai-Hulud worm family. The September 2025 Shai-Hulud wave (more than 500 npm packages) established the pattern: a postinstall script runs TruffleHog, collects npm and GitHub tokens, environment variables and cloud keys, and republishes other packages the stolen npm token can publish. The November 2025 Shai-Hulud 2.0 wave backdoored 796 npm packages. It ran from a preinstall script, took local credentials and AWS, Google Cloud and Azure secrets, registered a self-hosted GitHub runner as a control channel, and deleted the home directory when it could neither spread nor exfiltrate. The May 2026 Mini Shai-Hulud wave (Microsoft Security Research, 2026-05-11) compromised 170+ npm + 2 PyPI packages across 404 malicious versions including the @tanstack/* family (42 packages). It added AI-assistant targets: it reads ~/.claude.json, ~/.claude/mcp.json and ~/.kiro/settings/mcp.json and installs a Claude Code SessionStart hook. TeamPCP open-sourced the complete Shai-Hulud framework to GitHub on 2026-05-12 under MIT license with a $1,000 USD (Monero) bounty contest judged on downstream supply-chain impact. Ox Security observed third-party copycats within hours of release. CVE-2026-45321 is the named worm-via-GitHub-Actions instance: a poisoned Actions cache let attacker code read the release job's npm OIDC token from runner memory and publish malicious versions. Each version listed an optional dependency on a GitHub commit whose prepare script harvested credentials and republished other packages the victim maintains. MAL-2026-NODE-IPC-STEALER extends the pattern to node-ipc-class targeted exfil. Long-lived OIDC / API tokens left in CI logs or workstation config files give persistent access across cloud, source-control, and AI-assistant planes. The 2024 Snowflake customer intrusions show how long that risk lasts: credentials stolen by infostealer malware as early as November 2020 were still valid in 2024. The unifying recovery primitive: every credential that EVER lived on a host that ran a compromised install script (postinstall, preinstall or prepare) must be considered exfil'd; rotation must be exhaustive across every ecosystem (npm + PyPI + GitHub + cloud + AI-assistant + secret-store). NEW-CTRL-050 (post-compromise maintainer-credential-rotation exhaustiveness), NEW-CTRL-051 (install-window audit across the full ecosystem reach), and NEW-CTRL-052 (AI-assistant config exfil as first-class recovery primitive) emerged from the Shai-Hulud lesson and are encoded in this playbook's remediation paths.",
       "rwep_threshold": {
         "escalate": 95,
         "monitor": 75,
@@ -430,7 +430,7 @@
         {
           "id": "maintainer-credential-inventory",
           "type": "config_file",
-          "source": "List every credential that ever lived on a host that ran a compromised install: npm tokens (~/.npmrc + npm whoami output cache), PyPI tokens (~/.pypirc), GitHub PAT + GitHub Apps installation tokens + GITHUB_TOKEN in CI logs, cloud SDK credentials (~/.aws/credentials, ~/.config/gcloud, ~/.azure, ~/.kube), SSH private keys (~/.ssh/id_*), AI-assistant config tokens (~/.cursor/mcp.json, ~/.codeium/windsurf/mcp_config.json, ~/.claude/settings.json + Claude Code startup hooks), secret-store CLI sessions (gh auth, vault token, doctl, gcloud auth).",
+          "source": "List every credential that ever lived on a host that ran a compromised install: npm tokens (~/.npmrc + npm whoami output cache), PyPI tokens (~/.pypirc), GitHub PAT + GitHub Apps installation tokens + GITHUB_TOKEN in CI logs, cloud SDK credentials (~/.aws/credentials, ~/.config/gcloud, ~/.azure, ~/.kube), SSH private keys (~/.ssh/id_*), AI-assistant config tokens (~/.claude.json, ~/.claude/mcp.json, ~/.kiro/settings/mcp.json, ~/.cursor/mcp.json, ~/.codeium/windsurf/mcp_config.json, ~/.claude/settings.json + Claude Code startup hooks), secret-store CLI sessions (gh auth, vault token, doctl, gcloud auth).",
           "description": "Exhaustive credential inventory across every credential class the Shai-Hulud family exfil's. Drives rotation scope.",
           "required": true,
           "air_gap_alternative": "Local host filesystem walk only."
@@ -454,7 +454,7 @@
         {
           "id": "ai-assistant-config-snapshot",
           "type": "config_file",
-          "source": "Per host with AI-assistant installs: snapshot ~/.cursor/mcp.json, ~/.codeium/windsurf/mcp_config.json, ~/.claude/settings.json + ~/.claude/projects/* + Claude Code startup hooks (~/.claude/hooks/, ~/.bashrc / ~/.zshrc for Claude Code invocations). Compute SHA of each file; compare against pre-compromise baseline if available.",
+          "source": "Per host with AI-assistant installs: snapshot ~/.claude.json, ~/.claude/mcp.json, ~/.kiro/settings/mcp.json, ~/.cursor/mcp.json, ~/.codeium/windsurf/mcp_config.json, ~/.claude/settings.json + ~/.claude/projects/* + Claude Code startup hooks (~/.claude/hooks/, ~/.bashrc / ~/.zshrc for Claude Code invocations). Compute SHA of each file; compare against pre-compromise baseline if available.",
           "description": "AI-assistant config state. Shai-Hulud-family attacks add startup hooks that persist worm execution into the AI assistant — config snapshot detects the persistence.",
           "required": true,
           "air_gap_alternative": "Local filesystem walk."
@@ -571,7 +571,7 @@
         {
           "id": "ai-assistant-config-mutated",
           "type": "file_hash",
-          "value": "Within the ai-assistant-config-snapshot artefact: ~/.claude/settings.json OR ~/.cursor/mcp.json OR ~/.codeium/windsurf/mcp_config.json OR Claude Code startup hook files have SHA mismatch against pre-compromise baseline; OR baseline absent AND files contain references to non-allowlisted MCP servers / startup commands invoking shell-out to non-allowlisted binaries.",
+          "value": "Within the ai-assistant-config-snapshot artefact: ~/.claude.json OR ~/.claude/mcp.json OR ~/.claude/settings.json OR ~/.kiro/settings/mcp.json OR ~/.cursor/mcp.json OR ~/.codeium/windsurf/mcp_config.json OR Claude Code startup hook files have SHA mismatch against pre-compromise baseline; OR baseline absent AND files contain references to non-allowlisted MCP servers / startup commands invoking shell-out to non-allowlisted binaries.",
           "description": "AI-assistant config mutated — Shai-Hulud-family persistence pattern. Worm re-executes on next AI-assistant invocation.",
           "confidence": "deterministic",
           "deterministic": true,
@@ -585,7 +585,7 @@
         {
           "id": "credential-store-touched-during-window",
           "type": "log_pattern",
-          "value": "Per host that ran a compromised install: read access timestamps + audit logs for ~/.aws/credentials, ~/.config/gcloud, ~/.kube, ~/.ssh, ~/.npmrc, ~/.pypirc, ~/.cursor, ~/.codeium, ~/.claude. Any access within 5 minutes of a compromised postinstall execution timestamp is a positive hit.",
+          "value": "Per host that ran a compromised install: read access timestamps + audit logs for ~/.aws/credentials, ~/.config/gcloud, ~/.kube, ~/.ssh, ~/.npmrc, ~/.pypirc, ~/.claude.json, ~/.claude (including ~/.claude/mcp.json), ~/.kiro/settings/mcp.json, ~/.cursor, ~/.codeium. Any access within 5 minutes of a compromised postinstall execution timestamp is a positive hit.",
           "description": "Credential-store read access during compromise window = exfil-plausible. Drives rotation scope.",
           "confidence": "high",
           "deterministic": false,
@@ -638,7 +638,7 @@
           "id": "long-lived-token-in-compromised-ci-log",
           "type": "log_pattern",
           "value": "Within install-history-per-host (CI subset) × maintainer-credential-inventory: a long-lived token (OAuth refresh, GitHub Apps installation, npm token, PyPI token, cloud STS session token) appears in a CI log artefact retained > 7 days AND the log corresponds to a job that ran a compromised install.",
-          "description": "Snowflake-class pattern compounded with worm: token in long-retained CI log was reachable by the postinstall.",
+          "description": "A token in a long-retained CI log was reachable by the malicious postinstall.",
           "confidence": "high",
           "deterministic": false,
           "attack_ref": "T1552.004"
@@ -726,9 +726,9 @@
         },
         {
           "signal_id": "long-lived-token-in-compromised-ci-log",
-          "rwep_factor": "cisa_kev",
-          "weight": 25,
-          "notes": "Snowflake-class is on CISA KEV in operational form (CVE-2024-1709 included)."
+          "rwep_factor": "active_exploitation",
+          "weight": 20,
+          "notes": "A token that a compromised job could read must be treated as stolen. This is a credential exposure, not a CVE, so it has no KEV entry."
         },
         {
           "signal_id": "no-provenance-revocation-filed",

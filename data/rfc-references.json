@@ -1,7 +1,7 @@
 {
   "_meta": {
     "schema_version": "1.0.0",
-    "last_updated": "2026-08-05",
+    "last_updated": "2026-12-14",
     "note": "IETF RFCs and Internet-Drafts that exceptd skills depend on. RFCs are the layer beneath compliance frameworks: a control like 'TLS 1.3 required' implicitly references RFC 8446; a 'use strong KEM' control depends on whatever draft-ietf-tls-ecdhe-mlkem settles into. Frameworks lag RFCs; RFCs lag attacker innovation. This catalog tracks both kinds of lag.",
     "status_values": [
       "Internet Standard",
@@ -1377,7 +1377,7 @@
     "status": "Proposed Standard",
     "published": "2015-07",
     "tracker": "https://www.rfc-editor.org/info/rfc7591",
-    "relevance": "Dynamic Client Registration is the legitimate OAuth flow for self-service app onboarding into an IdP. Operator-facing: when DCR is enabled without strong attestation, a compromised tenant or compromised admin can register a malicious app whose redirect_uri exfiltrates auth codes — the 2023-2024 Microsoft Storm-0558 / Midnight Blizzard incidents exercised this surface via consent abuse on tenant-published apps. Pair with RFC 7592 (DCR Management Protocol) for full lifecycle controls.",
+    "relevance": "Dynamic Client Registration is the legitimate OAuth flow for self-service app onboarding into an IdP. Operator-facing: when DCR is enabled without strong attestation, a compromised tenant or compromised admin can register a malicious app whose redirect_uri exfiltrates auth codes. Midnight Blizzard's intrusion at Microsoft (disclosed January 2024) shows what attacker-created OAuth applications can do: the actor created malicious applications and a new user account to consent to them, although Microsoft does not describe the use of DCR. Pair with RFC 7592 (DCR Management Protocol) for full lifecycle controls.",
     "skills_referencing": [
       "idp-incident-response"
     ],

@@ -160,7 +160,7 @@
       "name": "mcp-agent-trust",
       "version": "1.0.0",
       "path": "skills/mcp-agent-trust/skill.md",
-      "description": "Enumerate MCP trust boundary failures — tool allowlisting, signed manifests, bearer auth, zero-interaction RCE",
+      "description": "Enumerate MCP trust boundary failures — tool allowlisting, signed manifests, bearer auth, prompt injection to local RCE",
       "triggers": [
         "mcp security",
         "model context protocol",
@@ -393,7 +393,7 @@
       "name": "ai-c2-detection",
       "version": "1.0.0",
       "path": "skills/ai-c2-detection/skill.md",
-      "description": "Detect adversary use of AI APIs as covert C2 — SesameOp pattern, PROMPTFLUX/PROMPTSTEAL behavioral signatures, response playbook",
+      "description": "Detect adversary abuse of AI APIs, including covert C2 (SesameOp) and malware that queries an LLM at run time (PROMPTFLUX, PROMPTSTEAL), with a response playbook",
       "triggers": [
         "ai c2",
         "ai command and control",
@@ -1765,6 +1765,7 @@
       "attack_refs": [
         "T1190",
         "T1195.001",
+        "T1195.002",
         "T1554"
       ],
       "framework_gaps": [
@@ -1810,7 +1811,7 @@
       "name": "sector-energy",
       "version": "1.0.0",
       "path": "skills/sector-energy/skill.md",
-      "description": "Electric power + oil & gas + water/wastewater + renewable-integration cybersecurity for mid-2026 — NERC CIP v6/v7, NIST 800-82r3, TSA Pipeline SD-2021-02C, AWWA cyber, EU NIS2 energy + NCCS-G (cross-border electricity), AU AESCSF + SOCI, ENISA energy sector",
+      "description": "Electric power + oil & gas + water/wastewater + renewable-integration cybersecurity for mid-2026 — NERC CIP v6/v7, NIST 800-82r3, TSA SD Pipeline-2021-02G, AWWA cyber, EU NIS2 energy + NCCS-G (cross-border electricity), AU AESCSF + SOCI, ENISA energy sector",
       "triggers": [
         "energy security",
         "electric grid security",
@@ -1869,8 +1870,8 @@
       "last_threat_review": "2026-11-20",
       "forward_watch": [
         "NERC CIP v7 final FERC order (anticipated 2026–2027) — additions for low-impact BES Cyber Systems, supply chain, and INSM (internal network security monitoring)",
-        "CISA + EPA joint guidance evolution for water/wastewater following the 2023 Unitronics campaign and the 2024 EPA enforcement memorandum",
-        "TSA Pipeline Security Directive renewal cadence — SD Pipeline-2021-02F effective 3 May 2025, expires 2 May 2026; next reissue (anticipated 02G) overdue as of mid-May 2026, expected H2 2026; track for renewed performance-based requirements and any inclusion of agentic-AI / supply-chain extensions",
+        "CISA + EPA joint guidance evolution for water/wastewater following the 2023 Unitronics campaign and the May 2024 EPA enforcement alert",
+        "TSA Pipeline Security Directive renewal cadence — SD Pipeline-2021-02G is effective 3 May 2026 and expires 2 May 2027; track the next reissue for changed performance-based requirements and any agentic-AI or supply-chain extensions",
         "EU NCCS-G (Network Code on Cybersecurity for Cross-Border Electricity Flows, Reg. (EU) 2024/1366) phased compliance milestones through 2027 for ENTSO-E, EU DSO Entity, and impact-tier classified operators",
         "AESCSF 2025 refresh by AEMO with renewable/DER specific maturity indicators",
         "UL 2941 (DER cybersecurity) and IEEE 1547.3-2023 (DER cyber) adoption into US state PUC interconnection rules",
@@ -1884,7 +1885,7 @@
       "name": "sector-telecom",
       "version": "1.0.0",
       "path": "skills/sector-telecom/skill.md",
-      "description": "Telecom and 5G security for mid-2026 — Salt Typhoon, Volt Typhoon, CALEA / IPA-LI gateway compromise, signaling-protocol abuse (SS7 / Diameter / GTP), 5G N6 / N9 isolation, gNB / DU / CU integrity, OEM-equipment supply-chain compromise, AI-RAN / O-RAN security; FCC CPNI + 4-business-day notification, NIS2 Annex I telecom essential entities, UK TSA 2021 + Ofcom, AU SOCI / TSSR, GSMA NESAS, 3GPP TR 33.926 + TS 33.501, ITU-T X.805.",
+      "description": "Telecom and 5G security for mid-2026 — Salt Typhoon, Volt Typhoon, CALEA / IPA-LI gateway compromise, signaling-protocol abuse (SS7 / Diameter / GTP), 5G N6 / N9 isolation, gNB / DU / CU integrity, OEM-equipment supply-chain compromise, AI-RAN / O-RAN security; FCC CPNI + 7-business-day breach notification, NIS2 Annex I telecom essential entities, UK TSA 2021 + Ofcom, AU SOCI / TSSR, GSMA NESAS, 3GPP TR 33.926 + TS 33.501, ITU-T X.805.",
       "triggers": [
         "telecom security",
         "5g core",
@@ -1894,7 +1895,7 @@
         "lawful intercept",
         "calea",
         "fcc cpni",
-        "4-business-day notification",
+        "7-business-day notification",
         "gsma nesas",
         "ss7",
         "diameter",
@@ -2373,7 +2374,7 @@
       "name": "ransomware-response",
       "version": "1.0.0",
       "path": "skills/ransomware-response/skill.md",
-      "description": "Ransomware-specific incident response — OFAC sanctions screening as payment-posture blocker, EU Reg 2014/833 + UK OFSI + AU DFAT + JP MOF cross-jurisdiction sanctions lookups, decryptor availability via No More Ransom + vendor-specific catalogs, cyber-insurance carrier 24h notification, negotiator-engagement legal posture, immutable-backup viability test, PHI exfil-before-encrypt as distinct breach class, parallel jurisdiction clocks (NIS2 24h / DORA 4h / GDPR 72h / SEC 8-K 96h / HIPAA 60d / CIRCIA 72h / NYDFS 500.17 24h ransom-payment)",
+      "description": "Ransomware-specific incident response — OFAC sanctions screening as payment-posture blocker, EU Reg 2019/796 + UK OFSI + AU DFAT + JP MOF cross-jurisdiction sanctions lookups, decryptor availability via No More Ransom + vendor-specific catalogs, cyber-insurance carrier 24h notification, negotiator-engagement legal posture, immutable-backup viability test, PHI exfil-before-encrypt as distinct breach class, parallel jurisdiction clocks (NIS2 24h / DORA 4h / GDPR 72h / SEC 8-K 96h / HIPAA 60d / CIRCIA 72h / NYDFS 500.17 24h ransom-payment)",
       "triggers": [
         "ransomware",
         "ransomware incident",
@@ -2434,14 +2435,14 @@
       ],
       "forward_watch": [
         "OFAC Ransomware Advisory revisions (post-2021 advisory, updated periodically) — track expansions to the SDN list for ransomware affiliates, especially LockBit splinter brands, Cuba, ALPHV/BlackCat successors, and Russia/DPRK/Iran-affiliated clusters",
-        "EU Cyber Sanctions Regulation 2014/833 — additions and the EU's coordination with US OFAC on attribution",
+        "Council Regulation (EU) 2019/796 (cyber sanctions) — additions and the EU's coordination with US OFAC on attribution",
         "UK OFSI cyber listings — post-Operation Cronos (LockBit, February 2024) and Operation Endgame (May 2024) expansions",
         "AU DFAT autonomous cyber sanctions — first cyber listing 2024; further listings expected",
         "NYDFS 23 NYCRR 500.17 — 2023 amendments operationalization; 24h ransom-payment clock case law",
         "SEC 17 CFR 229.106(b) Form 8-K Item 1.05 — materiality determination guidance and SEC enforcement actions through 2025-2026",
         "CIRCIA implementation — final rule timeline; covered-entity scope expansion",
         "HIPAA Security Rule update (NPRM late 2024 → final rule expected 2026) — explicit ransomware-recovery and encryption-at-rest requirements",
-        "No More Ransom Project decryptor releases — affiliate-takedown decryptor drops (Operation Cronos LockBit decryptor, BlackCat post-exit-scam decryptors)",
+        "Law-enforcement decryptor releases such as the Operation Cronos LockBit decryption keys (February 2024) and the FBI BlackCat decryption tool (December 2023), plus new No More Ransom Project entries",
         "SCOTUS or circuit-court rulings on ransomware payment, sanctions liability, and insurance-policy enforcement"
       ],
       "last_threat_review": "2026-11-20",
@@ -2587,7 +2588,7 @@
         "euCONSENT pilot outcomes — EU age-verification interoperability scheme; if scaled, becomes the de facto Member State age-verification reference architecture",
         "AI product age policy enforcement — Character.ai litigation (2024 child-suicide complaint) testing duty-of-care for AI companion apps; ChatGPT / Claude / Gemini under-13 / under-18 enforcement evolving via FTC + state AG actions",
         "France SREN (Securing and Regulating the Digital Space) Act 2024 — ARCOM age-verification referential for adult content services; double-anonymity model under deployment",
-        "US state adult-site age-verification laws — 19+ states by mid-2026 (TX HB 18 upheld by SCOTUS June 2025 in Free Speech Coalition v. Paxton); track ongoing challenges in remaining states"
+        "US state adult-site age-verification laws — 19+ states by mid-2026 (TX HB 1181 upheld by SCOTUS June 2025 in Free Speech Coalition v. Paxton); track ongoing challenges in remaining states"
       ],
       "signature": "V2GfNYZ0LFwdOf9qLjhecqmJVXgjsP7xb+d95qXJOF+r+BTE0zq54uX+Om0Fv6Qe1fulXZrdWkKb2+X7kxuSAg==",
       "signed_at": "2026-12-14T19:46:49.004Z"
@@ -2596,7 +2597,7 @@
       "name": "cloud-iam-incident",
       "version": "1.0.0",
       "path": "skills/cloud-iam-incident/skill.md",
-      "description": "Cloud-IAM incident response for AWS / GCP / Azure — account takeover, IAM role assumption abuse, access-key compromise, cross-account assume-role chains, federated-trust attacks (IAM Identity Center / Workload Identity Federation / Azure managed identity), IMDS metadata exfiltration, and Snowflake-AA24-class IdP-to-cloud credential reuse",
+      "description": "Cloud-IAM incident response for AWS / GCP / Azure — account takeover, IAM role assumption abuse, access-key compromise, cross-account assume-role chains, federated-trust attacks (IAM Identity Center / Workload Identity Federation / Azure managed identity), IMDS metadata exfiltration, and cross-system credential reuse where one IdP serves SaaS and cloud",
       "triggers": [
         "cloud iam compromise",
         "aws account takeover",
@@ -2611,7 +2612,7 @@
         "imds metadata abuse",
         "imdsv1 ssrf",
         "scattered spider aws",
-        "snowflake aa24",
+        "snowflake unc5537",
         "aws sso compromise",
         "iam identity center",
         "crypto mining cloud",
@@ -2634,12 +2635,14 @@
         "T1078.004",
         "T1098.001",
         "T1552.005",
+        "T1556.006",
+        "T1566.004",
         "T1580",
         "T1538"
       ],
       "framework_gaps": [
         "FedRAMP-IL5-IAM-Federated",
-        "CISA-Snowflake-AA24-IdP-Cloud",
+        "CISA-Snowflake-2024-Stolen-Credentials",
         "NIST-800-53-AC-2-Cross-Account",
         "ISO-27017-Cloud-IAM",
         "SOC2-CC6-Access-Key-Leak-Public-Repo",
@@ -2675,7 +2678,7 @@
         "AWS IAM Identity Center session-policy refresh and step-up-on-admin enforcement (anticipated 2026-H2 release)",
         "GCP Workload Identity Federation principal-set attribute mapping tightening (post-2026 Q3 Federation hardening guide)",
         "Azure managed-identity continuous-access-evaluation rollout for cross-tenant trust scenarios",
-        "CISA Snowflake AA24 follow-up advisories on IdP-to-cloud chained-compromise patterns (continuous 2025-2026)",
+        "New CISA or Mandiant guidance on stolen-credential intrusions against cloud data platforms",
         "FedRAMP Rev 5 cloud-IAM control overlay; cross-IL trust patterns in IL6 sovereign cloud",
         "NIST 800-53 Rev 6 (anticipated 2027) Account Management chain-of-assumptions sub-control",
         "ISO/IEC 27017:2027 (anticipated) cloud-IAM hardening including managed-identity token-binding and IMDS hardening",
@@ -2727,7 +2730,9 @@
       "atlas_refs": [],
       "attack_refs": [
         "T1078.004",
+        "T1556.006",
         "T1556.007",
+        "T1566.004",
         "T1098.001",
         "T1606.002",
         "T1199"
@@ -2771,7 +2776,7 @@
         "Auth0 management-API token deprecation roadmap and replacement workload-identity-federation pattern",
         "Ping Identity DaVinci flow-execution security model under post-2024 Thoma Bravo ownership",
         "OneLogin (One Identity) post-acquisition platform evolution",
-        "CISA AA24 series — Okta, Entra ID, and IdP-tenant compromise advisories (forward-watched for AA25/AA26 successors)",
+        "New CISA advisories on identity-provider and cloud-tenant compromise",
         "SAML token-forgery (T1606.002) detection-strategy publication in MITRE ATT&CK v20 (October 2026 cycle)",
         "DORA Art.19 implementing-act guidance for IdP-class incidents — forward-watched for ESAs publication",
         "NIS2 implementing-act revision enumerating federated-identity control-plane indicators",

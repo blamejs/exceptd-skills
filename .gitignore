@@ -22,6 +22,8 @@
 !tests/.atlas-divergence-baseline.json
 # Track the D3FEND divergence baseline so CI can compare against it.
 !tests/.d3fend-divergence-baseline.json
+# Track the reviewed list of cited advisories and CVEs so CI can compare against it.
+!tests/.incident-citations.json
 
 # Node
 node_modules/

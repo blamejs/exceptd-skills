@@ -6,7 +6,7 @@
  * Coverage for lib/source-osv.js — the OSV.dev upstream source registered
  * in v0.12.10. Exercises the fixture-mode path against
  * tests/fixtures/osv-mal-2026-3083.json (synthesized from the catalog
- * entry for the elementary-data PyPI worm).
+ * entry for the elementary-data PyPI credential stealer).
  *
  * Identifier namespaces verified by these tests: MAL-, RUSTSEC-, SNYK-,
  * USN-, UVI-, GO-, MGASA-, PYSEC- (via isOsvId + OSV_ID_PREFIXES).

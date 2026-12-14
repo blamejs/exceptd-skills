@@ -287,7 +287,7 @@ function aiApiScan() {
       count: apiCount,
       severity: 'medium',
       skill_hint: 'ai-c2-detection',
-      action_required: `${apiCount} AI API(s) detected. Run ai-c2-detection skill to assess SesameOp/PROMPTFLUX exposure.`
+      action_required: `${apiCount} AI API(s) detected. Run ai-c2-detection skill to assess exposure to AI-API C2 (SesameOp).`
     });
   }
 

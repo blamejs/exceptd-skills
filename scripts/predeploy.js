@@ -244,6 +244,15 @@ const GATES = [
     args: [path.join(ROOT, "scripts", "check-skill-catalog-facts.js")],
     ciJobName: "Data integrity (catalog + manifest snapshot)",
   },
+  {
+    // A CISA advisory id in the shipped text, and a CVE id in a playbook, a
+    // skill or a hand-written data file that the catalog does not hold, must be
+    // in tests/.incident-citations.json, the list of ids whose page was read.
+    name: "Incident citations (CISA advisories and CVEs vs. the reviewed list)",
+    command: process.execPath,
+    args: [path.join(ROOT, "scripts", "check-incident-citations.js")],
+    ciJobName: "Data integrity (catalog + manifest snapshot)",
+  },
 ];
 
 function runGate(gate) {
