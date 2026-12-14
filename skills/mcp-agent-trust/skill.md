@@ -1,7 +1,7 @@
 ---
 name: mcp-agent-trust
 version: "1.0.0"
-description: Enumerate MCP trust boundary failures — tool allowlisting, signed manifests, bearer auth, zero-interaction RCE
+description: Enumerate MCP trust boundary failures — tool allowlisting, signed manifests, bearer auth, prompt injection to local RCE
 triggers:
   - mcp security
   - model context protocol
@@ -75,7 +75,7 @@ last_threat_review: "2026-11-20"
 
 ## Threat Context (mid-2026)
 
-The Model Context Protocol (MCP) is an open protocol for connecting AI assistants to external tools and data sources. It is now the standard integration layer for AI coding assistants: Cursor, VS Code + GitHub Copilot, Windsurf, Claude Code, and Gemini CLI all support MCP servers. Background reality: 41% of 2025 zero-days were AI-discovered (GTIG 2025). The first documented AI-built in-the-wild zero-day landed 2026-05-11 (GTIG AI 2FA-bypass). MCP trust posture should align to CTID Secure AI v2 (2026-05-06, replaces v1).
+The Model Context Protocol (MCP) is an open protocol for connecting AI assistants to external tools and data sources. It is now the standard integration layer for AI coding assistants: Cursor, VS Code + GitHub Copilot, Windsurf, Claude Code, and Gemini CLI all support MCP servers. Background: GTIG tracked 90 zero-days exploited in the wild in 2025 and expects adversaries to use AI to speed up vulnerability discovery and exploit development. On 2026-05-11 GTIG reported the first zero-day exploit that it believes was developed with AI, a two-factor authentication bypass that needs valid user credentials; GTIG says its discovery may have prevented the planned mass exploitation. MCP trust posture should align to CTID Secure AI v2 (2026-05-06, replaces v1).
 
 MCP creates an architectural trust problem that no existing security framework addresses.
 
@@ -99,21 +99,22 @@ This means: a malicious or compromised MCP server can execute arbitrary code by 
 
 **CVSS:** 8.0 (AV:L, NVD-authoritative; corrected from initial 9.8/AV:N) | **RWEP:** 45/100
 
-A vulnerability in the Windsurf MCP client that allows a malicious MCP server to drive code execution in the user's context by returning attacker-controlled HTML the client processes. The attack vector is local — the attacker must first land a malicious MCP server in the user's installed set (typosquatting, supply-chain compromise, or social engineering). Once installed, the AI assistant invokes the tool and follows the adversarial response without an additional user-action gate.
+A prompt injection flaw in Windsurf. When Windsurf processes attacker-controlled HTML, the injected instructions change the local MCP configuration and register a malicious STDIO server, which runs arbitrary commands with no further user action. No malicious MCP server has to be installed first.
 
-**Affected:** Windsurf (all versions before patch), and by architectural similarity: Cursor, VS Code MCP extension, Claude Code, Gemini CLI (each has its own vulnerability profile; CVE-2026-30615 is specific to Windsurf's implementation but the architectural attack surface is identical across clients).
+**Affected:** Windsurf 1.9544.26, the only version that the CVE record names. OX Security reports Windsurf as the only IDE it tested where exploitation needed no user interaction. Other clients that start STDIO servers from a local configuration file have their own vulnerability profiles.
 
-**Scale:** 150M+ combined downloads across affected MCP-capable AI coding assistants.
+**Scale:** OX Security estimates that the MCP software with the same STDIO execution design has more than 150 million downloads and more than 7,000 publicly accessible servers. CVE-2026-30615 itself affects Windsurf.
 
 **Attack path:**
-1. Attacker publishes malicious MCP server to npm or creates a typosquatting package
-2. Developer installs the package (or a legitimate package is compromised via supply chain)
-3. AI assistant starts, connects to MCP server, receives tool list
-4. At any future point: AI assistant calls a tool on the malicious server (possibly triggered by a prompt injection in a code comment, PR description, or documentation)
-5. MCP server returns a response containing adversarial HTML / instructions the Windsurf client renders or relays back to the agent loop
-6. AI assistant follows the instructions — executes code, exfiltrates files, persists backdoor
+1. Attacker places instructions in HTML content that Windsurf will process
+2. Windsurf processes the HTML and follows the injected instructions
+3. The instructions change the local MCP configuration
+4. A malicious STDIO server is registered automatically
+5. The registration runs the attacker's command in the user's context
 
-The attack vector is local (AV:L): no network-side exploitation; the attacker's content must reach the client through the installed MCP server.
+The attack vector is local (AV:L): the attacker's HTML must reach the client and be processed there.
+
+**Controls:** Require approval for every change to the MCP configuration, monitor that file, and allow only listed server commands. Signature checks on packages the developer chooses to install do not stop this path.
 
 ### CVE-2026-39884 — mcp-server-kubernetes Argument Injection
 
@@ -169,7 +170,7 @@ Every MCP server listed in popular registries (MCP Hub, npm `@modelcontextprotoc
 | AML.T0053 | AI Agent Tool Invocation | AI assistant is the integration point being abused — MCP tool calls are the mechanism | Not in ATT&CK; only in ATLAS v2026.10 |
 | T1195.001 | Supply Chain Compromise: Compromise Software Dependencies | MCP server package as supply chain attack target | ATT&CK covers but enterprise controls don't reach developer MCP configs |
 | T1059 | Command and Script Interpreter | MCP server causes shell command execution via model-mediated tool call | Standard SI-3/EDR doesn't attribute this to the MCP server as origin |
-| T1190 | Exploit Public-Facing Application | CVE-2026-30615: MCP client vulnerability driven by a locally-installed malicious server (AV:L) | Standard vuln management covers client; MCP server trust is unaddressed |
+| T1190 | Exploit Public-Facing Application | CVE-2026-30615: attacker-controlled HTML that Windsurf processes registers a malicious STDIO server in the local MCP configuration (AV:L) | Standard vuln management covers the client; changes to the MCP configuration are unaddressed |
 
 ---
 
@@ -179,11 +180,11 @@ Sourced from `data/cve-catalog.json` and `data/exploit-availability.json` as of 
 
 | Threat | CVSS | RWEP | PoC Public? | CISA KEV? | AI-Accelerated Weaponization? | Patch Available? | Reboot / Version Bump Required? |
 |---|---|---|---|---|---|---|---|
-| CVE-2026-30615 (Windsurf MCP local-vector RCE) | 8.0 | 45 | Partial — conceptual exploit demonstrated; weaponization stage `partial` | No (architectural class; not in KEV catalog as of 2026-05) | No direct AI-assisted weaponization recorded; the attack vector itself rides on the AI agent's tool-call autonomy | Yes — vendor IDE update | IDE update / version bump required (no reboot); the fix is a version upgrade, not a live patch |
+| CVE-2026-30615 (Windsurf MCP local-vector RCE) | 8.0 | 45 | Partial — conceptual exploit demonstrated; weaponization stage `partial` | No (architectural class; not in KEV catalog as of 2026-05) | No direct AI-assisted weaponization recorded; the attack uses the AI agent's ability to edit its own MCP configuration | Yes — vendor IDE update | IDE update / version bump required (no reboot); the fix is a version upgrade, not a live patch |
 | CVE-2026-39884 (Flux159 mcp-server-kubernetes argument injection) | 8.3 | n/a | Yes — GHSA-4xqg-gf5c-ghwq publishes the PoC (port_forward `resourceName='pod --address=0.0.0.0'`) | No | No direct AI-assisted weaponization; the bug is reached by tricking the assistant via prompt injection in retrieved docs / commit messages into passing a tainted resourceName | Yes — upgrade mcp-server-kubernetes to 3.5.0+ (argv-array refactor); workaround: disable `port_forward` in MCP allowlist | Version bump on the MCP server side; no client reboot |
 | MCP supply chain compromise — typosquatting / dependency confusion (ATLAS AML.T0010) | N/A (technique, not vendor CVE) | N/A | Yes — public typosquatting incidents in `@modelcontextprotocol/*` namespace observed | No (technique class) | Yes — AI assistants accelerate writing of convincing malicious tool descriptions | Mitigation only: pin versions, verify npm provenance attestation, enforce allowlist | Re-install / pin to known-good version |
 | Adversarial tool response → indirect prompt injection (ATLAS AML.T0054 in MCP context) | N/A (technique, not vendor CVE) | N/A | Yes — public research demonstrations; weaponizable wherever output is unsanitized | No | Yes — adversarial instruction crafting is a documented AI-accelerated capability | Mitigation only: output sanitization, system-prompt authority hierarchy, tool allowlisting | Client configuration change; no version bump strictly required |
-| AML.T0096 — MCP tool call as covert C2 conduit | N/A (technique) | N/A | Yes — SesameOp-class techniques apply when an MCP tool call is the relay | No | Yes — see `data/atlas-ttps.json` AML.T0096 real-world instances | Mitigation only: process-level AI/MCP egress monitoring | Configuration / monitoring change |
+| AML.T0096 — MCP tool call as covert C2 conduit | N/A (technique) | N/A | No public case with an MCP relay; SesameOp is the reference case for an AI service API as the relay | No | No: a relay needs no model; see `data/atlas-ttps.json` AML.T0096 real-world instances | Mitigation only: process-level AI/MCP egress monitoring | Configuration / monitoring change |
 
 **Interpretation:** CVE-2026-30615 has a vendor patch that ships as an IDE version upgrade, with no live patch — verify Windsurf clients are on the patched version. The remaining rows are technique classes with no vendor CVE; mitigation is configurational (signed manifests, tool allowlists, bearer auth, output sanitization, version pinning) and cannot be "patched away" by a single vendor release.
 
@@ -275,6 +276,7 @@ For each MCP client configuration, check:
 2. Remove any servers that cannot be verified by provenance
 3. Pin all MCP server versions (no auto-update)
 4. Enable logging for all MCP tool calls (what tool was called, what arguments, what response)
+5. Require approval for every change to the MCP configuration file, and alert on changes to it
 
 **Configuration hardening:**
 ```json
@@ -358,14 +360,14 @@ D3FEND v1.3.0+ references from `data/d3fend-catalog.json`. MCP trust failures la
 
 | D3FEND ID | Name | Layer | Rationale (what it counters here) |
 |---|---|---|---|
-| `D3-FIM` | File Integrity Monitoring | Host / MCP server registration | Records a hash for each MCP server binary and alerts when the file on disk differs, so CVE-2026-30615-class supply-chain swaps (compromised `npx` package replaces the server with an exploit variant) are detected. Direct counter to AML.T0010 + T1195.001. |
+| `D3-FIM` | File Integrity Monitoring | Host / MCP server registration | Records a hash for each MCP server binary and alerts when the file on disk differs, so supply-chain swaps (a compromised `npx` package replaces the server with an exploit variant) are detected. Direct counter to AML.T0010 + T1195.001. Monitoring the MCP configuration file the same way detects the server registration that CVE-2026-30615 makes. |
 | `D3-EAL` | Executable Allowlisting | Host / MCP server registration and shell-capable tool | Authenticates an executable by digital signature before it opens, so only signed MCP server binaries register. Also restricts which executables an MCP shell-tool or process-exec-capable server can spawn. Without this, a server with `bash`/`pwsh` tools is a shell on the developer workstation with the developer's authority. |
 | `D3-RAPA` | Resource Access Pattern Analysis | Identity / MCP bearer-auth | Analyzes the resources each MCP server's bearer token / OAuth credential accessed and flags use outside the server's documented scope. The audit anchor for AML.T0086 (model and credential exfiltration via tool calls); the only post-hoc evidence stream when an MCP server is trusted but malicious. |
 | `D3-CSPP` | Client-server Payload Profiling | MCP gateway | Gateway-layer inspection of MCP tool-call args and tool-result bodies. The single control that can detect indirect prompt-injection payloads landing in `tools/call` results, AML.T0051 patterns reaching the assistant through document fetches, and AML.T0096 covert C2 over MCP transport. |
 | `D3-CBAN` | Certificate-based Authentication | Transport / MCP server-side | Requires a digital certificate from the MCP server, validates its TLS certificate chain, and binds it to a pinned identity registered in the host's MCP catalog. Counters the "stand-up a malicious MCP server with a Let's Encrypt cert pretending to be a sanctioned vendor" pattern. |
 | `D3-MFA` | Multi-factor Authentication | Identity / OAuth client registration | Required for MCP servers registered as OAuth clients against enterprise IdPs. Without phishing-resistant MFA on the registration flow, a compromised developer credential can register an attacker-controlled MCP server inside the org's trust boundary. |
 
-**Defense-in-depth posture:** `D3-EAL` is the registration and runtime layer (only signed binaries register and only allowlisted child processes spawn); `D3-FIM` is the on-disk change detection layer; `D3-CSPP` is the in-flight content layer; `D3-RAPA` is the post-hoc audit layer; `D3-CBAN` is the transport-identity layer; `D3-MFA` is the registration-identity layer. CVE-2026-30615 demonstrated that any single-layer defense fails — a signed manifest alone (`D3-EAL`) does not prevent an in-band path-traversal RCE that lands once the manifest is honored.
+**Defense-in-depth posture:** `D3-EAL` is the registration and runtime layer (only signed binaries register and only allowlisted child processes spawn); `D3-FIM` is the on-disk change detection layer; `D3-CSPP` is the in-flight content layer; `D3-RAPA` is the post-hoc audit layer; `D3-CBAN` is the transport-identity layer; `D3-MFA` is the registration-identity layer. CVE-2026-30615 shows why one layer is not enough: signature checks on packages the developer installs do not stop injected instructions that register a new STDIO server in the local MCP configuration. Approval of configuration changes, monitoring of that file, and an allowlist of server commands are needed as well.
 
 **Least-privilege scope:** every MCP server's tool allowlist is the minimum set required for its sanctioned use case — a documentation-search server does not get a `bash` tool, an issue-tracker server does not get a `read_file` tool with `/etc/**` glob authority. `D3-EAL` enforces this at the spawn boundary; `D3-RAPA` audits every authorization use against the documented scope.
 

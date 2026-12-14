@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.22.3 — 2026-12-14
+
+Security fix for Windows: exceptd no longer runs a program from the directory it is started in. `exceptd run`, `discover` and the collectors start `git`, `where`, `openssl` and similar tools by name, and Windows looks in the current directory before `PATH`. A scanned repository that contained a file such as `git.exe` could therefore run its own code with your permissions. Every earlier version is affected on Windows; Linux and macOS are not. Upgrade before you scan a repository you do not trust. If you cannot upgrade, set the environment variable `NoDefaultCurrentDirectoryInExePath=1`. exceptd now starts these programs by their full path from `PATH`, and it skips relative entries of `PATH`.
+
+One step remains if you use `cmd.exe`. npm creates the launcher `exceptd.cmd`, which starts `node` by name when Node.js is not in the same directory, so `cmd.exe` can still take a `node.exe` from the repository. exceptd cannot change that file. Run `setx NoDefaultCurrentDirectoryInExePath 1` once and open a new window. PowerShell is not affected. `SECURITY.md` describes both cases.
+
+134 statements about real incidents, advisories and regulations are corrected against their primary sources, in the playbooks, skills, catalogs and documents. If you copied text about one of these incidents into a report or a policy, check it against the new text:
+
+- Snowflake, 2024 (UNC5537): the attackers used customer credentials that infostealer malware had collected, on accounts without MFA. The earlier text named stolen Okta sessions, leaked CI tokens and a CISA advisory, AA24-174A, that does not exist.
+- The statement that 41% of the zero-days of 2025 were found by AI had no source and is removed.
+- The Windsurf MCP flaw is a prompt injection that changes the local MCP configuration. It is not a zero-interaction flaw, and the figure of 150 million downloads describes MCP software in general and not Windsurf.
+- The descriptions of Okta 2023, Midnight Blizzard, Salt Typhoon, Volt Typhoon, the Unitronics attacks, Change Healthcare, XZ Utils, Shai-Hulud, SesameOp, PROMPTFLUX and PROMPTSTEAL give the entry method, dates and scale that the vendor or agency reported.
+- The EU cyber sanctions regulation is (EU) 2019/796. The FCC deadline for CPNI breach reports is 7 business days. The current TSA pipeline directive is SD Pipeline-2021-02G, and CISA BOD 26-04 has replaced BOD 22-01.
+
+Some indicators counted a KEV listing or an exploitation that no record supports, so their part of the RWEP score changes. In `supply-chain-recovery`, a long-lived token in the log of a compromised CI run adds 20 instead of 25. In `llm-tool-use-exfil`, `auto-approve-on-high-impact-tool`, `instruction-coercion-in-tool-response` and `agent-egress-to-non-allowlisted-destination` count a public proof of concept instead of suspected exploitation, and each adds 15 instead of 12.5. A run with only one of them scores 60 instead of 57.5. In `webhook-callback-abuse`, a long-lived callback token in a CI log adds 25 instead of 45. The total of a run with only this indicator stays at 100. If a VEX filter excludes CVE-2024-1709, the total is 25 instead of 45. If you gate on an RWEP threshold, check these three playbooks.
+
+The framework gap `CISA-Snowflake-AA24-IdP-Cloud` is now `CISA-Snowflake-2024-Stolen-Credentials`. The skill trigger `snowflake aa24` is now `snowflake unc5537`, and `4-business-day notification` is now `7-business-day notification`. Update any rule or prompt that uses the old names.
+
+The `supply-chain-recovery` playbook also collects and checks `~/.claude.json`, `~/.claude/mcp.json` and `~/.kiro/settings/mcp.json`, which the Shai-Hulud malware reads. Its `credential-store-touched-during-window` indicator now counts from each time the malicious code ran, so it also covers `preinstall` and `prepare` scripts, Python build scripts, `.pth` files that run when Python starts, and code that runs on import. A host counts as clean only when complete logs show that the malicious code did not run. A host where it ran is compromised, also when no credential access or outbound traffic is found. `pip install --no-deps` does not stop a build script, and the playbook no longer says that it does. Do not run `pip freeze` in a suspect environment, as the earlier steps said: starting Python there can run the malicious code. If you cleared a host with the earlier steps, check it again.
+
+The `outbound-exfil-during-window` indicator of the same playbook has a third false-positive check, number 2: confirm that the malicious code made the connection. Add it to `outbound-exfil-during-window__fp_checks` in evidence files that report this indicator as a hit.
+
+In `idp-incident`, the indicator `mfa-factor-swap-without-password-reset` now also covers a swap that comes with a password reset. Only a help-desk ticket with an identity-verification record clears it.
+
+The compliance test of the `ai-c2-detection` skill now also asks which process made each connection to an AI provider. SDK logs do not record a relay that calls the API itself. The `ai-api` playbook also collects connections to Hugging Face, which the PROMPTSTEAL malware uses.
+
+The malicious Nx Console 18.95.0 was live on 2026-05-18. The remediation step and one indicator of CVE-2026-48027 said 2026-05-19.
+
+A release now fails when the shipped text cites a CISA advisory that is not in a reviewed list, or when a playbook, a skill or a document cites a CVE that is neither in the catalog nor in that list.
+
 ## 0.22.2 — 2026-12-14
 
 `exceptd mcp` starts a Model Context Protocol server on standard input and output, so an assistant that supports MCP can use the playbooks, catalogs and skills as tools. To add it to Claude Code, run `claude mcp add exceptd -- exceptd mcp`. The README section "Connect over MCP" has the configuration for other clients and for Windows.

@@ -5,6 +5,7 @@
 const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
+const { spawnProgram, execProgram } = require("../lib/program-lookup.js");
 
 // Resolved at runtime so `npx` from a temp dir and a local `node bin/exceptd.js` agree.
 const PKG_ROOT = path.resolve(__dirname, "..");
@@ -162,8 +163,7 @@ const REMOVED_VERBS = {
  */
 function checkWindowsAcl(targetPath) {
   if (process.platform !== 'win32') return { ok: true, extraPrincipals: [] };
-  const childProc = require('child_process');
-  const user = (process.env.USERNAME || '').toLowerCase();
+  const user =(process.env.USERNAME || '').toLowerCase();
   // Present on every Windows ACL, so not "broader than user-only".
   const ALLOWED_PRINCIPAL_SUFFIXES = [
     `\\${user}`,
@@ -173,7 +173,7 @@ function checkWindowsAcl(targetPath) {
   ];
   let stdout;
   try {
-    stdout = childProc.execFileSync('icacls', [targetPath], {
+    stdout = execProgram('icacls', [targetPath], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
       timeout: 5000,
@@ -504,7 +504,6 @@ function main() {
     // stderr, so `cd "$(exceptd path)"` keeps working.
     const wantCopy = rest.includes("copy") || rest.includes("--copy");
     if (wantCopy) {
-      const { spawnSync } = require("child_process");
       const platform = process.platform;
       const candidates = platform === "win32" ? [["clip"]]
         : platform === "darwin" ? [["pbcopy"]]
@@ -513,7 +512,7 @@ function main() {
       let tried = [];
       for (const [bin, ...argv] of candidates) {
         tried.push(bin);
-        const res = spawnSync(bin, argv, { input: PKG_ROOT, encoding: "utf8" });
+        const res = spawnProgram(bin, argv, { input: PKG_ROOT, encoding: "utf8" });
         if (res.status === 0 && !res.error) { copied = true; break; }
       }
       if (copied) {
@@ -3744,13 +3743,12 @@ function resolveAttestationRoot(runOpts) {
  * per-context directory, so a multi-repo operator's sessions stay separate.
  */
 function deriveRunTag() {
-  const { spawnSync } = require("child_process");
   try {
-    const remote = spawnSync("git", ["config", "--get", "remote.origin.url"], { encoding: "utf8" });
+    const remote = spawnProgram("git",["config", "--get", "remote.origin.url"], { encoding: "utf8" });
     if (remote.status === 0 && remote.stdout.trim()) {
       const url = remote.stdout.trim();
       const repoName = (url.match(/[\/:]([^/]+?)(?:\.git)?$/) || [, "unknown"])[1];
-      const branch = spawnSync("git", ["rev-parse", "--abbrev-ref", "HEAD"], { encoding: "utf8" });
+      const branch = spawnProgram("git",["rev-parse", "--abbrev-ref", "HEAD"], { encoding: "utf8" });
       const branchName = branch.status === 0 ? branch.stdout.trim() : "head";
       return `${repoName}@${branchName}`.replace(/[^A-Za-z0-9._@-]/g, "_");
     }
@@ -6180,7 +6178,6 @@ function cmdDoctor(runner, args, runOpts, pretty) {
     let fixesApplied = 0;
     let fixesFailed = 0;
     if (args.fix && errorFindings.length > 0) {
-      const childProc = require('child_process');
       for (const f of errorFindings) {
         if (f.fix_chmod && f.fix_abs_path) {
           try {
@@ -6196,7 +6193,7 @@ function cmdDoctor(runner, args, runOpts, pretty) {
         }
         if (f.fix_command) {
           try {
-            childProc.execFileSync(f.fix_command[0], f.fix_command.slice(1), {
+            execProgram(f.fix_command[0],f.fix_command.slice(1), {
               stdio: ['ignore', 'ignore', 'pipe'],
               timeout: 5000,
             });

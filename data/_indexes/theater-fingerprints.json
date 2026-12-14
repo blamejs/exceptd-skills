@@ -249,7 +249,7 @@
       ],
       "evidence": {
         "cve": "CVE-2026-30615",
-        "rationale": "Windsurf MCP zero-interaction RCE — vendor management program had no coverage of MCP servers as third-party code"
+        "rationale": "Attacker-controlled HTML makes Windsurf register a malicious MCP STDIO server, which runs commands; a vendor management program has no coverage of MCP servers as third-party code"
       },
       "ttps": [
         "AML.T0010"
@@ -263,7 +263,7 @@
       "primary_attack_class": "phishing simulation tests resistance to template-era phish, not AI-generated content",
       "claim": "\"We conduct regular security awareness training and phishing simulations. Our click-rate on simulated phishes is < 5%.\"",
       "audit_evidence": "Training completion records, phishing simulation results showing < 5% click rate, awareness program documentation.",
-      "reality": "82.6% of phishing emails now contain AI-generated content indistinguishable from legitimate emails by grammar/style checks. Traditional phishing simulation content is crafted by humans using templates. A < 5% click rate on human-generated phishing simulations says nothing about resistance to AI-generated highly personalized spear-phishing.",
+      "reality": "KnowBe4 found some use of AI in 82.6% of the phishing emails it analyzed between September 2024 and February 2025. Grammar and style errors are not a reliable sign of phishing. Traditional phishing simulation content is crafted by humans using templates. A < 5% click rate on human-generated phishing simulations says nothing about resistance to AI-generated highly personalized spear-phishing.",
       "why_its_theater": "The training and simulation program is real. The click-rate metric is real. But the threat has shifted to AI-generated content that looks nothing like what the simulations train against. The 5% click rate is measured against last generation's phishing, not current generation.",
       "fast_test": "Were any simulation emails AI-generated (not template-based) in the last 3 sims? Is MFA phishing-resistant (hardware keys / passkeys)? Either 'no' = THEATER FLAG.",
       "controls": [
@@ -284,7 +284,7 @@
         }
       ],
       "evidence": {
-        "campaign": "AI-generated phishing baseline (82.6% of phish contain AI-generated content)",
+        "campaign": "AI-assisted phishing (KnowBe4 found some use of AI in 82.6% of the phishing emails it analyzed between September 2024 and February 2025)",
         "rationale": "Grammar/style heuristics are no longer reliable detectors; <5% click rate on template phish is non-informative"
       },
       "ttps": [

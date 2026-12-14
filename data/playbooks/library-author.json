@@ -348,7 +348,7 @@
         }
       ],
       "framework_context": {
-        "gap_summary": "Library / framework / SDK publishers occupy the upstream side of the supply chain — every weakness in their release pipeline becomes a weakness in every downstream consumer. Current frameworks (NIST 800-53 SR-3/4/5, NIST 800-218 SSDF, ISO 27001:2022 A.8.30/A.5.20, SOC 2 CC9.x, NIS2 Art.21(2)(d), DORA Art.28) treat the publisher as a 'supplier' rather than as a control surface. NIST SSDF (PS.3.2) mandates SBOM generation but says nothing about signing, distribution, transitive completeness, or VEX issuance — exactly the gaps EU CRA Art.13/14 closes from 2027. The structural lag therefore has two layers: (1) operational tooling (Sigstore, in-toto, SLSA, CycloneDX VEX, npm/PyPI/crates Trusted Publisher OIDC) shipped in 2023-2025 and is broadly available; (2) compliance frameworks are 18+ months behind binding it, with CRA implementing acts arriving 2026-2027. The XZ Utils backdoor (CVE-2024-3094, 2024) is the canonical demonstration that maintainer-position long-game compromise — possible because the publisher's release signing was a personal key on a personal machine — bypasses every framework control that doesn't require OIDC publish, transparency-log attestation, and reproducible builds. Publishers of AI tools (skills, MCP servers, plugin packages) add an additional layer: skill / plugin signatures must be verified at install time, not just at publish time, and the verification step must gate the install — CVE-2026-30615 (Windsurf MCP zero-interaction RCE) is the canonical demonstration of what happens when that gate is missing.",
+        "gap_summary": "Library / framework / SDK publishers occupy the upstream side of the supply chain — every weakness in their release pipeline becomes a weakness in every downstream consumer. Current frameworks (NIST 800-53 SR-3/4/5, NIST 800-218 SSDF, ISO 27001:2022 A.8.30/A.5.20, SOC 2 CC9.x, NIS2 Art.21(2)(d), DORA Art.28) treat the publisher as a 'supplier' rather than as a control surface. NIST SSDF (PS.3.2) mandates SBOM generation but says nothing about signing, distribution, transitive completeness, or VEX issuance — exactly the gaps EU CRA Art.13/14 closes from 2027. The structural lag therefore has two layers: (1) operational tooling (Sigstore, in-toto, SLSA, CycloneDX VEX, npm/PyPI/crates Trusted Publisher OIDC) shipped in 2023-2025 and is broadly available; (2) compliance frameworks are 18+ months behind binding it, with CRA implementing acts arriving 2026-2027. The XZ Utils backdoor (CVE-2024-3094, 2024) is the canonical demonstration of maintainer-position long-game compromise: a contributor earned co-maintainer and release rights over about two years and signed the backdoored tarballs with his own key. It bypasses every framework control that does not require a tarball to be reproducible from the repository. Publishers of AI tools (skills, MCP servers, plugin packages) add an additional layer: skill / plugin signatures must be verified at install time, not just at publish time, and the verification step must gate the install. CVE-2026-30615 (Windsurf prompt injection to local RCE) shows a path that signature checks on chosen packages do not stop: injected instructions change the local MCP configuration and register a malicious STDIO server, so the client must also require approval for every change to that configuration.",
         "lag_score": 540,
         "per_framework_gaps": [
           {
@@ -471,7 +471,7 @@
       ]
     },
     "direct": {
-      "threat_context": "Publisher-side supply-chain landscape Q1-Q2 2026: (1) XZ Utils backdoor (CVE-2024-3094, 2024) remains the load-bearing reference for maintainer-position long-game compromise — a trusted maintainer's release signing key on a personal laptop, no OIDC publish, no Rekor entry, no reproducible build = three-year infiltration. (2) PyPI typosquat + dependency-confusion campaigns continue to exploit publishers that lack namespace protection on internal package names (T1195.002). (3) GitHub Actions cache-poisoning (CVE family Q4-2025) demonstrates that workflow-mutable-by-PR runners can poison release pipelines unless `permissions: contents: read` is set at the workflow root and elevated only on protected events. (4) CVE-2026-30615 (Windsurf MCP zero-interaction RCE, 150M+ download blast radius) demonstrates the AI-tool publisher class: plugin / skill / extension publishers without enforced signature verification at install time hand attackers a developer-endpoint RCE. (5) The OpenSSF Scorecard initiative and Sigstore Trusted Publisher rollout (npm 2024-04, PyPI 2024-04, crates.io 2025-08) have made OIDC publish the new floor — publishers still on long-lived NPM_TOKEN / PYPI_TOKEN secrets are outside the moving baseline. (6) EU CRA Art.10/13/14 binding from 2027 forces publishers shipping products to the EU market into structural changes (5y support obligation, conformity assessment, 24h notification with CSAF advisory) that most are 12-18 months from being able to meet. Compliance trajectory: SSDF compliance today does NOT equal CRA-readiness; the gap is real and time-bound.",
+      "threat_context": "Publisher-side supply-chain landscape Q1-Q2 2026: (1) XZ Utils backdoor (CVE-2024-3094, 2024) remains the load-bearing reference for maintainer-position long-game compromise: a contributor who earned release rights over about two years shipped tarballs whose build script differed from the repository. (2) PyPI typosquat + dependency-confusion campaigns continue to exploit publishers that lack namespace protection on internal package names (T1195.002). (3) GitHub Actions cache-poisoning (CVE family Q4-2025) demonstrates that workflow-mutable-by-PR runners can poison release pipelines unless `permissions: contents: read` is set at the workflow root and elevated only on protected events. (4) CVE-2026-30615 (Windsurf prompt injection to local RCE, CVSS 8.0) demonstrates the AI-tool publisher class: a tool that lets injected content change its own MCP configuration without approval hands attackers a developer-endpoint RCE. (5) The OpenSSF Scorecard initiative and the Trusted Publishing rollout (PyPI 2023-04, RubyGems 2023-12, crates.io 2025-07, npm 2025-07) have made OIDC publish the new floor — publishers still on long-lived NPM_TOKEN / PYPI_TOKEN secrets are outside the moving baseline. (6) EU CRA Art.10/13/14 binding from 2027 forces publishers shipping products to the EU market into structural changes (5y support obligation, conformity assessment, 24h notification with CSAF advisory) that most are 12-18 months from being able to meet. Compliance trajectory: SSDF compliance today does NOT equal CRA-readiness; the gap is real and time-bound.",
       "rwep_threshold": {
         "escalate": 80,
         "monitor": 50,
@@ -868,7 +868,7 @@
           "id": "release-signed-with-personal-gpg-key",
           "type": "behavioral_signal",
           "value": "From the release-history artifact: tag signature verifies against a PGP key whose UID is a personal email (not an org / project address) AND that key (located via the signing-key-material artifact) is not registered in Sigstore Rekor / Web Key Directory",
-          "description": "Personal-laptop signing key (theater #3) — XZ-class compromise vector.",
+          "description": "Release signed with a personal key that no transparency log records (theater #3).",
           "confidence": "high",
           "deterministic": false
         },
@@ -1011,7 +1011,7 @@
           "signal_id": "release-signed-with-personal-gpg-key",
           "rwep_factor": "blast_radius",
           "weight": 15,
-          "notes": "XZ-Utils-class fingerprint — personal-laptop key compromise = three-year infiltration."
+          "notes": "A personal signing key ties the release to one person's machine and leaves no transparency-log record."
         },
         {
           "signal_id": "lockfile-missing-integrity",
@@ -1041,7 +1041,7 @@
           "signal_id": "skill-signing-but-verification-not-gated",
           "rwep_factor": "active_exploitation",
           "weight": 15,
-          "notes": "CVE-2026-30615 class — zero-interaction RCE via unverified plugin at install time."
+          "notes": "An unverified skill or plugin runs with the developer's privileges once it is installed."
         },
         {
           "signal_id": "no-security-md",
@@ -1082,7 +1082,7 @@
           {
             "condition": "developer tooling installed on developer endpoints (IDE plugin, MCP server, AI assistant, CLI installed via pipe-to-shell), OR build-system bootstrap (npm itself, pip itself, cargo itself), OR > 100M downloads, OR is a transitive dep for build-time-execution surfaces",
             "blast_radius_score": 5,
-            "description": "Developer-endpoint or build-bootstrap surface — CVE-2026-30615 / XZ Utils class. Zero-interaction RCE on developer endpoints; ecosystem-wide rebuild required."
+            "description": "Developer-endpoint or build-bootstrap surface. CVE-2026-30615 shows RCE on a developer endpoint, and XZ Utils shows a build-time backdoor. Ecosystem-wide rebuild required."
           }
         ]
       },
@@ -1255,7 +1255,7 @@
       "remediation_paths": [
         {
           "id": "adopt-registry-trusted-publisher-oidc",
-          "description": "Replace long-lived publisher tokens (NPM_TOKEN / PYPI_TOKEN / CARGO_TOKEN / RUBYGEMS_API_KEY) with registry Trusted Publisher OIDC. For npm: configure Trusted Publisher in package settings, set permissions.id-token: write + --provenance in workflow. For PyPI: configure Trusted Publisher, use pypa/gh-action-pypi-publish with no API token. For crates: enable trustpub. For RubyGems: enable Trusted Publisher (gem 2025-02+).",
+          "description": "Replace long-lived publisher tokens (NPM_TOKEN / PYPI_TOKEN / CARGO_TOKEN / RUBYGEMS_API_KEY) with registry Trusted Publisher OIDC. For npm: configure Trusted Publisher in package settings, set permissions.id-token: write + --provenance in workflow. For PyPI: configure Trusted Publisher, use pypa/gh-action-pypi-publish with no API token. For crates: enable trustpub. For RubyGems: enable Trusted Publisher (available since 2023-12).",
           "preconditions": [
             "registry_supports_trusted_publisher == true",
             "workflow_modifiable == true"
@@ -1611,7 +1611,7 @@
       "learning_loop": {
         "enabled": true,
         "lesson_template": {
-          "attack_vector": "Publisher-side supply-chain compromise via (a) long-lived publisher token leak → registry takeover, (b) tag-protection absent → any-branch v* push triggers publish, (c) personal-laptop GPG signing key compromise → XZ-class infiltration, (d) SLSA L3 claim without Rekor entry → unverifiable provenance, (e) skill/plugin signature verification not gated in install path → CVE-2026-30615 class zero-interaction RCE on developer endpoints, (f) VEX feed absent → downstream consumers cannot triage filed CVEs against their use, (g) no disclosure path → researchers disclose publicly or not at all.",
+          "attack_vector": "Publisher-side supply-chain compromise via (a) long-lived publisher token leak → registry takeover, (b) tag-protection absent → any-branch v* push triggers publish, (c) personal-laptop GPG signing key compromise → signed malicious release, (d) SLSA L3 claim without Rekor entry → unverifiable provenance, (e) skill/plugin signature verification not gated in install path → unverified plugin code runs on developer endpoints, (f) VEX feed absent → downstream consumers cannot triage filed CVEs against their use, (g) no disclosure path → researchers disclose publicly or not at all.",
           "control_gap": "Publisher-side controls in NIST 800-53 SR-3/4/5, NIST 800-218 SSDF, ISO 27001:2022 A.8.30/A.5.20, SOC 2 CC8.1/CC9.2, NIS2 Art.21(2)(d), DORA Art.28, UK CAF C1.b, AU Essential 8 E1, CMMC SI.L2-3.4.4 did not generate signal because they treat the publisher as an acquirer / supplier / change-managed internal rather than as the producer of artifacts thousands of consumers depend on. SBOM-generation, vulnerability-tracking, and procurement-event lenses do not bind OIDC publish, Sigstore Rekor entry, signed SBOM distribution, transitive completeness, VEX issuance, RFC 9116 disclosure path, tag protection, frozen-lockfile install, skill verification gate, or EU CRA Art.10 five-year support commitment.",
           "framework_gap": "NIST 800-53 SR-3/4/5, NIST 800-218 SSDF PS.3.2/PW.4/RV.2, ISO 27001:2022 A.8.30/A.5.20, SOC 2 CC8.1/CC9.2, PCI DSS 4.0 6.3, NIS2 Art.21(2)(d), DORA Art.28, UK CAF C1.b/B4.d, AU Essential 8 E1, CMMC SI.L2-3.4.4 all permit publisher posture that omits OIDC publish, Rekor attestation, signed SBOM distribution, VEX feed, and disclosure path. Framework lag = ~540 days behind operational tooling (Sigstore, SLSA v1.2, CycloneDX 1.6, CSAF 2.1, npm/PyPI/crates Trusted Publisher); ~18 months ahead of EU CRA Art.10/13/14 binding (2027).",
           "new_control_requirement": "Add publisher-side control class binding: (a) OIDC publish via registry Trusted Publisher with id-token write permission, (b) Sigstore Rekor transparency-log entry per release artifact, (c) cosign verification step gating the publish step in the SAME workflow run, (d) signed CycloneDX 1.6 or SPDX 3.0 SBOM with transitive completeness distributed in release assets, (e) CSAF 2.1 VEX feed with statement issued within 14d of every filed CVE, (f) RFC 9116 security.txt at primary product domain plus SECURITY.md plus GitHub private vulnerability reporting plus pre-deployed CSAF advisory template for EU CRA Art.14 24h notification, (g) tag protection on v* pattern with signed tags, (h) frozen-lockfile install in release pipeline with integrity-hashed lockfile gate in CI, (i) third-party action references SHA-pinned with Dependabot config, (j) for AI-tool / plugin / skill publishers: Ed25519 or cosign signature verification gated in consumer-side install path with public key + Rekor identity published in SECURITY.md, (k) documented five-year support commitment per product per EU CRA Art.10, (l) reproducible build with periodic third-party rebuild check."
@@ -1804,7 +1804,7 @@
     },
     {
       "id": "skill-or-plugin-signing-verification-gate",
-      "title": "For AI-tool / plugin / skill publishers: signature verification gated in consumer-side install path (CVE-2026-30615 class prevention)",
+      "title": "For AI-tool / plugin / skill publishers: signature verification gated in consumer-side install path",
       "applies_to": {
         "always": true
       },

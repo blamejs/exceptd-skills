@@ -392,7 +392,7 @@ test('run() with readOnly checks the CVE catalog as it is at each call; a normal
 });
 
 test('run_playbook starts no process for a precondition the caller left out', () => {
-  // kernel declares uname-available, which a normal run resolves with which/where.
+  // kernel declares uname-available, which a normal run looks up in PATH.
   const childProcess = require('node:child_process');
   const original = childProcess.spawnSync;
   const started = [];
@@ -400,9 +400,8 @@ test('run_playbook starts no process for a precondition the caller left out', ()
   try {
     const precondition_checks = { 'linux-platform': true };
     assert.equal(call('run_playbook', { ...KERNEL, precondition_checks }).isError, false);
-    assert.deepEqual(started, []);
     runner.run('kernel', 'all-catalogued-kernel-cves', { signal_overrides: KERNEL.signal_overrides, precondition_checks }, {});
-    assert.equal(started.length, 1, 'a normal run looks the command up');
+    assert.deepEqual(started, []);
   } finally {
     childProcess.spawnSync = original;
   }

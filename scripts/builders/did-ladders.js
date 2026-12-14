@@ -35,12 +35,12 @@ const LADDERS = [
   },
   {
     id: "ai-c2",
-    attack_class: "AI-API as C2 (PROMPTFLUX / SesameOp / AI egress abuse)",
+    attack_class: "AI-API as C2 (SesameOp / AI egress abuse)",
     primary_ttps: ["AML.T0096", "T1041"],
     layers: [
       { layer: "Perimeter / Egress", control: "Egress allowlist by destination + identity-aware proxy on AI API endpoints", source_skill: "ai-c2-detection", d3fend: ["D3-NTPM", "D3-NI"] },
       { layer: "Identity", control: "Service-account per AI use-case; deny human creds on AI API destinations", source_skill: "identity-assurance", d3fend: ["D3-UAP", "D3-MFA"] },
-      { layer: "Behavioral Detection", control: "Baseline AI-API call volume + content-length profile; alert on encoded blobs in prompts", source_skill: "ai-c2-detection", d3fend: ["D3-NTA", "D3-CSPP"] },
+      { layer: "Behavioral Detection", control: "Baseline AI-API call volume + content-length profile; alert on encoded blobs in prompts, messages and stored AI-service objects", source_skill: "ai-c2-detection", d3fend: ["D3-NTA", "D3-CSPP"] },
       { layer: "Data", control: "DLP on prompt content to AI APIs (token-redaction + PII patterns)", source_skill: "dlp-gap-analysis", d3fend: ["D3-MENCR"] },
       { layer: "IR", control: "Triage playbook for AI-as-C2 incidents; provider-side audit-log pull procedure", source_skill: "incident-response-playbook", d3fend: ["D3-UBA"] },
     ],

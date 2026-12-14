@@ -243,12 +243,13 @@
       "incident-response-playbook",
       "pqc-first",
       "sector-federal-government",
+      "sector-telecom",
       "supply-chain-integrity",
       "threat-modeling-methodology",
       "zeroday-gap-learn"
     ],
     "example_excerpts": {},
-    "skill_count": 13
+    "skill_count": 14
   },
   "ZA": {
     "skills": [

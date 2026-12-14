@@ -74,16 +74,16 @@ Assess Linux kernel local privilege escalation exposure. Covers Copy Fail (CVE-2
 ### AI-Specific Attack Surface
 
 **[ai-attack-surface](skills/ai-attack-surface/skill.md)**
-AI/ML attack surface assessment mapped to MITRE ATLAS v2026.10 with explicit gap flags. Covers prompt injection as enterprise RCE (CVE-2025-53773 CVSS 7.8, 85%+ bypass rate against SOTA defenses), MCP supply chain RCE (CVE-2026-30615, zero user interaction, 150M+ downloads), RAG exfiltration, model poisoning, AI-assisted exploit development (41% of 2025 zero-days), credential theft acceleration (160% increase).
+AI/ML attack surface assessment mapped to MITRE ATLAS v2026.10 with explicit gap flags. Covers prompt injection as enterprise RCE (CVE-2025-53773 CVSS 7.8, 85%+ bypass rate against SOTA defenses), RCE through prompt injection that registers a malicious MCP server (CVE-2026-30615, CVSS 8.0), RAG exfiltration, model poisoning, AI-assisted exploit development, credential theft.
 
 **[mcp-agent-trust](skills/mcp-agent-trust/skill.md)**
-Enumerate MCP (Model Context Protocol) trust boundary failures. Covers tool allowlisting gaps, unsigned server manifests, prompt injection via tool responses, supply chain compromise. CVE-2026-30615 (Windsurf, zero-interaction RCE). Generates: tool allowlist policy, server signing requirements, bearer auth config, output sanitization requirements.
+Enumerate MCP (Model Context Protocol) trust boundary failures. Covers tool allowlisting gaps, unsigned server manifests, prompt injection via tool responses, supply chain compromise. CVE-2026-30615 (Windsurf, prompt injection to local RCE). Generates: tool allowlist policy, server signing requirements, bearer auth config, output sanitization requirements.
 
 **[rag-pipeline-security](skills/rag-pipeline-security/skill.md)**
 RAG-specific threat model with no current framework coverage. Embedding manipulation for data exfiltration, vector store poisoning, chunking attacks, retrieval filter bypass, indirect prompt injection via retrieved documents. ATLAS-mapped. Generates: retrieval audit controls, anomaly detection requirements, output monitoring policy.
 
 **[ai-c2-detection](skills/ai-c2-detection/skill.md)**
-Detect adversary use of AI APIs as covert command-and-control (SesameOp case study, ATLAS AML.T0096). PROMPTFLUX/PROMPTSTEAL malware families that query LLMs during execution for real-time evasion. Outputs: behavioral baseline model, detection signatures, network monitoring rules, incident response playbook.
+Detect adversary use of AI APIs as covert command-and-control (SesameOp case study, ATLAS AML.T0096). Also covers malware that queries an LLM at run time: PROMPTFLUX, an experimental dropper that asks a model to rewrite its own source code, and PROMPTSTEAL, a data miner that asks a model for the Windows commands it runs. Outputs: behavioral baseline model, detection signatures, network monitoring rules, incident response playbook.
 
 ### Framework & Compliance
 
@@ -818,7 +818,7 @@ To resolve a single citation rather than refresh the whole catalog, `exceptd cve
 
 **Framework lag is measured in months.** MITRE ATLAS v2026.10 (October 2026) is the most current AI threat framework available. It still lags real exploitation by 3-6 months. NIST AI RMF lags by years. ISO 27001:2022 has no AI-specific controls. These skills explicitly flag every place where framework coverage ends and real attacker capability begins.
 
-**AI changed the exploit development timeline.** An AI system discovered Copy Fail in approximately one hour. 41% of 2025 zero-days involved AI-assisted reverse engineering on the attacker side. The time between vulnerability introduction and reliable exploitation is compressing faster than patch management processes can adapt. Risk scoring must reflect this.
+**AI changed the exploit development timeline.** An AI system discovered Copy Fail in approximately one hour. On 2026-05-11 Google Threat Intelligence Group reported the first zero-day exploit that it believes was developed with AI. The time between vulnerability introduction and reliable exploitation is compressing faster than patch management processes can adapt. Risk scoring must reflect this.
 
 **Every org has a compliance theater problem.** The question is not whether paper controls map to audit requirements. The question is whether those controls would actually detect or prevent an attack. These skills answer the second question.
 

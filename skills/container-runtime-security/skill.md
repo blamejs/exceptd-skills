@@ -333,7 +333,7 @@ Ask: *"What percentage of your production-workload namespaces enforce `pod-secur
 **Theater Test 3 — Image-signing verification at admission.**
 Ask: *"For your last 10 production container deploys, paste the Sigstore policy-controller ClusterImagePolicy that verified them, paste the cosign / Rekor verification record, and identify the OIDC identity that signed."*
 
-- If the answer is "we sign images in CI but don't verify on the cluster": the signature is decoration. CVE-2026-30615-class supply-chain compromise is not blocked by build-side signing alone. See `supply-chain-integrity` Compliance Theater Test 2 for the matched build-side test.
+- If the answer is "we sign images in CI but don't verify on the cluster": the signature is decoration. Build-side signing alone does not stop an unsigned or substituted image from running. See `supply-chain-integrity` Compliance Theater Test 2 for the matched build-side test.
 - If the answer is "we verify but accept any signed image": identity-pinning is missing; any compromised CI workflow that produces a Sigstore signature gets in.
 - Acceptable: ClusterImagePolicy pinned to specific OIDC identity + issuer; verification logs reviewable; admission denied for unsigned or wrongly-signed images.
 

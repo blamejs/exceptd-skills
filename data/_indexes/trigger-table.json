@@ -1076,7 +1076,7 @@
   "fcc cpni": [
     "sector-telecom"
   ],
-  "4-business-day notification": [
+  "7-business-day notification": [
     "sector-telecom"
   ],
   "gsma nesas": [
@@ -1553,7 +1553,7 @@
   "scattered spider aws": [
     "cloud-iam-incident"
   ],
-  "snowflake aa24": [
+  "snowflake unc5537": [
     "cloud-iam-incident"
   ],
   "aws sso compromise": [

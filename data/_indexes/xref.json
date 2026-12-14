@@ -890,7 +890,7 @@
     "FedRAMP-IL5-IAM-Federated": [
       "cloud-iam-incident"
     ],
-    "CISA-Snowflake-AA24-IdP-Cloud": [
+    "CISA-Snowflake-2024-Stolen-Credentials": [
       "cloud-iam-incident"
     ],
     "NIST-800-53-AC-2-Cross-Account": [
@@ -1087,6 +1087,7 @@
       "decompression-dos",
       "mcp-agent-trust",
       "ransomware-response",
+      "sector-telecom",
       "webapp-security"
     ],
     "T1190": [
@@ -1126,7 +1127,9 @@
       "ai-c2-detection"
     ],
     "T1133": [
-      "attack-surface-pentest"
+      "attack-surface-pentest",
+      "sector-energy",
+      "sector-telecom"
     ],
     "T1078": [
       "age-gates-child-safety",
@@ -1169,6 +1172,7 @@
       "incident-response-playbook"
     ],
     "T1195.002": [
+      "sector-federal-government",
       "self-update-integrity",
       "supply-chain-integrity"
     ],
@@ -1200,6 +1204,9 @@
       "incident-response-playbook",
       "ransomware-response",
       "sector-financial"
+    ],
+    "T1047": [
+      "sector-telecom"
     ],
     "T1098": [
       "sector-telecom"
@@ -1236,6 +1243,14 @@
     ],
     "T1552.005": [
       "cloud-iam-incident"
+    ],
+    "T1556.006": [
+      "cloud-iam-incident",
+      "idp-incident-response"
+    ],
+    "T1566.004": [
+      "cloud-iam-incident",
+      "idp-incident-response"
     ],
     "T1580": [
       "cloud-iam-incident"

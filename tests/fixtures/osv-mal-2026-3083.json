@@ -1,7 +1,7 @@
 [
   {
     "id": "MAL-2026-3083",
-    "summary": "Malicious code in elementary-data (PyPI) — Elementary-Data Worm via forged GitHub Actions release",
+    "summary": "Malicious code in elementary-data (PyPI) — Elementary-Data credential stealer via forged GitHub Actions release",
     "details": "elementary-data 0.23.3 was published from a malicious orphan commit produced via GitHub Actions script-injection in update_pylon_issue.yml. The release ships an `elementary.pth` file that auto-executes a base64-encoded harvester on every python invocation. Window: 2026-04-24 22:20Z through 2026-04-25 06:30Z.",
     "aliases": [],
     "modified": "2026-04-28T00:00:00Z",

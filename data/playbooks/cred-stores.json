@@ -618,7 +618,7 @@
           "signal_id": "npm-pat-present",
           "rwep_factor": "active_exploitation",
           "weight": 25,
-          "notes": "Publish-capable NPM PAT = supply-chain attack primitive (event-stream, ua-parser-js, chalk classes of incidents)."
+          "notes": "Publish-capable NPM PAT = supply-chain attack primitive (eslint-config-prettier 2025 and Shai-Hulud used stolen npm tokens to publish malicious versions)."
         },
         {
           "signal_id": "pypi-token-present",

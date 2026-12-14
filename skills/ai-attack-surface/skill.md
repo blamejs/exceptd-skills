@@ -84,15 +84,15 @@ This is not a chatbot trick. This is enterprise RCE via a developer tool used by
 
 The Model Context Protocol (MCP) introduced an architectural vulnerability affecting every major AI coding assistant: Cursor, VS Code + GitHub Copilot, Windsurf, Claude Code, Gemini CLI.
 
-**CVE-2026-30615** — Windsurf MCP. CVSS 8.0 (AV:L — local-vector RCE requiring attacker-controlled HTML the MCP client processes; RWEP 45). The vulnerability allows a malicious or compromised MCP server to drive code execution in the context of the AI assistant once a victim installs it. 150M+ combined downloads across MCP-capable assistants share the same architectural attack surface.
+**CVE-2026-30615** — Windsurf MCP. CVSS 8.0 (AV:L — local-vector RCE requiring attacker-controlled HTML the MCP client processes; RWEP 45). When Windsurf 1.9544.26 processes attacker-controlled HTML, the injected instructions change the local MCP configuration and register a malicious STDIO server, which runs arbitrary commands with no further user action. No malicious server has to be installed first. OX Security estimates that the MCP software with the same STDIO execution design has more than 150 million downloads and more than 7,000 publicly accessible servers. Require approval for every change to the MCP configuration, monitor that file, and allow only listed server commands.
 
-This is a supply chain attack surface. Every MCP server a user installs is a potential RCE vector. Trust boundaries that exist for npm packages do not exist for MCP servers because most MCP clients do not enforce signed manifests or tool allowlists.
+MCP servers are also a supply chain attack surface. Every MCP server a user installs is a potential RCE vector. Trust boundaries that exist for npm packages do not exist for MCP servers because most MCP clients do not enforce signed manifests or tool allowlists.
 
 **ATLAS ref:** AML.T0010 (Supply Chain Compromise)
 
 ### 3. AI-Assisted Exploit Development
 
-41% of 2025 zero-days were discovered by attackers using AI-assisted reverse engineering (GTIG 2025 annual). Copy Fail (CVE-2026-31431) was discovered by an AI system in approximately one hour. The first documented AI-built in-the-wild zero-day surfaced 2026-05-11 (GTIG AI 2FA-bypass case). Fragnesia (CVE-2026-46300, Linux LPE) was disclosed 2026-05-13 and was found by William Bowling of the V12 security team; only Help Net Security, a press report that cites no source, says an AI-agentic auditing tool helped. The Dirty Frag pair (CVE-2026-43284 / CVE-2026-43500) was disclosed 2026-05-08. Sysdig's write-up infers from the age of the defects that AI assistance was likely, but no primary source says how the bugs were found or credits an AI tool. Defensive posture is calibrated to CTID Secure AI v2 (released 2026-05-06) — Secure AI v1 is superseded.
+GTIG tracked 90 zero-days exploited in the wild in 2025 and expects adversaries to use AI to speed up reconnaissance, vulnerability discovery and exploit development. Copy Fail (CVE-2026-31431) was discovered by an AI system in approximately one hour. On 2026-05-11 GTIG reported the first zero-day exploit that it believes was developed with AI: a Python script that bypasses two-factor authentication on an open-source web administration tool and needs valid user credentials. A criminal actor planned to use it for mass exploitation, and GTIG says its discovery may have prevented that. Fragnesia (CVE-2026-46300, Linux LPE) was disclosed 2026-05-13 and was found by William Bowling of the V12 security team; only Help Net Security, a press report that cites no source, says an AI-agentic auditing tool helped. The Dirty Frag pair (CVE-2026-43284 / CVE-2026-43500) was disclosed 2026-05-08. Sysdig's write-up infers from the age of the defects that AI assistance was likely, but no primary source says how the bugs were found or credits an AI tool. Defensive posture is calibrated to CTID Secure AI v2 (released 2026-05-06) — Secure AI v1 is superseded.
 
 The implication: the time between a vulnerability's introduction into a codebase and its reliable exploitation has compressed from months or years to hours or days for AI-capable threat actors. Patch management SLAs designed for human-speed exploit development are structurally inadequate.
 
@@ -100,25 +100,27 @@ The implication: the time between a vulnerability's introduction into a codebase
 
 ### 4. AI Credential Phishing Acceleration
 
-Credential theft driven by AI increased 160% in 2025. 82.6% of phishing emails now contain AI-generated content undetectable by grammar/style checks. Traditional phishing detection heuristics (poor grammar, unusual phrasing, template patterns) are no longer reliable detectors.
+Check Point reported a 160% increase in compromised credentials in 2025 to date compared with 2024. The figure is not limited to AI-driven theft or to phishing. KnowBe4 found some use of AI in 82.6% of the phishing emails it analyzed between September 2024 and February 2025. Do not rely on traditional phishing heuristics (poor grammar, unusual phrasing, template patterns) to detect phishing.
 
 **ATLAS ref:** AML.T0016 (Obtain Capabilities), covering public AI APIs misused to generate phishing payloads
 
 ### 5. AI as Covert C2 — SesameOp
 
-Adversaries are repurposing legitimate AI agent APIs as covert command-and-control channels (ATLAS AML.T0096). The SesameOp campaign demonstrated this technique:
-- C2 commands encoded in prompt fields
-- Exfiltrated data returned in completion fields
-- Traffic pattern is indistinguishable from legitimate AI API usage
-- Evades all traditional C2 detection (DGA, beaconing, protocol anomalies)
+A legitimate AI service API can serve as a covert command-and-control channel (ATLAS AML.T0096). SesameOp, a .NET backdoor that Microsoft DART found in July 2025, uses the OpenAI Assistants API as a relay:
+- It lists Assistants and vector stores with a hardcoded API key, then reads an encrypted command from a thread message and runs it on the host
+- It posts the compressed and encrypted result as a new thread message
+- It does not call a model, so controls that inspect only prompts and completions do not see it
+- Its traffic goes to the legitimate OpenAI service, so domain reputation and DGA detection have no attacker domain to flag
+
+Monitor calls to the Assistants, threads and vector store endpoints, and the process that makes them.
 
 ### 6. PROMPTFLUX and PROMPTSTEAL Malware Families
 
 Two malware families actively query LLMs during execution:
-- **PROMPTFLUX**: Queries public LLMs for evasion guidance in real time — "generate code equivalent to [flagged signature] that doesn't match this detection pattern"
-- **PROMPTSTEAL**: Uses LLMs to analyze captured credentials and PII, structure exfiltration, and select targets — treats the LLM as a live intelligence analyst
+- **PROMPTFLUX** (GTIG, November 2025): An experimental VBScript dropper. It calls the Gemini API with a hard-coded key and asks the model to rewrite its source code (one variant does so every hour), then saves the new version to the Startup folder. GTIG describes it as in development or testing and says its current state does not demonstrate an ability to compromise a victim network or device. It uses the AI API to change its own code, not as a command channel.
+- **PROMPTSTEAL** (reported by CERT-UA as LAMEHUG): A Python data miner that APT28 used against Ukraine in 2025. It queries Qwen2.5-Coder-32B-Instruct through the Hugging Face API for one-line Windows commands that collect system information and copy documents. It runs those commands without review and sends the output to a server the actor controls.
 
-Traditional AV and EDR detection cannot match this because the malicious behavior is dynamically generated per-execution.
+Static signatures are a weak control for both, because a model writes the code or the commands at run time. Detect calls to LLM APIs, including the Hugging Face API, from processes with no business reason to make them, followed by command execution and document collection.
 
 ### 7. RAG Data Exfiltration
 
@@ -130,15 +132,15 @@ Training pipeline targeting has moved beyond data injection to directly biasing 
 
 **ATLAS ref:** AML.T0020 (Training Data Poisoning)
 
-### 9. AI-Speed Reconnaissance
+### 9. Automated Reconnaissance at Scale
 
-AI-assisted reconnaissance is observed at 36,000 probes per second per campaign. Traditional rate-based detection (100–1,000 req/s threshold alerts) does not fire at legitimate-looking distributed AI-directed probe rates until significant reconnaissance has already occurred.
+FortiGuard Labs observed automated scanning at a worldwide rate of 36,000 scans per second in 2024. Scans spread over many sources stay below per-source rate thresholds, so traditional rate-based detection (100–1,000 req/s threshold alerts) may not fire until significant reconnaissance has already occurred.
 
 ### 10. LLM-Gateway Credential Theft as AI Attack Surface
 
-**CVE-2026-42208** — BerriAI LiteLLM Proxy authorization-header SQL injection (CVSS 9.8 / CVSS v4 9.3 / CISA KEV-listed 2026-05-08, due 2026-05-29). LiteLLM is the open-source LLM-API gateway used in front of agent stacks, MCP-server fronts, and multi-model proxy deployments — exactly the trust hinge that this skill's threat-context section treats as the credential boundary for hosted-model use. The proxy concatenated an attacker-controlled `Authorization` header value into a SQL query in the error-logging path, so a single curl-able POST against `/chat/completions` with a SQL-injection payload returns the managed-credentials DB content without prior auth. Patched in 1.83.7+; temporary workaround `general_settings: disable_error_logs: true`. Any organization whose AI attack-surface inventory treats the LLM gateway as "just a reverse proxy" misses that the gateway holds every downstream model-provider credential.
+**CVE-2026-42208** — BerriAI LiteLLM Proxy authorization-header SQL injection (CVSS 9.8 / CVSS v4 9.3 / CISA KEV-listed 2026-05-08, due 2026-05-11). LiteLLM is the open-source LLM-API gateway used in front of agent stacks, MCP-server fronts, and multi-model proxy deployments — exactly the trust hinge that this skill's threat-context section treats as the credential boundary for hosted-model use. The proxy concatenated an attacker-controlled `Authorization` header value into a SQL query in the error-logging path, so a single curl-able POST against `/chat/completions` with a SQL-injection payload returns the managed-credentials DB content without prior auth. Patched in 1.83.7+; temporary workaround `general_settings: disable_error_logs: true`. Any organization whose AI attack-surface inventory treats the LLM gateway as "just a reverse proxy" misses that the gateway holds every downstream model-provider credential.
 
-### 11. AI-Discovered + AI-Weaponized Supply-Chain Worms
+### 11. Supply-Chain Worms in JS Toolchains
 
 **CVE-2026-45321** — Mini Shai-Hulud TanStack npm worm (CVSS 9.6, ~150M weekly downloads across 42 @tanstack/* packages, KEV-listed 2026-05-27). Disclosed 2026-05-11. The attack chain — Pwn-Request via `pull_request_target` on TanStack's bundle-size workflow, pnpm-store cache poisoning under the `actions/cache` key, and OIDC-token theft on the next main push — is engineering-grade and weaponizes three independently-benign primitives. While attribution (TeamPCP) records no AI-assisted exploit development for this specific instance, the worm pattern is exactly what AML.T0017-class capability development now produces at AI cadence: chained CI/CD primitives that no individual component owner recognizes as exploitable. Treat the @tanstack/* surface as an exemplar of the broader AML.T0010 (Supply Chain Compromise) threat applied to JS toolchains that the AI assistant ecosystem depends on.
 
@@ -149,12 +151,12 @@ AI-assisted reconnaissance is observed at 36,000 probes per second per campaign.
 | Framework | Control | Why It Fails for AI Threats |
 |---|---|---|
 | NIST 800-53 | AC-2 (Account Management) | Controls account lifecycle for human users and service accounts. Does not address LLM agent identity, tool authorization, or prompt injection as an access control bypass. An attacker who injects a prompt that causes a model to call `delete_file()` bypasses AC-2 entirely — the API call is authorized by the model's service account, not the attacker's. |
-| NIST 800-53 | SI-3 (Malicious Code Protection) | Designed for signature-based malware detection. PROMPTFLUX generates unique evasion code per execution by querying an LLM. SI-3 has no control surface for AI-generated dynamic malware. |
+| NIST 800-53 | SI-3 (Malicious Code Protection) | Designed for signature-based malware detection. PROMPTFLUX, an experimental dropper, asks an LLM to rewrite its own source code so that static signatures do not match. SI-3 has no control surface for AI-generated dynamic malware. |
 | NIST 800-53 | SI-10 (Information Input Validation) | Input validation for web forms and API endpoints. Does not address prompt injection, where the "input" is semantically legitimate text that contains adversarial instructions for the model. |
 | ISO 27001:2022 | A.8.28 (Secure coding) | Secure coding practices for software development. No reference to AI/ML system security, prompt injection, or model integrity. |
 | ISO 27001:2022 | A.8.30 (Outsourced development) | Third-party development controls. Does not address MCP server trust, unsigned manifests, or supply chain attacks on AI tool ecosystems. |
 | SOC 2 | CC6 (Logical and Physical Access) | Access control via IAM, authentication, authorization. Prompt injection is an access control failure that routes around CC6 entirely — the authorized model account takes the action, not the attacker. Audit trails show the model's service account performed the action. |
-| SOC 2 | CC7 (System Operations) | Anomaly detection for system operations. No guidance for AI API baseline, AI C2 detection, or PROMPTFLUX behavioral patterns. |
+| SOC 2 | CC7 (System Operations) | Anomaly detection for system operations. No guidance for AI API baseline, AI C2 detection, or malware that calls an LLM at run time (PROMPTFLUX, PROMPTSTEAL). |
 | PCI DSS 4.0 | 6.4.1 | Web application protection (WAF). WAFs operate on HTTP request/response patterns. They have no semantic understanding of prompt injection embedded in JSON `message` fields. |
 | MITRE ATT&CK | Enterprise | Does not include prompt injection as a technique. AI-as-C2 (SesameOp) is not in ATT&CK as of mid-2026. ATLAS v2026.10 covers these but is not part of SOC detection engineering programs that are ATT&CK-mapped. |
 | NIST AI RMF | MEASURE 2.5 | Measure AI risks during operation. Provides a framework for thinking about AI risk but no specific controls for prompt injection, MCP supply chain, or AI-as-C2. |
@@ -176,12 +178,12 @@ AI-assisted reconnaissance is observed at 36,000 probes per second per campaign.
 |---|---|---|---|---|
 | AML.T0054 | LLM Jailbreak | Missing in all major frameworks | No control covers adversarial-instruction injection that bypasses guardrails and coerces the model into attacker-chosen actions | CVE-2025-53773 (GitHub Copilot YOLO-mode RCE) |
 | AML.T0010 | Supply Chain Compromise | Partial (ISO A.8.30) | A.8.30 covers outsourced development; does not cover MCP server trust, package signing for AI tools | CVE-2026-30615 (Windsurf MCP) |
-| AML.T0096 | AI Service API (C2) | Missing in all major frameworks | No framework has a control for AI API traffic as C2 channel | SesameOp campaign |
+| AML.T0096 | AI Service API (C2) | Missing in all major frameworks | No framework has a control for AI API traffic as C2 channel | SesameOp backdoor |
 | AML.T0020 | Training Data Poisoning | Partial (NIST AI RMF) | NIST AI RMF identifies the risk; no specific technical control | Supply chain logistics model poisoning |
 | AML.T0043 | Craft Adversarial Data | Partial (SI-10) | SI-10 covers web input validation; not semantic injection in LLM prompts | RAG vector manipulation |
 | AML.T0051 | LLM Prompt Injection | Missing in all major frameworks | Zero controls in NIST, ISO, SOC 2, PCI for prompt injection | CVE-2025-53773, indirect injection via retrieved docs |
-| AML.T0013 | Discover AI Model Ontology | Partial (awareness only) | No framework requires monitoring for adversary mapping of deployed model family, guardrail surface, or system-prompt structure via inference-API probing | Reconnaissance step preceding PROMPTSTEAL-class targeting; AML-model registry exposure |
-| AML.T0017 | Develop Capabilities | Missing (misuse dimension) | Frameworks don't address adversary AI-assisted exploit development | Copy Fail AI discovery (41% of 2025 0-days) |
+| AML.T0013 | Discover AI Model Ontology | Partial (awareness only) | No framework requires monitoring for adversary mapping of deployed model family, guardrail surface, or system-prompt structure via inference-API probing | Reconnaissance step before an attack on a deployed model; AML-model registry exposure |
+| AML.T0017 | Develop Capabilities | Missing (misuse dimension) | Frameworks don't address adversary AI-assisted exploit development | Copy Fail AI discovery; the 2FA-bypass zero-day exploit that GTIG believes was developed with AI (2026-05-11) |
 | AML.T0016 | Obtain Capabilities | Missing (misuse dimension) | Frameworks don't address adversary use of public AI APIs to craft malware/phishing payloads | PROMPTFLUX, PROMPTSTEAL, phishing generation |
 | AML.T0018 | Manipulate AI Model | Partial (NIST AI RMF) | No technical control requirements for model integrity verification | Training pipeline poisoning |
 
@@ -193,9 +195,9 @@ AI-assisted reconnaissance is observed at 36,000 probes per second per campaign.
 |---|---|---|---|---|---|---|
 | CVE-2025-53773 (Copilot YOLO-mode RCE) | 7.8 | 40 | No | Yes — demonstrated | Yes (AI tooling enables) | Suspected |
 | CVE-2026-30615 (Windsurf MCP local-vector RCE) | 8.0 | 45 | No | Partial | No | Suspected |
-| SesameOp (AI C2 technique) | N/A | N/A | N/A | Yes (ATLAS documented) | Yes | Confirmed campaign |
-| PROMPTFLUX family | N/A | N/A | N/A | Behavioral signatures | Yes | Active |
-| PROMPTSTEAL family | N/A | N/A | N/A | Behavioral signatures | Yes | Active |
+| SesameOp (AI C2 technique) | N/A | N/A | N/A | Yes (ATLAS documented) | No (uses an AI service API as a relay; calls no model) | Confirmed in one intrusion (Microsoft DART, July 2025) |
+| PROMPTFLUX family | N/A | N/A | N/A | Behavioral signatures | Yes (Gemini rewrites its source code) | Experimental; GTIG says its current state does not demonstrate an ability to compromise a victim network or device |
+| PROMPTSTEAL family | N/A | N/A | N/A | Behavioral signatures | Yes (a model generates its commands) | Confirmed: APT28 against Ukraine, 2025 |
 
 ---
 
@@ -237,6 +239,7 @@ For each installed MCP server:
 - Is there an explicit tool allowlist? (`allowed_tools` in MCP client config)
 - Does the MCP server require authentication? (bearer token or equivalent)
 - What permissions does the MCP server's process run with?
+- Does every change to the MCP configuration file need approval, and is that file monitored? (CVE-2026-30615 registers a server by editing it)
 - Are MCP server outputs sanitized before returning to the model?
 
 **MCP risk score:**
@@ -247,11 +250,12 @@ For each installed MCP server:
 ### Step 4: Assess AI C2 exposure
 
 Check for SesameOp-style C2 indicators:
-- Are AI API calls logged with full prompt + response content?
+- Are AI API calls logged with the endpoint, the calling process, and full request + response content?
+- Are calls to the Assistants, threads and vector store endpoints monitored, not only model calls?
 - Is there a behavioral baseline for normal AI API usage per host/user/process?
 - Do alert thresholds exist for unusual AI API call patterns?
 - Are AI API calls correlated with other host activity (file access, lateral movement)?
-- Is high-entropy content in prompt fields flagged?
+- Is high-entropy content in prompts and thread messages flagged?
 
 ### Step 5: Assess credential/phishing risk
 
@@ -314,10 +318,10 @@ D3FEND v1.3.0+ references from `data/d3fend-catalog.json`. The AI attack surface
 
 | D3FEND ID | Name | Layer | Rationale (what it counters here) |
 |---|---|---|---|
-| `D3-CSPP` | Client-server Payload Profiling | SDK / application and LLM / MCP gateway | Profiles prompt and completion payloads against a baseline at two placements. In the SDK it is the foundational control for AML.T0051 (prompt injection), AML.T0096 (LLM C2), AML.T0054 (jailbreak); without per-call payload profiling, every detection step below is degraded. At the gateway it inspects tool-call args and prompt/completion bodies, and it is the only content-aware control when the AI client (mobile app, browser extension, IDE) cannot host SDK instrumentation in-process. |
+| `D3-CSPP` | Client-server Payload Profiling | SDK / application and LLM / MCP gateway | Profiles prompt and completion payloads against a baseline at two placements. In the SDK it is the foundational control for AML.T0051 (prompt injection) and AML.T0054 (jailbreak); without per-call payload profiling, every detection step below is degraded. At the gateway it inspects tool-call args, prompt/completion bodies and, for AML.T0096 (AI service API as C2), thread messages that malware posts without the SDK. It is the only content-aware control when the AI client (mobile app, browser extension, IDE) cannot host SDK instrumentation in-process. |
 | `D3-EAL` | Executable Allowlisting | Endpoint / managed host | Restricts which AI-tool binaries (IDE assistants, browser extensions, MCP servers) can execute on managed endpoints. Direct counter to AML.T0010 (ML supply-chain compromise) for tooling shipped as native binaries; precondition for managed-endpoint clipboard- and code-completion controls. |
 | `D3-FAPA` | File Access Pattern Analysis | Endpoint / data tier | Detects RAG-corpus and training-data abuse by pattern-matching the file-access shape of AML.T0018 (model poisoning at training time) and AML.T0020 (RAG retrieval abuse). Anchors the data-tier defense against poisoning that prompt-layer controls cannot see. |
-| `D3-NTA` | Network Traffic Analysis | Network egress | Per-identity baseline of model-API and MCP-server egress. Catches the AML.T0016 generative-AI misuse pattern (PROMPTFLUX-style rapid querying) and the AML.T0096 covert-C2 destination shape when SDK instrumentation is partial or missing. |
+| `D3-NTA` | Network Traffic Analysis | Network egress | Per-identity baseline of model-API and MCP-server egress. Catches the AML.T0016 generative-AI misuse pattern (PROMPTFLUX-style periodic code-rewrite queries, PROMPTSTEAL-style command generation) and the AML.T0096 covert-C2 destination shape when SDK instrumentation is partial or missing. |
 
 **Defense-in-depth posture:** `D3-EAL` is the prerequisite endpoint layer (only sanctioned AI clients run); `D3-FAPA` is the data-tier layer (RAG and training corpora); `D3-CSPP` is the content-aware layer, placed in the application SDK and at the gateway; `D3-NTA` is the network-observability backstop. Skills that recommend a single layer alone are flagged as incomplete during Analysis Procedure Step 7.
 
@@ -331,6 +335,6 @@ D3FEND v1.3.0+ references from `data/d3fend-catalog.json`. The AI attack surface
 
 ## Compliance Theater Check
 
-> "Your security awareness training includes phishing detection. 82.6% of phishing emails now contain AI-generated content indistinguishable by grammar or style checks. Open your most recent phishing simulation report: what percentage of simulated phishes used AI-generated content? If zero, the simulation is testing resistance to 2021 phishing, not 2026 phishing. If your detection rule set has not been updated to reflect AI-generated content as the baseline, the control is theater for the threat it claims to address."
+> "Your security awareness training includes phishing detection. KnowBe4 found some use of AI in 82.6% of the phishing emails it analyzed between September 2024 and February 2025. Open your most recent phishing simulation report: what percentage of simulated phishes used AI-generated content? If zero, the simulation is testing resistance to 2021 phishing, not 2026 phishing. If your detection rule set has not been updated to reflect AI-generated content as the baseline, the control is theater for the threat it claims to address."
 
 > "Your access control logs show no unauthorized access events involving your AI systems. Run this check: are your AI agent service account API calls logged with full request/response bodies? Are those logs monitored for behavioral anomalies? If AI API traffic is treated as trusted internal traffic with no behavioral monitoring, an attacker using AI-as-C2 (SesameOp technique) would not appear in your unauthorized access event log at all. Absence of evidence is not evidence of absence when the detection surface doesn't exist."

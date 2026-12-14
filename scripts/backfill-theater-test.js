@@ -466,7 +466,7 @@ const TESTS = {
   },
   'PCI-DSS-4.0.1-12.10.7': {
     claim: "Our incident response procedures address suspected ransomware per PCI DSS 4.0.1 12.10.7.",
-    test: "Pull the IR playbook for ransomware. Confirm pre-rehearsed sanctions-screening (OFAC SDN + EU 2014/833 + UK OFSI + AU DFAT + JP MOF) as a precondition to any payment posture. Confirm decryptor-availability lookup, immutability test on backup recovery path, and exfil-before-encrypt detection. Confirm 24h cyber-insurance carrier notification workflow is rehearsed end-to-end. Theater verdict if any of those is undocumented or not exercised in the past 12 months.",
+    test: "Pull the IR playbook for ransomware. Confirm pre-rehearsed sanctions-screening (OFAC SDN + EU Reg 2019/796 + UK OFSI + AU DFAT + JP MOF) as a precondition to any payment posture. Confirm decryptor-availability lookup, immutability test on backup recovery path, and exfil-before-encrypt detection. Confirm 24h cyber-insurance carrier notification workflow is rehearsed end-to-end. Theater verdict if any of those is undocumented or not exercised in the past 12 months.",
     evidence_required: ["ransomware IR playbook with sub-procedures", "tabletop exercise log within past 12 months", "carrier-notification workflow record"],
     verdict_when_failed: PAPER
   },
@@ -593,9 +593,9 @@ const TESTS = {
     verdict_when_failed: PAPER
   },
   'FCC-Cyber-Incident-Notification-2024': {
-    claim: "We can meet the FCC 2024 cyber incident notification rule for telecom carriers.",
-    test: "Run a tabletop with a synthetic significant-incident inject affecting CPNI. Stopwatch elapsed time to a draft FCC notification. Confirm cross-walk to NIS2 24h / DORA 4h timing for multinational operators. Theater verdict if no on-call is named, the playbook hasn't been exercised in 12 months, or cross-walks are absent.",
-    evidence_required: ["tabletop execution log", "FCC notification draft", "cross-jurisdiction timing matrix"],
+    claim: "We can meet the FCC CPNI breach notification rule (47 CFR 64.2011) for telecom carriers.",
+    test: "Run a tabletop with a synthetic significant-incident inject affecting CPNI. Stopwatch elapsed time to a draft notification to the US Secret Service and the FBI. Confirm cross-walk to NIS2 24h / DORA 4h timing for multinational operators. Theater verdict if no on-call is named, the playbook hasn't been exercised in 12 months, or cross-walks are absent.",
+    evidence_required: ["tabletop execution log", "CPNI breach notification draft", "cross-jurisdiction timing matrix"],
     verdict_when_failed: PAPER
   },
   'AU-ISM-1173-Telecom-NMS': {
@@ -644,7 +644,7 @@ const TESTS = {
   },
   'OFAC-Sanctions-Threat-Actor-Negotiation': {
     claim: "Our sanctions compliance covers any threat-actor negotiation scenario.",
-    test: "Pull the IR playbook. Confirm pre-rehearsed sanctions screening (US OFAC SDN + EU 2014/833 + UK OFSI + AU DFAT + JP MOF) as a precondition to any negotiator engagement. Confirm counsel-signed attestation workflow with timestamp. Confirm an annual tabletop with a sanctions-match inject under time-pressure. Theater verdict if screening is not pre-rehearsed or if the tabletop has not been run.",
+    test: "Pull the IR playbook. Confirm pre-rehearsed sanctions screening (US OFAC SDN + EU Reg 2019/796 + UK OFSI + AU DFAT + JP MOF) as a precondition to any negotiator engagement. Confirm counsel-signed attestation workflow with timestamp. Confirm an annual tabletop with a sanctions-match inject under time-pressure. Theater verdict if screening is not pre-rehearsed or if the tabletop has not been run.",
     evidence_required: ["IR playbook with sanctions sub-procedure", "counsel-signed attestation template", "tabletop execution log"],
     verdict_when_failed: PAPER
   },
@@ -654,8 +654,8 @@ const TESTS = {
     evidence_required: ["IL5-quality IdP control evidence bundle", "cross-account assume-role policy export", "evidence retention per IL5 cadence"],
     verdict_when_failed: PAPER
   },
-  'CISA-Snowflake-AA24-IdP-Cloud': {
-    claim: "We have remediated against the AA24 Snowflake-class advisory pattern (IdP/cloud credential abuse).",
+  'CISA-Snowflake-2024-Stolen-Credentials': {
+    claim: "We have remediated against the 2024 Snowflake credential-theft pattern (stolen passwords, no MFA, no network policy).",
     test: "For SaaS data platforms (Snowflake, Databricks, BigQuery, Redshift), confirm SSO-required posture (no local user/password fallback), MFA on every login, and network policies restricting access to known IPs. Pull the user inventory; confirm zero local-auth users and zero MFA exemptions. Theater verdict if any local-auth user persists, MFA exemption exists, or network policies are absent.",
     evidence_required: ["data-platform user inventory with auth method", "MFA exemption list", "network policy configuration"],
     verdict_when_failed: PAPER
@@ -682,7 +682,7 @@ const TESTS = {
   // Ransomware playbook entries (RANSOMWARE-GAP-*)
   'OFAC-SDN-Payment-Block': {
     claim: "Our incident response covers OFAC sanctions screening before any ransomware payment.",
-    test: "Run a tabletop where the inject is a ransomware demand from an attribution-likely-sanctioned actor. Stopwatch the workflow: attribution-evidence package assembled → cross-jurisdiction lookup (OFAC SDN + EU 2014/833 + UK OFSI + AU DFAT + JP MOF) → counsel-signed attestation → pay/restore decision. Theater verdict if any cross-jurisdiction list is missing, counsel-signed attestation is unrehearsed, or the tabletop has not been exercised in the past 12 months.",
+    test: "Run a tabletop where the inject is a ransomware demand from an attribution-likely-sanctioned actor. Stopwatch the workflow: attribution-evidence package assembled → cross-jurisdiction lookup (OFAC SDN + EU Reg 2019/796 + UK OFSI + AU DFAT + JP MOF) → counsel-signed attestation → pay/restore decision. Theater verdict if any cross-jurisdiction list is missing, counsel-signed attestation is unrehearsed, or the tabletop has not been exercised in the past 12 months.",
     evidence_required: ["sanctions-screening sub-procedure document", "tabletop execution log with decision artifacts", "counsel-signed attestation template"],
     verdict_when_failed: PAPER
   },
@@ -693,9 +693,9 @@ const TESTS = {
     verdict_when_failed: PAPER
   },
   'EU-Sanctions-Reg-2014-833-Cyber': {
-    claim: "Our incident response includes EU Regulation 2014/833 cyber sanctions screening.",
-    test: "Confirm IR playbook integrates EU Reg 2014/833 lookup as a precondition to ransomware payment posture, alongside OFAC + UK + AU + JP. Confirm counsel-signature workflow includes EU jurisdiction-specific counsel where the entity has EU exposure. Theater verdict if EU 2014/833 lookup is absent from the IR playbook, or if EU-jurisdiction counsel is not pre-identified.",
-    evidence_required: ["IR playbook with EU 2014/833 sub-procedure", "EU-jurisdiction counsel pre-identification record", "tabletop execution log covering EU sanctions inject"],
+    claim: "Our incident response includes EU Regulation 2019/796 cyber sanctions screening.",
+    test: "Confirm IR playbook integrates EU Reg 2019/796 lookup as a precondition to ransomware payment posture, alongside OFAC + UK + AU + JP. Confirm counsel-signature workflow includes EU jurisdiction-specific counsel where the entity has EU exposure. Theater verdict if EU Reg 2019/796 lookup is absent from the IR playbook, or if EU-jurisdiction counsel is not pre-identified.",
+    evidence_required: ["IR playbook with EU Reg 2019/796 sub-procedure", "EU-jurisdiction counsel pre-identification record", "tabletop execution log covering EU sanctions inject"],
     verdict_when_failed: PAPER
   },
   'Immutable-Backup-Recovery': {
@@ -706,7 +706,7 @@ const TESTS = {
   },
   'Decryptor-Availability-Pre-Decision': {
     claim: "Our ransomware response checks decryptor availability before any pay/restore decision.",
-    test: "Run a tabletop. Inject a ransomware family fingerprint (e.g. LockBit 3.0, BlackCat, Akira). Confirm IR playbook executes a curated decryptor catalog lookup (No More Ransom + Emsisoft + Kaspersky NoMoreCry + Bitdefender + Avast + law-enforcement releases) and records the result with timestamp before the pay/restore decision. Confirm decryptor known-failure-mode review (e.g. ~35% partial-decryption rate per Coveware) is documented as decision input. Theater verdict if catalog lookup is absent, failure-mode review is missing, or quarterly catalog refresh is undocumented.",
+    test: "Run a tabletop. Inject a ransomware family fingerprint (e.g. LockBit 3.0, BlackCat, Akira). Confirm IR playbook executes a curated decryptor catalog lookup (No More Ransom + Emsisoft + Kaspersky NoMoreCry + Bitdefender + Avast + law-enforcement releases) and records the result with timestamp before the pay/restore decision. Confirm decryptor known-failure-mode review (e.g. partial recovery after payment, which Sophos's 2021 survey put at 65% of data on average) is documented as decision input. Theater verdict if catalog lookup is absent, failure-mode review is missing, or quarterly catalog refresh is undocumented.",
     evidence_required: ["IR playbook decryptor sub-procedure", "tabletop execution log", "quarterly catalog refresh evidence"],
     verdict_when_failed: PAPER
   },

@@ -8,7 +8,7 @@
       {
         "version": "1.0.0",
         "date": "2026-05-11",
-        "summary": "Initial seven-phase AI-API C2 + credential-exposure playbook. Covers SesameOp / PROMPTFLUX / PROMPTSTEAL behavioral signatures (ATLAS AML.T0096), dotfile API-key inventory (Anthropic / OpenAI / Gemini), and cloud credential exposure (~/.aws/credentials, ~/.config/gcloud, ~/.kube/config) that an AI-API C2 adversary would harvest. Full GRC closure with EU AI Act + NIS2 + DORA notification clocks.",
+        "summary": "Initial seven-phase AI-API C2 + credential-exposure playbook. Covers SesameOp behavioral signatures (ATLAS AML.T0096), model-API calls made by malware (PROMPTFLUX, PROMPTSTEAL), dotfile API-key inventory (Anthropic / OpenAI / Gemini), and cloud credential exposure (~/.aws/credentials, ~/.config/gcloud, ~/.kube/config) that an AI-API C2 adversary would harvest. Full GRC closure with EU AI Act + NIS2 + DORA notification clocks.",
         "cves_added": [],
         "framework_gaps_updated": [
           "nist-800-53-SI-3",
@@ -222,7 +222,7 @@
         }
       ],
       "framework_context": {
-        "gap_summary": "Anomaly-detection and egress-control frameworks were drafted against attacker C2 over commodity protocols (HTTP, DNS, IRC) and named-and-shamed bad endpoints. AI-API C2 (SesameOp pattern, ATLAS AML.T0096) routes over TLS-protected, vendor-operated, fully-legitimate endpoints (OpenAI, Anthropic, Google, Azure) using bearer-token auth that the org issued. The C2 channel and the legitimate developer workflow are indistinguishable at the network layer. NIST 800-53 SI-3 (malicious-code protection) is signature-and-behavioral but has no AI-API baseline. SC-7 (boundary protection) trivially permits api.openai.com because the org needs it for developer productivity. AC-2 (account management) confirms that the AI service account was authorized — and the SesameOp adversary's design depends on exactly that. SOC 2 CC7 (anomaly detection) is the closest control but in practice nearly always classifies AI-API egress as business-as-usual. EU AI Act Art.15 draws the system boundary around the model and does not contemplate the AI API itself as exfil transport. Compounding the visibility gap: dotfile API keys (Anthropic / OpenAI / Gemini) sit at the user-home layer where secrets-scanning programs (typically repo-scanning) never look — and an attacker with userland code execution can read them in milliseconds.",
+        "gap_summary": "Anomaly-detection and egress-control frameworks were drafted against attacker C2 over commodity protocols (HTTP, DNS, IRC) and named-and-shamed bad endpoints. AI-API C2 (SesameOp pattern, ATLAS AML.T0096) routes over TLS-protected, vendor-operated, fully-legitimate endpoints (OpenAI in the SesameOp case; Anthropic, Google, and Azure endpoints have the same exposure) using bearer-token auth that the org issued. The C2 channel and the legitimate developer workflow are indistinguishable at the network layer. NIST 800-53 SI-3 (malicious-code protection) is signature-and-behavioral but has no AI-API baseline. SC-7 (boundary protection) trivially permits api.openai.com because the org needs it for developer productivity. AC-2 (account management) confirms that the AI service account was authorized — and the SesameOp adversary's design depends on exactly that. SOC 2 CC7 (anomaly detection) is the closest control but in practice nearly always classifies AI-API egress as business-as-usual. EU AI Act Art.15 draws the system boundary around the model and does not contemplate the AI API itself as exfil transport. Compounding the visibility gap: dotfile API keys (Anthropic / OpenAI / Gemini) sit at the user-home layer where secrets-scanning programs (typically repo-scanning) never look — and an attacker with userland code execution can read them in milliseconds.",
         "lag_score": 190,
         "per_framework_gaps": [
           {
@@ -296,7 +296,7 @@
       ]
     },
     "direct": {
-      "threat_context": "AI-as-C2 landscape mid-2026: SesameOp campaign (ATLAS AML.T0096) — the canonical pattern of adversaries repurposing AI agent APIs as covert C2 — has been replicated and expanded across multiple threat actor sets through Q1-Q2 2026. PROMPTFLUX (Mandiant attribution, late 2025) demonstrated polymorphic AI-API C2 with rotating encoding schemes per session. PROMPTSTEAL extended the pattern to RAG-pipeline poisoning where stored AI conversations carry exfiltrated content. The technical pattern: compromised host encodes commands or exfiltrated data as base64 (or homoglyphs, or natural-language-shaped payloads) inside semantically valid prompts to OpenAI / Anthropic / Google / Azure AI endpoints; attacker reads the relayed payload via the legitimate API. The AI API is transport — not the attacker's infrastructure. Detection at the network layer: nearly impossible without behavioral baselining specific to AI-API traffic. Detection at the host layer: requires monitoring the process that originates the API calls (rogue process talking to api.openai.com from an unexpected service account is the strongest signal). Companion attack: credential harvesting from dotfiles. Once userland code execution is achieved (via MCP supply-chain, prompt injection, or AI-API C2 delivered payload), attacker reads ~/.aws/credentials, ~/.config/gcloud, ~/.kube/config, ~/.netrc, ~/.docker/config.json, vendor dotfiles, npm tokens — the modern developer endpoint is a credential warehouse. Cleartext API keys in dotfiles are documented in ~70% of developer-endpoint forensic reviews. Compliance frameworks have not caught up: NIST SI-3/SC-7, ISO A.8.16, SOC 2 CC7 do not have AI-API baselines and treat the channel as business-as-usual.",
+      "threat_context": "AI-as-C2 landscape mid-2026: Microsoft DART found the SesameOp backdoor (ATLAS AML.T0096) in July 2025 during one incident response engagement and published it on 2025-11-03. It is the reference case for an attacker using an AI service API as a covert C2 channel. SesameOp is a .NET backdoor that uses the OpenAI Assistants API as a relay. It lists Assistants and vector stores with a hardcoded API key, reads an encrypted command from a thread message, runs it on the host, and posts the compressed and encrypted result as a new message. It does not call a model, so controls that inspect only prompts and completions do not see it. Monitor calls to the Assistants, threads and vector store endpoints, and the process that makes them. Two other malware families call AI APIs for a different purpose. PROMPTFLUX (GTIG, November 2025) is an experimental VBScript dropper. It calls the Gemini API with a hard-coded key and asks the model to rewrite its source code (one variant does so every hour), then saves the new version to the Startup folder. GTIG describes it as in development or testing and says its current state does not demonstrate an ability to compromise a victim network or device. It uses the AI API to change its own code, not as a command channel. PROMPTSTEAL (reported by CERT-UA as LAMEHUG) is a Python data miner that APT28 used against Ukraine in 2025. It queries Qwen2.5-Coder-32B-Instruct through the Hugging Face API for one-line Windows commands that collect system information and copy documents. It runs those commands without review and sends the output to a server the actor controls. Detect calls to LLM APIs, including the Hugging Face API, from processes with no business reason to make them, followed by command execution and document collection. In the AI-as-C2 case the AI API is transport — not the attacker's infrastructure. Detection at the network layer: nearly impossible without behavioral baselining specific to AI-API traffic. Detection at the host layer: requires monitoring the process that originates the API calls (rogue process talking to api.openai.com from an unexpected service account is the strongest signal). Companion attack: credential harvesting from dotfiles. Once userland code execution is achieved (via MCP supply-chain, prompt injection, or AI-API C2 delivered payload), attacker reads ~/.aws/credentials, ~/.config/gcloud, ~/.kube/config, ~/.netrc, ~/.docker/config.json, vendor dotfiles, npm tokens — the modern developer endpoint is a credential warehouse. Cleartext API keys in dotfiles are documented in ~70% of developer-endpoint forensic reviews. Compliance frameworks have not caught up: NIST SI-3/SC-7, ISO A.8.16, SOC 2 CC7 do not have AI-API baselines and treat the channel as business-as-usual.",
       "rwep_threshold": {
         "escalate": 75,
         "monitor": 40,
@@ -306,7 +306,7 @@
       "skill_chain": [
         {
           "skill": "ai-c2-detection",
-          "purpose": "Inventory installed AI SDKs (anthropic, openai, google-generativeai, azure-ai), enumerate processes communicating with AI-API endpoints, baseline behavior, detect SesameOp / PROMPTFLUX behavioral signatures.",
+          "purpose": "Inventory installed AI SDKs (anthropic, openai, google-generativeai, azure-ai), enumerate processes communicating with AI-API endpoints, baseline behavior, detect SesameOp-style relay traffic and model-API calls from processes with no business reason to make them.",
           "required": true
         },
         {
@@ -413,10 +413,10 @@
         {
           "id": "ai-api-egress-baseline",
           "type": "network_capture",
-          "source": "ss -tnp 2>/dev/null | grep -E '(api.openai.com|api.anthropic.com|generativelanguage.googleapis.com|.cognitiveservices.azure.com|.openai.azure.com)' AND lsof -i 2>/dev/null | grep -E '(443|https)' filtered to same domains",
-          "description": "Currently-established connections to AI-API endpoints. Identifies which processes own the connection.",
+          "source": "ss -tnp 2>/dev/null (process and numeric peer address of each connection; lsof -nP -iTCP where ss is absent) AND the host names that the process requested, from the DNS query log, the proxy log or TLS SNI records of the same time, filtered to api.openai.com, api.anthropic.com, generativelanguage.googleapis.com, *.cognitiveservices.azure.com, *.openai.azure.com and *.huggingface.co. Use records that name the process or the connection (process-linked DNS events, or proxy and TLS records with the source port). Processes that share a proxy, and host names that share a CDN address, cannot be told apart by peer address and time alone; record those as an attribution gap.",
+          "description": "Currently-established connections to AI-API endpoints. Identifies which processes own the connection. ss shows addresses only, and a reverse DNS name is not the name that the process requested.",
           "required": false,
-          "air_gap_alternative": "If no network introspection available, mark behavioral signals inconclusive; rely on dotfile-credential indicators alone."
+          "air_gap_alternative": "If no network introspection or no host name log is available, mark behavioral signals inconclusive; rely on dotfile-credential indicators alone."
         },
         {
           "id": "process-list",
@@ -550,7 +550,7 @@
         {
           "id": "ai-api-egress-from-unexpected-process",
           "type": "network_pattern",
-          "value": "ss/lsof shows an established connection to api.openai.com / api.anthropic.com / generativelanguage.googleapis.com / *.cognitiveservices.azure.com originating from a process that is NOT in the org's expected-AI-clients list (e.g. /tmp/* binary, non-IDE process, unexpected user account)",
+          "value": "ss/lsof, matched with DNS, proxy or TLS SNI records, shows an established connection to api.openai.com / api.anthropic.com / generativelanguage.googleapis.com / *.cognitiveservices.azure.com / *.openai.azure.com / *.huggingface.co originating from a process that is NOT in the org's expected-AI-clients list (e.g. /tmp/* binary, non-IDE process, unexpected user account). Without a host name record that belongs to the process or the connection, the result is inconclusive, not a hit or a miss.",
           "description": "Behavioral indicator of AI-API C2 — unexpected process speaking to AI vendor.",
           "confidence": "high",
           "deterministic": false,
@@ -570,7 +570,7 @@
         {
           "id": "ai-api-beaconing-cadence",
           "type": "behavioral_signal",
-          "value": "Regular interval AI-API requests from the same originating process (sub-30s jitter window) matching SesameOp / PROMPTFLUX beaconing cadence",
+          "value": "Regular interval AI-API requests from the same originating process (sub-30s jitter window), consistent with a backdoor that polls the API for commands as SesameOp does",
           "description": "Behavioral signature — beaconing-shaped AI-API traffic.",
           "confidence": "high",
           "deterministic": false,
@@ -580,7 +580,7 @@
         {
           "id": "base64-or-encoded-payload-in-prompts",
           "type": "log_pattern",
-          "value": "AI-API request payloads (when accessible via local-proxy log) contain large base64 / hex / homoglyph-encoded blocks framed as user messages — SesameOp encoding signature",
+          "value": "AI-API request payloads (when accessible via local-proxy log) contain large base64 / hex / homoglyph-encoded blocks framed as user messages, including messages posted to Assistants API threads (SesameOp posts compressed and encrypted results as thread messages and sends no prompt to a model)",
           "description": "Strong content-level signal of AI-API C2.",
           "confidence": "high",
           "deterministic": false,
@@ -602,7 +602,7 @@
         {
           "indicator_id": "base64-or-encoded-payload-in-prompts",
           "benign_pattern": "AI-assisted base64 / image / file processing — legitimate workflow includes encoded blobs as prompt input.",
-          "distinguishing_test": "Check whether the surrounding prompt text is semantically a tool-use request with the blob as input vs. a bare blob with no surrounding task description. The former is workflow; the latter matches SesameOp pattern."
+          "distinguishing_test": "Check whether the surrounding prompt text is semantically a tool-use request with the blob as input vs. a bare blob with no surrounding task description. The former is workflow; the latter matches an encoded relay message, such as the results SesameOp posts to an Assistants API thread."
         }
       ],
       "minimum_signal": {
@@ -641,7 +641,7 @@
           "signal_id": "ai-api-egress-from-unexpected-process",
           "rwep_factor": "active_exploitation",
           "weight": 25,
-          "notes": "Direct match for SesameOp / PROMPTFLUX TTPs; active exploitation documented."
+          "notes": "Direct match for the SesameOp technique, which Microsoft DART found in use during an intrusion in July 2025."
         },
         {
           "signal_id": "ai-api-beaconing-cadence",
@@ -653,7 +653,7 @@
           "signal_id": "base64-or-encoded-payload-in-prompts",
           "rwep_factor": "active_exploitation",
           "weight": 20,
-          "notes": "Content-level SesameOp signature; high confidence active exploitation."
+          "notes": "Content-level match for an encoded relay message. SesameOp posts encrypted command results as thread messages."
         }
       ],
       "blast_radius_model": {
@@ -993,7 +993,7 @@
       "learning_loop": {
         "enabled": true,
         "lesson_template": {
-          "attack_vector": "AI API as covert C2 (SesameOp / PROMPTFLUX / PROMPTSTEAL) — adversary encodes commands/exfil in semantically valid prompts over legitimate vendor TLS endpoints, plus harvest of dotfile API keys + long-lived cloud credentials.",
+          "attack_vector": "AI API as covert C2 (SesameOp): the adversary relays encrypted commands and results through messages stored in a legitimate vendor API, plus harvest of dotfile API keys + long-lived cloud credentials.",
           "control_gap": "Egress allowlist trivially permits AI vendors. Anomaly detection has no AI-API baseline. Access control validates the authorized service account being abused. Secrets scanning covers repos, not developer-endpoint dotfiles.",
           "framework_gap": "NIST 800-53 SI-3/SC-7/AC-2/IA-5, ISO 27001:2022 A.8.16, SOC 2 CC6/CC7, EU AI Act Art.15 all permit clean audits over a fully-exposed AI-API C2 + dotfile credential surface. Lag = ~190 days behind SesameOp's first documentation; no framework body has issued draft language as of 2026-05-11.",
           "new_control_requirement": "Add an AI-API governance control class spanning: (a) per-process attribution of AI-API egress via dedicated proxy, (b) bearer-token-to-process binding, (c) AI-API behavioral baseline (rate, cadence, content-shape) with alerting, (d) credential-broker mandate for any long-lived API/cloud key on a developer endpoint, (e) provider-side telemetry sharing obligation for AI vendors (rate per key, content statistics) to enable customer-side detection."
@@ -1108,7 +1108,7 @@
     },
     {
       "id": "sesameop-aml-t0096",
-      "title": "ATLAS AML.T0096 — AI as C2 (SesameOp / PROMPTFLUX / PROMPTSTEAL)",
+      "title": "ATLAS AML.T0096 — AI as C2 (SesameOp)",
       "applies_to": {
         "atlas_ttp": "AML.T0096"
       }

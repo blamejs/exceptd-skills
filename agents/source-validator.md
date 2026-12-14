@@ -103,7 +103,7 @@ This agent is the quality gate. It prevents bad data from entering the skill cat
 Some claims are inherently difficult to verify from public sources:
 - "PoC is 732 bytes" — specific technical detail from secondary reporting
 - "AI discovered in ~1 hour" — from researcher disclosure without formal citation
-- "150M+ affected downloads" — aggregate statistic without a single authoritative source
+- "150M+ affected downloads" — one vendor's estimate for a whole supply chain, not a count for one product or CVE
 
 For these, the validator applies a severity filter:
 - **High precision claim** (specific number, version, date): require primary source or downgrade to approximate language

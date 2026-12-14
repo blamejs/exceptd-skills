@@ -75,6 +75,17 @@ exist for a given kernel version, or cites the wrong ATLAS technique, does direc
 harm. Skills carry a `last_threat_review` date and are re-reviewed when the CVEs
 or techniques they cite change.
 
+**The directory you scan.** exceptd reads the files of a repository and does not
+run them. On Windows it starts `git`, `openssl` and other tools by their full
+path from `PATH`, and it does not look in the current directory.
+
+npm writes the `exceptd.cmd` launcher, and exceptd cannot change it. When Node.js
+is not installed in the same directory as that launcher, `exceptd.cmd` starts
+`node` by name, and `cmd.exe` looks in the current directory first. Before you
+run exceptd from `cmd.exe` in a repository you do not trust, run
+`setx NoDefaultCurrentDirectoryInExePath 1` once and open a new window. PowerShell
+uses the `exceptd.ps1` launcher, which is not affected.
+
 ## Using the data
 
 Catalog entries and RWEP scores are analytical summaries for operational use, not

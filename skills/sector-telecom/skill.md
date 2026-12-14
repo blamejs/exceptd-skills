@@ -1,7 +1,7 @@
 ---
 name: sector-telecom
 version: "1.0.0"
-description: Telecom and 5G security for mid-2026 — Salt Typhoon, Volt Typhoon, CALEA / IPA-LI gateway compromise, signaling-protocol abuse (SS7 / Diameter / GTP), 5G N6 / N9 isolation, gNB / DU / CU integrity, OEM-equipment supply-chain compromise, AI-RAN / O-RAN security; FCC CPNI + 4-business-day notification, NIS2 Annex I telecom essential entities, UK TSA 2021 + Ofcom, AU SOCI / TSSR, GSMA NESAS, 3GPP TR 33.926 + TS 33.501, ITU-T X.805.
+description: Telecom and 5G security for mid-2026 — Salt Typhoon, Volt Typhoon, CALEA / IPA-LI gateway compromise, signaling-protocol abuse (SS7 / Diameter / GTP), 5G N6 / N9 isolation, gNB / DU / CU integrity, OEM-equipment supply-chain compromise, AI-RAN / O-RAN security; FCC CPNI + 7-business-day breach notification, NIS2 Annex I telecom essential entities, UK TSA 2021 + Ofcom, AU SOCI / TSSR, GSMA NESAS, 3GPP TR 33.926 + TS 33.501, ITU-T X.805.
 triggers:
   - telecom security
   - 5g core
@@ -11,7 +11,7 @@ triggers:
   - lawful intercept
   - calea
   - fcc cpni
-  - 4-business-day notification
+  - 7-business-day notification
   - gsma nesas
   - ss7
   - diameter
@@ -31,9 +31,12 @@ data_deps:
 atlas_refs:
   - AML.T0010
 attack_refs:
+  - T1047
+  - T1059
   - T1071
   - T1078
   - T1098
+  - T1133
   - T1190
   - T1199
   - T1556
@@ -73,28 +76,28 @@ discovery_mode: "standalone"  # operator-reached via `exceptd brief sector-telec
 
 ## Threat Context (mid-2026)
 
-**Salt Typhoon (China nation-state; PRC Ministry of State Security nexus).** The 2024–2026 campaign — disclosed in successive Five Eyes joint advisories from October 2024 onward (CISA / NSA / FBI joint product reissued through 2025–2026) — compromised at least nine US carriers (publicly named: AT&T, Verizon, T-Mobile US, Lumen, Charter, Cox, Windstream, Consolidated, plus undisclosed others) and extended to AU / CA / NZ / UK Tier-1 carriers. Threat actor TTPs map to T1199 (Trusted Relationship) via OEM vendor supply chain, T1098 (Account Manipulation) for persistent admin access on NMS, and T1078 (Valid Accounts) with stolen LI-gateway operator credentials. The campaign's defining feature: targeted access to CALEA-mandated lawful-intercept systems, allowing PRC actors to read US-authorized intercept feeds — including those covering PRC counter-intelligence targets and presidential-campaign communications (2024 election cycle). The intercept-system vector is structurally novel: every carrier serving US-jurisdiction subscribers is legally required to maintain a CALEA-compliant intercept capability, which means every carrier has a high-value, low-monitored attack surface by mandate.
+**Salt Typhoon (China nation-state; PRC Ministry of State Security nexus).** The campaign, active since at least 2021 and publicly confirmed by US agencies in late 2024, compromised at least nine US telecommunications companies. AT&T, Verizon, and Lumen are publicly confirmed; press reports also name Charter, Windstream, and Consolidated. T-Mobile US reported an intrusion attempt from a connected wireline provider that it stopped and could not attribute. US, Australian, Canadian, and New Zealand agencies issued hardening guidance in December 2024, and agencies from 13 countries issued AA25-239A on 2025-08-27. Canada reported three compromised network devices at one telecommunications company, and AA25-239A says the activity has also been observed in Australia, New Zealand, and the United Kingdom. Threat actor TTPs map to T1190 (Exploit Public-Facing Application) against known CVEs in edge devices, including CVE-2023-20198, CVE-2023-20273, CVE-2018-0171, CVE-2024-21887, and CVE-2024-3400; T1199 (Trusted Relationship) through provider-to-provider and provider-to-customer links; T1556 (Modify Authentication Process) on router TACACS+ settings; and T1078 (Valid Accounts) with stolen device credentials, which Cisco Talos reports as the usual way in. The campaign's defining feature: the FBI and CISA confirmed in November 2024 that the actors copied information subject to court-ordered US law enforcement requests. The agencies have not published how the actors reached it. The exposure is structural: every carrier serving US-jurisdiction subscribers is legally required to maintain a CALEA-compliant intercept capability, which means every carrier has a high-value, low-monitored attack surface by mandate.
 
-**Volt Typhoon (China; OT-adjacent telecom + ISP critical infrastructure).** CISA AA24-038A (Feb 2024) and follow-ons document prepositioning across US critical infrastructure operators, including telecom-adjacent ISPs and edge equipment. Living-off-the-land TTPs (T1190 + T1556) defeat conventional EDR. Distinct from Salt Typhoon in mission (prepositioning vs intelligence collection) but the equipment-supply-chain access pattern overlaps.
+**Volt Typhoon (China; OT-adjacent telecom + ISP critical infrastructure).** CISA AA24-038A (Feb 2024) documents prepositioning on the IT networks of US critical infrastructure operators, primarily in the communications, energy, transportation, and water and wastewater sectors. The actors enter through vulnerable internet-facing appliances (T1190), then use valid accounts (T1078), external remote services (T1133), and native tools (T1059, T1047), which conventional EDR signatures miss. The mission differs from Salt Typhoon (prepositioning vs intelligence collection), but both exploit known vulnerabilities in internet-facing network devices.
 
 **Lawful-intercept abuse vectors.** LI gateway compromise can defeat CALEA / IPA-LI / EU EECC Art. 40 mandated intercept capability protections. LIDB poisoning, J-STD-025 / ATIS-1000013 reference-data tampering, and operator-credential theft against the LI-management subsystems are the primary access patterns. The same vectors apply to UK IPA 2016 + TSA 2021, AU TSSR / SOCI Act 2018, Singapore IMDA TCCSCoP, India CERT-In 6-hour rule, Japan Telecommunications Business Act amended 2023.
 
 **Signaling-protocol attacks.** SS7 (2G/3G legacy), Diameter (4G LTE/IMS), GTP (3G/4G data plane), and 5G core interfaces N1 / N2 / N4 / N6 / N9 — each carries authentication and authorization fragility legacies. SS7-class abuse remains operationally relevant in mid-2026 against carriers maintaining legacy interconnect. 5G core slice-isolation under TS 33.501 is the modern equivalent control surface.
 
-**OEM equipment supply-chain compromise.** Cisco / Juniper / Nokia / Ericsson / Huawei / ZTE equipment vendors are the high-value target. Vendor remote-support inbound tunnels (Cisco TAC, Ericsson ENS, Nokia 1350 OMS) are a recurring intrusion vector. GSMA NESAS (FS.13 / FS.14 / FS.15) is product-time certification — operator-attested deployment posture is the operational gap.
+**OEM equipment supply-chain compromise.** Cisco / Juniper / Nokia / Ericsson / Huawei / ZTE equipment vendors are the high-value target. Vendor remote-support inbound tunnels (Cisco TAC, Ericsson ENS, Nokia 1350 OMS) are a privileged path into the operator network and need the same access control as any administrator session. GSMA NESAS (FS.13 / FS.14 / FS.15) is product-time certification — operator-attested deployment posture is the operational gap.
 
 **AI-RAN / O-RAN security.** ETSI O-RAN SFG / WG11, 3GPP TR 33.926, NIST IR 8505 (5G Cybersecurity Practice Guide). AI-RAN deployments add model-tampering and slice-mismapping risks that 3GPP TR 33.926 does not yet model.
 
 ## Framework Lag Declaration
 
-Telecom security mandates lag the current threat reality because the regulatory frame was constructed before the Salt Typhoon-class adversary access pattern surfaced. **NIS2 Annex I** (EU) designates telecom providers as essential entities and requires 24-hour incident notification + supply-chain due diligence (Art. 21(2)(d)), but does not name OEM-equipment firmware integrity attestation, AI-RAN model-tampering controls, or LI-gateway-specific access auditing. **FCC CPNI rules** (47 CFR 64.2009(e) annual certification, 47 CFR 64.2011 4-business-day cyber incident notification effective 2024-03-13) predate the Salt Typhoon LI-system vector and do not require notification on LI-system compromise that does not exfiltrate PII directly. **UK CAF Principle B5** (resilient networks) is outcome-tested but the outcome catalog does not include signaling-anomaly detection, gNB firmware attestation, or slice-isolation tests; lawful-intercept access is covered separately by IPA 2016 + TSA 2021. **AU ISM-1556** (privileged user MFA) covers human privileged users but does not reach telecom NMS service accounts (the actual privilege-holders) or OEM remote-support tunnels. **DORA Art. 21** (EU) binds the financial entity consuming telecom services but does not align cadences with NIS2 telecom-essential-entity reporting and does not bridge to 5G slice-isolation obligations for finance-dedicated slices. **GSMA NESAS** is product-time, vendor-attested certification with no operator-attested-runtime check, no firmware-update-cadence-tied recertification, and no EMS / OSS / NMS coverage. **3GPP TR 33.926** assumes deterministic equipment behavior — adversary-modified firmware that passes the SCAS suite at submission remains undetected after deployment. **ITU-T X.805** (2003) is reference architecture, not a deployment-validation framework, and predates 5G, O-RAN, AI-RAN, and the modern threat model. **CTID Secure AI v2** (2026-05-06) extends MITRE ATLAS coverage of agentic-AI and AI-RAN attacks but is layered guidance, not a mandate.
+Telecom security mandates lag the current threat reality because the regulatory frame was constructed before the Salt Typhoon-class adversary access pattern surfaced. **NIS2 Annex I** (EU) designates telecom providers as essential entities and requires 24-hour incident notification + supply-chain due diligence (Art. 21(2)(d)), but does not name OEM-equipment firmware integrity attestation, AI-RAN model-tampering controls, or LI-gateway-specific access auditing. **FCC CPNI rules** (47 CFR 64.2009(e) annual certification, 47 CFR 64.2011 7-business-day CPNI breach notification) predate the Salt Typhoon access to lawful-intercept request data and do not require notification on LI-system compromise that does not expose CPNI directly. **UK CAF Principle B5** (resilient networks) is outcome-tested but the outcome catalog does not include signaling-anomaly detection, gNB firmware attestation, or slice-isolation tests; lawful-intercept access is covered separately by IPA 2016 + TSA 2021. **AU ISM-1556** (privileged user MFA) covers human privileged users but does not reach telecom NMS service accounts (the actual privilege-holders) or OEM remote-support tunnels. **DORA Art. 21** (EU) binds the financial entity consuming telecom services but does not align cadences with NIS2 telecom-essential-entity reporting and does not bridge to 5G slice-isolation obligations for finance-dedicated slices. **GSMA NESAS** is product-time, vendor-attested certification with no operator-attested-runtime check, no firmware-update-cadence-tied recertification, and no EMS / OSS / NMS coverage. **3GPP TR 33.926** assumes deterministic equipment behavior — adversary-modified firmware that passes the SCAS suite at submission remains undetected after deployment. **ITU-T X.805** (2003) is reference architecture, not a deployment-validation framework, and predates 5G, O-RAN, AI-RAN, and the modern threat model. **CTID Secure AI v2** (2026-05-06) extends MITRE ATLAS coverage of agentic-AI and AI-RAN attacks but is layered guidance, not a mandate.
 
 ## TTP Mapping
 
 | Tactic | ATT&CK | ATLAS | Description |
 |---|---|---|---|
 | Initial Access | T1199 Trusted Relationship | AML.T0010 (Supply Chain Compromise) | OEM vendor remote-support tunnel or AI-RAN plugin compromise opens a path into the operator network |
-| Initial Access | T1190 Exploit Public-Facing Application | — | Internet-facing OSS / EMS / NMS exposed services (Salt Typhoon access pattern) |
+| Initial Access | T1190 Exploit Public-Facing Application | — | Known CVEs in internet-facing routers, VPN gateways, and firewalls (Salt Typhoon access pattern, AA25-239A); exposed OSS / EMS / NMS services carry the same risk |
 | Persistence | T1098 Account Manipulation | — | Persistent admin role grants on NMS / EMS / OSS after initial compromise |
 | Defense Evasion | T1556 Modify Authentication Process | — | LI-gateway credential pivot — operator account credentials forged or replayed against LI provisioning subsystem |
 | Credential Access | T1078 Valid Accounts | — | Stolen LI-gateway operator credentials used directly, no separate exploitation path |
@@ -107,8 +110,8 @@ ATLAS AML.T0010 (Supply Chain Compromise) anchors the AI-RAN attack class: plugi
 
 | Vector | PoC status | Weaponization | AI-assist factor | Notes |
 |---|---|---|---|---|
-| LI-gateway operator credential theft | Public (per CISA AA24 advisories) | Confirmed in-the-wild | Low | Salt Typhoon TTP; credentials harvested through OEM-vendor supply chain |
-| OEM vendor remote-support tunnel | Public (TTP class, no single PoC) | Confirmed in-the-wild | Low | Vendor TAC / ENS tunnels documented as Salt Typhoon vector |
+| LI-gateway operator credential theft | No public PoC; AA25-239A covers the network-device access, not LI gateways | Copying of information subject to US law enforcement requests confirmed by the FBI and CISA (November 2024 joint statement); entry route not published | Low | Treat LI provisioning accounts as a high-value credential set |
+| OEM vendor remote-support tunnel | Public (TTP class, no single PoC) | Risk-modeled | Low | AA25-239A does not list vendor support tunnels as an entry route and says that initial access remains an information gap |
 | SS7 / Diameter signaling abuse | Public (signaling-research community) | Commodity | Low | Pre-dates AI-augmented attack landscape |
 | GTP-U tunneling attacks | Public | Demonstrated | Low | Operator-side defense via signaling firewalls |
 | 5G core N4 abuse (PFCP) | Researcher PoCs | Demonstrated | Low | Defense via N4 isolation per TS 33.501 |
@@ -122,7 +125,7 @@ ATLAS AML.T0010 (Supply Chain Compromise) anchors the AI-RAN attack class: plugi
 
 Surface the operator's jurisdictional notification clocks immediately on detection:
 
-- **US**: FCC 47 CFR 64.2011 — 4 business days from discovery of PII/CPNI breach; CALEA / Title III LI-system compromise reporting through DOJ / FBI per separate channel
+- **US**: FCC 47 CFR 64.2011: as soon as practicable, and no later than 7 business days after reasonable determination of a CPNI breach, to the US Secret Service and the FBI. The 2024 amendment (89 FR 9968) also names the FCC, but its effective date for this section is delayed indefinitely; check the Federal Register before you file. CALEA / Title III LI-system compromise reporting through DOJ / FBI per separate channel
 - **EU**: NIS2 Art. 23 — 24 hours initial notification, 72 hours intermediate, 1 month final (telecom essential entity)
 - **EU finance-touching**: DORA Art. 19 — 4 hours major-ICT-incident initial notification for financial-entity-impacting telecom incidents
 - **UK**: TSA 2021 + Electronic Communications (Security Measures) Regulations 2022 — Ofcom notification immediately on a security compromise of significance; NCSC notification when applicable
