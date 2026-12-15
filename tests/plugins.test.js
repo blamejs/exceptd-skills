@@ -289,6 +289,7 @@ test('manifest rules', (t) => {
   bad({ schema_version: 2 }, /schema_version/);
   bad({ version: '1.0' }, /manifest\.version/);
   bad({ description: 'short' }, /manifest\.description/);
+  bad({ description: '😀'.repeat(5) }, /shorter than minLength 10/);
   bad({ description: 'x'.repeat(301) }, /longer than maxLength 300/);
   bad({ description: 'two lines\nof text here' }, /must be one line/);
   for (const id of ['exceptd', 'blamejs', 'builtin', 'exceptd-tools', 'blamejs-x']) bad({ id }, /is reserved/);
@@ -445,6 +446,8 @@ test('a skill that was last reviewed more than 365 days ago loads with a warning
 
   refused(box, { files: { [SKILL_FILE]: sampleSkill().replace(/^name: .*$/m, 'name: acme--other') } }, /skill\.md: .*name/);
   refused(box, { files: { [SKILL_FILE]: sampleSkill().replace(/^name: .*$/m, '$&\nconstructor: x') } }, /front matter key "constructor"/);
+  refused(box, { files: { [SKILL_FILE]: sampleSkill().replace(/^version: .*$/m, 'version: []') } }, /front matter field "version" must be text/);
+  refused(box, { files: { [SKILL_FILE]: sampleSkill().replace(/^name: .*$/m, 'name: []') } }, /skill\.md: /);
 });
 
 test('control characters and invisible characters are refused wherever they are', (t) => {
@@ -825,7 +828,8 @@ test('a change that the record cannot hold leaves the record as it was', (t) => 
   assert.equal(plugins.recordProblem(doc), null);
 });
 
-test('a file path that the record cannot hold is refused', { skip: WINDOWS && 'Windows paths are shorter' }, (t) => {
+// macOS limits a path to 1024 bytes, so the file cannot be written there.
+test('a file path that the record cannot hold is refused', { skip: (WINDOWS && 'Windows paths are shorter') || (process.platform === 'darwin' && 'macOS paths are shorter') }, (t) => {
   const long = Array.from({ length: 5 }, () => 'a'.repeat(210)).join('/');
   refused(fresh(t), { files: { [`${long}/x.md`]: 'x' } }, /The path of this file is longer than 1000 characters/);
 });

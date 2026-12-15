@@ -77,7 +77,7 @@ function makeSandbox() {
     record: at('home', '.exceptd', 'plugins.json'),
     env: {
       HOME: at('home'), USERPROFILE: at('home'), EXCEPTD_HOME: at('home', '.exceptd'), EXCEPTD_LOCK_DIR: at('locks'),
-      EXCEPTD_PLUGINS: '', EXCEPTD_RAW_JSON: '1', EXCEPTD_DEPRECATION_SHOWN: '1', EXCEPTD_UNSIGNED_WARNED: '1',
+      EXCEPTD_PLUGINS: '', EXCEPTD_AIR_GAP: '', EXCEPTD_RAW_JSON: '1', EXCEPTD_DEPRECATION_SHOWN: '1', EXCEPTD_UNSIGNED_WARNED: '1',
     },
     plugin: (options = {}) => writePlugin(at(options.dir || 'acme'), options),
     /**

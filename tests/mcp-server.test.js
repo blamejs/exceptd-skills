@@ -2116,6 +2116,17 @@ function withPlugins(t, list) {
   return box;
 }
 
+test('read_skill lists at most a bounded set of section names for a section that does not exist', (t) => {
+  const { sampleSkill } = require('./_helpers/sample-plugin.js');
+  const headings = Array.from({ length: 300 }, (_, i) => `## Section ${String(i).padStart(3, '0')} ${'x'.repeat(40)}\n\ntext\n`).join('\n');
+  withPlugins(t, [{ files: { [`skills/${SAMPLE_SKILL}/skill.md`]: `${sampleSkill()}\n${headings}` } }]);
+  const err = toolError('read_skill', { name: SAMPLE_SKILL, section: 'nope' }, /no section "nope"/);
+  assert.ok(JSON.stringify(err.valid_sections).length <= 8000, `${JSON.stringify(err.valid_sections).length}`);
+  assert.ok(err.valid_sections.length > 10);
+  assert.ok(err.valid_sections_omitted > 0);
+  assert.equal(err.valid_sections.length + err.valid_sections_omitted, call('read_skill', { name: SAMPLE_SKILL }).body.sections.length);
+});
+
 test('plugin playbooks and skills are listed apart, without text from the plugin', (t) => {
   const definitions = JSON.stringify(toolDefinitions());
   const playbooks = call('list_playbooks', {}).body;

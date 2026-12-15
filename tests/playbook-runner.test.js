@@ -204,7 +204,9 @@ describe('listPlaybooks / loadPlaybook / plan', () => {
     assert.equal(check('tool'), true);
     if (windows) assert.equal(check('tool.exe'), true);
     else assert.equal(check('no-mode'), false);
-    for (const name of ['here', 'below', 'folder', 'not-there']) assert.equal(check(name), false, name);
+    // A relative PATH entry is searched on POSIX, as a shell does, and skipped on Windows.
+    for (const name of ['here', 'below']) assert.equal(check(name), !windows, name);
+    for (const name of ['folder', 'not-there']) assert.equal(check(name), false, name);
     for (const name of ['/r C:\\ calc.exe', 'a b', '$env:x', '../x']) assert.equal(check(name), undefined, name);
     assert.deepEqual(started, []);
   });

@@ -690,7 +690,7 @@ test('a run refuses the output of a failed collect and of a collect for another 
       assert.equal(answered.status, 1, answered.stdout);
       assert.ok((answered.stdout + answered.stderr).includes(r.json.reason), answered.stdout + answered.stderr);
     }
-    assert.equal(fs.existsSync(path.join(box.home, '.exceptd', 'attestations')), false);
+    assert.equal(fs.existsSync(path.join(box.home, 'attestations')), false);
     return r.json.blocked_by;
   };
   // The collectors are not allowed yet, then they are and the collector throws.
@@ -702,6 +702,13 @@ test('a run refuses the output of a failed collect and of a collect for another 
     assert.equal(blockedBy(failed, ID), 'collection_failed');
   }
   assert.equal(blockedBy(box.cli(['collect', 'sbom']), 'secrets'), 'evidence_for_other_playbook');
+  // A run of several playbooks needs a bundle keyed by playbook id.
+  for (const collected of [box.cli(['collect', ID]), box.cli(['collect', 'sbom'])]) {
+    const all = box.cli(['run', '--all', '--evidence', '-'], { input: collected.stdout });
+    assert.equal(all.status, 1, all.stdout);
+    assert.equal(all.json.type, 'not_a_bundle');
+  }
+  assert.equal(fs.existsSync(path.join(box.home, 'attestations')), false);
 });
 
 test('evidence that was collected offline is evaluated offline', () => {

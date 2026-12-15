@@ -2410,13 +2410,13 @@ function resolveCollectCwd(args, playbookId, pretty) {
   return resolved;
 }
 
-/** One stderr line for a submission with a failed precondition. */
-function reportFailedPreconditions(playbookId, submission) {
+/** One stderr line for a submission with a failed precondition. `label` formats each precondition name. */
+function reportFailedPreconditions(playbookId, submission, label = (name) => name) {
   // An empty signal_overrides is indistinguishable from "ran and found nothing",
   // so a failed precondition gets one stderr line.
   const failedPre = Object.entries(submission.precondition_checks || {})
     .filter(([, v]) => v === false)
-    .map(([k]) => k);
+    .map(([k]) => label(k));
   if (failedPre.length > 0) {
     // Any failed precondition, not just an empty submission: a collector failing a
     // consent gate still emits artifacts that `run` blocks at preflight.
@@ -2456,7 +2456,9 @@ function collectFromPlugin(runner, playbookId, args, runOpts, pretty) {
     if (bytes > MAX_EVIDENCE_BYTES) {
       throw new Error(`The collector ${playbookId} returned ${bytes} bytes of evidence, more than the ${MAX_EVIDENCE_BYTES} bytes that run --evidence reads.`);
     }
-    reportFailedPreconditions(playbookId, oneLineText(submission));
+    // The failed preconditions come from the submission as returned, so two names
+    // that differ only in their whitespace are both reported.
+    reportFailedPreconditions(playbookId, submission, (name) => oneLineText({ name }).name);
     emitSubmission(body, pretty, oneLineText);
   } catch (e) {
     if (playbook !== null && e.code === "EXCEPTD_PLUGIN_ITEM_NOT_FOUND") {
@@ -3899,6 +3901,11 @@ function cmdRunMulti(runner, ids, args, runOpts, pretty, meta) {
   if (args.evidence) {
     try { bundle = readEvidence(args.evidence); } catch (e) {
       return emitError(`run: failed to read evidence bundle: ${e.message}`, { evidence: args.evidence }, pretty);
+    }
+    // The output of `collect`, or an error, is for one playbook and is not a bundle.
+    if (bundle && (bundle.verb === "collect" || bundle.ok === false)) {
+      const what = bundle.ok === false ? "an error, not evidence" : "the output of collect for one playbook";
+      return emitError(`run: --evidence for several playbooks must map each playbook id to its submission. This input is ${what}. Run one playbook with: exceptd run <playbook> --evidence -`, { evidence: args.evidence, type: "not_a_bundle" }, pretty);
     }
   }
   // Each <playbook-id>.json under the directory is that playbook's submission.
@@ -7991,6 +7998,9 @@ function cmdCi(runner, args, runOpts, pretty) {
       };
     }
     const perOpts = { ...runOpts, session_id: sessionId };
+    // The directive comes from this version of a plugin playbook, so the run refuses another version.
+    const loadedPlugin = pluginField(id).plugin;
+    if (loadedPlugin && !perOpts.expectedPluginDigest) perOpts.expectedPluginDigest = loadedPlugin.digest;
     if (submission.precondition_checks) perOpts.precondition_checks = submission.precondition_checks;
     let result;
     try { result = runner.run(id, directiveId, submission, perOpts); }

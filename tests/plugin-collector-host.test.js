@@ -7,6 +7,18 @@ const assert = require('node:assert/strict');
 
 const { createLoader, runJob } = require('../lib/plugin-collector-host.js');
 
+test('createLoader() runs a file again after it failed', () => {
+  const load = createLoader([
+    { path: 'collectors/a.js', text: "let first; try { require('./b'); } catch (e) { first = e.message; } exports.first = first; exports.second = require('./b').ready;" },
+    { path: 'collectors/b.js', text: "globalThis.__bCount = (globalThis.__bCount || 0) + 1; if (globalThis.__bCount === 1) throw new Error('not yet'); exports.ready = true;" },
+  ]);
+  try {
+    assert.deepEqual(load('collectors/a.js'), { first: 'not yet', second: true });
+  } finally {
+    delete globalThis.__bCount;
+  }
+});
+
 test('createLoader() serves the given text, built-in modules and nothing else', () => {
   const load = createLoader([
     { path: 'collectors/a.js', text: "exports.b = require('./lib/b'); exports.same = require('./lib/b.js') === exports.b; exports.fs = require('fs') === require('node:fs');" },
