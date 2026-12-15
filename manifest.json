@@ -1,6 +1,6 @@
 {
   "name": "exceptd-security",
-  "version": "0.22.5",
+  "version": "0.22.6",
   "description": "AI security skills grounded in mid-2026 threat reality, not stale framework documentation",
   "homepage": "https://exceptd.com",
   "license": "Apache-2.0",
@@ -57,7 +57,7 @@
       ],
       "last_threat_review": "2026-11-20",
       "signature": "QcEnZ7e60IbrSYVCZ7KFPJhkA9vn14hspjpp2j4eNDD+/ZALK223auU7sb51oE0pDRHIB5JucBcw6/rQYJ8OAg==",
-      "signed_at": "2026-12-15T01:42:54.737Z",
+      "signed_at": "2026-12-15T02:56:56.298Z",
       "cwe_refs": [
         "CWE-125",
         "CWE-362",
@@ -134,7 +134,7 @@
       ],
       "last_threat_review": "2026-12-14",
       "signature": "NA9SPtlgfrnDyuR2fMwMlj0hqIvNtRJpEP2atyZ+ekxhn0JyFRI3DqnngzkSsL2/vt0mP+56dXwvJ5NzEOL4Dw==",
-      "signed_at": "2026-12-15T01:42:54.738Z",
+      "signed_at": "2026-12-15T02:56:56.300Z",
       "cwe_refs": [
         "CWE-1039",
         "CWE-1426",
@@ -216,7 +216,7 @@
       ],
       "last_threat_review": "2026-12-14",
       "signature": "VYjPes8PpSp4yR7kq+0jSXfuWJ7ufHjGBkB7gmvtL3B9iq83+sXo2pAj0XggsUnRuabqzhRE+dFok3KQpJMODA==",
-      "signed_at": "2026-12-15T01:42:54.738Z",
+      "signed_at": "2026-12-15T02:56:56.300Z",
       "cwe_refs": [
         "CWE-22",
         "CWE-345",
@@ -270,7 +270,7 @@
       "framework_gaps": [],
       "last_threat_review": "2026-12-14",
       "signature": "AfwwlMRLY/eCsm+/AjFLBQqBL1cbTmbqFC4zlGR92emeRMm90+CfX0hxJhT0Obmvove3ds46Q2oAqRUB0UEgBQ==",
-      "signed_at": "2026-12-15T01:42:54.739Z"
+      "signed_at": "2026-12-15T02:56:56.300Z"
     },
     {
       "name": "compliance-theater",
@@ -302,7 +302,7 @@
       ],
       "last_threat_review": "2026-12-14",
       "signature": "7hRs6JsXo2yvYgKkKp2dbz2f4ugtLcWOfdmKsUzCFMRzJU3jVO/yj7JKSQH7b1SX3xcoMunvOtGhrYlhQGLTCQ==",
-      "signed_at": "2026-12-15T01:42:54.739Z"
+      "signed_at": "2026-12-15T02:56:56.301Z"
     },
     {
       "name": "exploit-scoring",
@@ -333,7 +333,7 @@
       ],
       "last_threat_review": "2026-12-14",
       "signature": "uPdloa54c95lIPuyKp8OexQCu4OZhTBoT8+//nwhpVWFabgIkTzZgCO2McEhdAzLQPISVSk2BLkA/KUpgbs9DQ==",
-      "signed_at": "2026-12-15T01:42:54.739Z"
+      "signed_at": "2026-12-15T02:56:56.301Z"
     },
     {
       "name": "rag-pipeline-security",
@@ -375,7 +375,7 @@
       ],
       "last_threat_review": "2026-12-14",
       "signature": "nzFq5Ip+9kclIO0cn0wZpESmnh62WrheD4B73ILanCxyromAb00qeCFNYyYjhR8UwMLNqPH/lJGpTTztR1CyCg==",
-      "signed_at": "2026-12-15T01:42:54.740Z",
+      "signed_at": "2026-12-15T02:56:56.301Z",
       "cwe_refs": [
         "CWE-1395",
         "CWE-1426"
@@ -441,7 +441,7 @@
       ],
       "last_threat_review": "2026-12-14",
       "signature": "EJf2DdAPQ3q3T8YOqvENv+ysVHowBQZkb4HWdXwhQa9gfF6ELksxdm1rCnMybrNahma5MEcJ8WaRdwlLM+QSBg==",
-      "signed_at": "2026-12-15T01:42:54.740Z",
+      "signed_at": "2026-12-15T02:56:56.301Z",
       "cwe_refs": [
         "CWE-918"
       ],
@@ -481,7 +481,7 @@
       "framework_gaps": [],
       "last_threat_review": "2026-12-14",
       "signature": "3TOIw0R2CGc3VSv8BYKh32eDtGnuJwcd4ZBu5W2b98sCxQuowK1ZOa8Gr4+izVM/+nln4h0EQHc2AoDLPLuXBA==",
-      "signed_at": "2026-12-15T01:42:54.740Z",
+      "signed_at": "2026-12-15T02:56:56.302Z",
       "cwe_refs": [
         "CWE-1188"
       ],
@@ -516,7 +516,7 @@
       "framework_gaps": [],
       "last_threat_review": "2026-12-14",
       "signature": "0FNgWN+CiX45MKymd2HXmFz4a5LfPJizMmt7RP8bpZ9RJ3Pb5rdkviziv8fPTZGbxl0bmkfFmJIatm+r7lNrAA==",
-      "signed_at": "2026-12-15T01:42:54.741Z",
+      "signed_at": "2026-12-15T02:56:56.302Z",
       "forward_watch": [
         "New AI attack classes as ATLAS v6 publishes",
         "Post-quantum adversary capability timeline",
@@ -557,7 +557,7 @@
       "framework_gaps": [],
       "last_threat_review": "2026-12-14",
       "signature": "UIlNoR4/si9ZYwm4EU86kzWxBAzfSEj/AZMbiDWEhER5WFghY3814l64k45J2b4n5rs2zLFIofcyTaEYhTvsDQ==",
-      "signed_at": "2026-12-15T01:42:54.741Z",
+      "signed_at": "2026-12-15T02:56:56.303Z",
       "d3fend_refs": [
         "D3-EAL",
         "D3-FAPA",
@@ -599,7 +599,7 @@
       "framework_gaps": [],
       "last_threat_review": "2026-12-14",
       "signature": "sBdfiOQgEeLXIIcXarZFfNIdFRnNyTIZw/IXBp5cFysEk9FSUrfEQj0WblNoqdJH0fJG4G3BeYR+edYweoU1BQ==",
-      "signed_at": "2026-12-15T01:42:54.741Z",
+      "signed_at": "2026-12-15T02:56:56.303Z",
       "forward_watch": [
         "New CISA KEV entries",
         "New ATLAS TTP additions in each ATLAS release",
@@ -668,7 +668,7 @@
       ],
       "last_threat_review": "2026-11-20",
       "signature": "x9MbJXlF9p47HL/TzA9Y7x6pJIYCF4cjPvtcIw6BPMuwszzkH5LOoqZt3SI+8jR58cSPjdciNhmpHzxaew1QDw==",
-      "signed_at": "2026-12-15T01:42:54.742Z",
+      "signed_at": "2026-12-15T02:56:56.303Z",
       "cwe_refs": [
         "CWE-327"
       ],
@@ -718,7 +718,7 @@
       ],
       "last_threat_review": "2026-12-14",
       "signature": "/AppSnUf3geieDRSYkKemEK8lX2VeqB0yid7ie4mruB6bkz9eqzILFtZQ+y2dKkQl6jPQv3axSaHDB9+fTHICQ==",
-      "signed_at": "2026-12-15T01:42:54.742Z",
+      "signed_at": "2026-12-15T02:56:56.304Z",
       "d3fend_refs": [
         "D3-EAL",
         "D3-FCR",
@@ -764,7 +764,7 @@
       ],
       "last_threat_review": "2026-12-14",
       "signature": "YfU7D5nRvOpWOsNmCjEhqldHsBvX2vkhLs5JyuoCodz2o+AHN2ejhQeLGliN11uSeVb8kibDUUqg4Q1NDXWrAg==",
-      "signed_at": "2026-12-15T01:42:54.742Z",
+      "signed_at": "2026-12-15T02:56:56.304Z",
       "cwe_refs": [
         "CWE-1188"
       ],
@@ -817,7 +817,7 @@
       "framework_gaps": [],
       "last_threat_review": "2026-12-14",
       "signature": "MGyTm1HAovaigK2exYxOX/4Ubq42nhXJHkac7NQvBTNusuXUg3rjDePIJ/1LMdFLbWREzDznJ1A39zWcxyFmAA==",
-      "signed_at": "2026-12-15T01:42:54.743Z"
+      "signed_at": "2026-12-15T02:56:56.304Z"
     },
     {
       "name": "attack-surface-pentest",
@@ -898,7 +898,7 @@
         "Pwn2Own Berlin 2026 (disclosed 2026-05-14, embargo ends 2026-08-12) — Microsoft Edge 4-bug sandbox escape by Orange Tsai (DEVCORE); forward-watch only (browser sandbox, out of current playbook scope); track Microsoft Edge security advisory and KEV add"
       ],
       "signature": "78+9ok7wepcttYDMYDEncbUbCxsB3WgmSUZZC7srnVJNyf6mrTkOEaX8XGro3/KtfxZDQX3sThMo5Zek+5y9CA==",
-      "signed_at": "2026-12-15T01:42:54.743Z"
+      "signed_at": "2026-12-15T02:56:56.305Z"
     },
     {
       "name": "fuzz-testing-strategy",
@@ -960,7 +960,7 @@
         "OSS-Fuzz-Gen / AI-assisted harness generation becoming the default expectation for OSS maintainers"
       ],
       "signature": "e4/0D3j+fPDoRR5jgdRkvwFhtAc1nesU6OHE2KftaiV+5j9jRcpzKnRtIj89Rlm97kZuJNtBj8lsqQbtEcArCw==",
-      "signed_at": "2026-12-15T01:42:54.743Z"
+      "signed_at": "2026-12-15T02:56:56.305Z"
     },
     {
       "name": "dlp-gap-analysis",
@@ -1040,7 +1040,7 @@
         "Quebec Law 25, India DPDPA, KSA PDPL enforcement actions naming AI-tool prompt data as in-scope personal information"
       ],
       "signature": "5/vsYC981lGWPohJ2EUAkOEAe8gcjVZyB5XLcck049Y+92Q/sDclXconSR2xkmlKEmi8vXiR9MXVMCw5JQ5jAQ==",
-      "signed_at": "2026-12-15T01:42:54.744Z"
+      "signed_at": "2026-12-15T02:56:56.305Z"
     },
     {
       "name": "supply-chain-integrity",
@@ -1125,7 +1125,7 @@
         "Pwn2Own Berlin 2026 (disclosed 2026-05-14, embargo ends 2026-08-12) — NVIDIA Megatron Bridge path traversal by haehae; AI training-stack file-system trust boundary; track patch and SBOM-attestation impact"
       ],
       "signature": "cU3Ff9H6xCAPxt11m82oVde7dRqO9L+ntnmtQCrYxPwjgTpvnL0i/vhB8TnbL2gf2z6CODu/Zy8shmc2FKJiCQ==",
-      "signed_at": "2026-12-15T01:42:54.744Z"
+      "signed_at": "2026-12-15T02:56:56.306Z"
     },
     {
       "name": "defensive-countermeasure-mapping",
@@ -1177,7 +1177,7 @@
       ],
       "last_threat_review": "2026-10-04",
       "signature": "TqVBszMl4yvaZuZJhGEmTtwVXso3n9bbeZx2xYmXCjUmLXrw9x/BdH4ZHTZqrh1XKigY8iW7s4TRsh85kaLYCQ==",
-      "signed_at": "2026-12-15T01:42:54.744Z"
+      "signed_at": "2026-12-15T02:56:56.306Z"
     },
     {
       "name": "identity-assurance",
@@ -1251,7 +1251,7 @@
       ],
       "last_threat_review": "2026-11-20",
       "signature": "4kdtaziCwmZNcPZPggh94Mvne9SruyOjHmBT654ijN0r38UmURCLmrqH8/tbKWPpzd+JjPOrVMYKvdDGJb+7BA==",
-      "signed_at": "2026-12-15T01:42:54.744Z"
+      "signed_at": "2026-12-15T02:56:56.306Z"
     },
     {
       "name": "ot-ics-security",
@@ -1310,7 +1310,7 @@
       "d3fend_refs": [],
       "last_threat_review": "2026-12-14",
       "signature": "k7pL0HY1ZncePlwXQk909k5b+MDqDR7UVesmVPF9TqEIUO8GtFltlDM81EjmSy58Mdi71WsMY/cuGe6hu1s4Dg==",
-      "signed_at": "2026-12-15T01:42:54.745Z"
+      "signed_at": "2026-12-15T02:56:56.306Z"
     },
     {
       "name": "coordinated-vuln-disclosure",
@@ -1374,7 +1374,7 @@
         "NYDFS 23 NYCRR 500 amendments potentially adding explicit CVD program requirements"
       ],
       "signature": "ei8lONKXETC/ZH1TTRUpaGZmrLl5WRKVAqVMmoqYlIrmLnSTUbfztO38TYCO45gULkntP0TztQmCypG3RZ8/Aw==",
-      "signed_at": "2026-12-15T01:42:54.745Z"
+      "signed_at": "2026-12-15T02:56:56.307Z"
     },
     {
       "name": "threat-modeling-methodology",
@@ -1428,7 +1428,7 @@
         "PASTA v2 updates incorporating AI/ML application threats"
       ],
       "signature": "wLbcU1fFpHj2ZJNqG+54w9h43IqKNarlj2nkqciWPfPDY0mzeFie1wqWeI7PE4Df8NlYy3R9zj6ZorQTQcRvBg==",
-      "signed_at": "2026-12-15T01:42:54.745Z"
+      "signed_at": "2026-12-15T02:56:56.307Z"
     },
     {
       "name": "webapp-security",
@@ -1510,7 +1510,7 @@
       ],
       "last_threat_review": "2026-12-14",
       "signature": "ROFHX04fjG8kxHS3dtpLzLq/IQyMvCat/ovXd/9GEEOuhg8w8tw2NJh5l1DF63ZgCJL8hL9D1iTM/QdoP+k+BQ==",
-      "signed_at": "2026-12-15T01:42:54.745Z",
+      "signed_at": "2026-12-15T02:56:56.307Z",
       "forward_watch": [
         "NGINX Rift CVE-2026-42945 (disclosed 2026-05-13, source depthfirst) — VulnCheck flagged exploitation attempts from 2026-05-16; CISA KEV does not list it; AI-assisted discovery angle; track for KEV listing and F5 advisory K000161019 updates affecting front-door web app deployments"
       ]
@@ -1571,7 +1571,7 @@
       ],
       "last_threat_review": "2026-12-14",
       "signature": "h2nGHwF6oqprMy9p/4NPcB+NDrHm2x5DQia3ufhNzFPGH+QpjDz+m8b8i4S0CQ9L81QRDie0zrlBp9Z89bBZAA==",
-      "signed_at": "2026-12-15T01:42:54.746Z"
+      "signed_at": "2026-12-15T02:56:56.307Z"
     },
     {
       "name": "sector-healthcare",
@@ -1638,7 +1638,7 @@
       ],
       "last_threat_review": "2026-12-14",
       "signature": "Wd7N2g0WyEIYqDL7RsLTljae03yswqxrXdxf9AHvarPiAoY2wLFcovU4MZoErOHCnHsQe/fEpxfwBB/7zogYDw==",
-      "signed_at": "2026-12-15T01:42:54.746Z"
+      "signed_at": "2026-12-15T02:56:56.308Z"
     },
     {
       "name": "sector-financial",
@@ -1729,7 +1729,7 @@
         "TIBER-EU framework v2.0 alignment with DORA TLPT RTS (JC 2024/40); cross-recognition with CBEST and iCAST"
       ],
       "signature": "fz9A/g3V7Ec34ppoxMzbFA5Caj+40U5Me+x+EXApwF3ciN3t2O0AEnbSkugcoR0KP8qTOFeWawekrTOEZ+tdAA==",
-      "signed_at": "2026-12-15T01:42:54.746Z"
+      "signed_at": "2026-12-15T02:56:56.308Z"
     },
     {
       "name": "sector-federal-government",
@@ -1807,7 +1807,7 @@
         "Australia PSPF 2024 revision and ISM quarterly updates — track for Essential Eight Maturity Level requirements for federal entities"
       ],
       "signature": "ubrQrOQMqSBkX2DFykFrA42s/DT0nzvwDShYDMDEx0Q2c3mHpB8ppTOPBMlyK0Fdu6Fg5p3Tp5cxviD5qjd3Dg==",
-      "signed_at": "2026-12-15T01:42:54.747Z"
+      "signed_at": "2026-12-15T02:56:56.308Z"
     },
     {
       "name": "sector-energy",
@@ -1882,7 +1882,7 @@
         "ICS-CERT advisory feed (https://www.cisa.gov/news-events/cybersecurity-advisories/ics-advisories) for vendor CVEs in Siemens, Rockwell, Schneider Electric, ABB, GE Vernova, Hitachi Energy, AVEVA / OSIsoft PI"
       ],
       "signature": "X+tWAGqFIDtyqam1T7DJIGHXr58h1x8mw++1Nld020xtqIwn5E7IYiFVTW1WdMu6OwUk8d7haGGK2byGOT31Dw==",
-      "signed_at": "2026-12-15T01:42:54.747Z"
+      "signed_at": "2026-12-15T02:56:56.309Z"
     },
     {
       "name": "sector-telecom",
@@ -1972,7 +1972,7 @@
         "O-RAN SFG / WG11 security specifications"
       ],
       "signature": "v+MtiSUgVo11E2VIVCEMJOdY+oGIbTpR4pn762qlYDoEs4hvHyuWoJQfzGTc3WaDPxTxmxarYkhEnTYchd8MBA==",
-      "signed_at": "2026-12-15T01:42:54.747Z"
+      "signed_at": "2026-12-15T02:56:56.309Z"
     },
     {
       "name": "api-security",
@@ -2050,7 +2050,7 @@
       ],
       "last_threat_review": "2026-12-14",
       "signature": "Sa6NRZ/6vr5hlFazsa6JXfsKovhEvV7c2j/+GItIRl7aQX7tPXZIjbDS3GlEHSQ2gH/F4LQI91uBFV3dPo1kCQ==",
-      "signed_at": "2026-12-15T01:42:54.748Z",
+      "signed_at": "2026-12-15T02:56:56.309Z",
       "forward_watch": [
         "NGINX Rift CVE-2026-42945 (disclosed 2026-05-13, source depthfirst) — VulnCheck flagged exploitation attempts from 2026-05-16; CISA KEV does not list it; track for KEV listing and F5 advisory K000161019 updates affecting API gateway / reverse-proxy deployments",
         "Pwn2Own Berlin 2026 (disclosed 2026-05-14, embargo ends 2026-08-12) — LiteLLM 3-bug SSRF + Code Injection chain by k3vg3n; LLM-proxy API surface; track upstream patch and CVE assignments",
@@ -2147,7 +2147,7 @@
         "CISA KEV additions for cloud-control-plane CVEs (IMDSv1 abuses, federation token mishandling, cross-tenant boundary failures); CISA Cybersecurity Advisories for cross-cloud advisories"
       ],
       "signature": "jbp7bS1KOhy0TcnjZQTfzqD912+xQuxT4uyj2u4mYvW1tAsGMPQdfnuaMyc3jxCtsaCF/pniXExGTYCX1vepBw==",
-      "signed_at": "2026-12-15T01:42:54.748Z"
+      "signed_at": "2026-12-15T02:56:56.310Z"
     },
     {
       "name": "container-runtime-security",
@@ -2219,7 +2219,7 @@
       ],
       "last_threat_review": "2026-12-14",
       "signature": "hoV0NvtWNmMstvlKNs4dw29jCtBtLx386hCpf07WgA0RW+a336ueUMs1C0tq4i3ZRQcUSHSoD3vNfG5QmakfBw==",
-      "signed_at": "2026-12-15T01:42:54.749Z",
+      "signed_at": "2026-12-15T02:56:56.310Z",
       "forward_watch": [
         "Pwn2Own Berlin 2026 (disclosed 2026-05-14, embargo ends 2026-08-12) — NVIDIA Container Toolkit container escape ($50K award) by chompie / IBM X-Force XOR; high-severity container/hypervisor boundary break; track patch and KEV add post-embargo"
       ]
@@ -2302,7 +2302,7 @@
         "MITRE ATLAS release 2026.06 (June 2026) added AML.T0113 (Steal Web Session Cookie), AML.T0091.001 (Use Alternate Authentication Material: Web Session Cookie) and AML.T0114 (AI Service Web Interface) to release 2026.05 and removed no technique ids. Earlier releases shipped the AML.T0010 sub-technique expansion and the agentic-AI techniques this forecast tracked (\"Publish Poisoned AI Agent Tool\", \"Escape to Host\"). Forward watch: subsequent monthly ATLAS releases, for updates to agentic-AI TTPs and MLOps-pipeline-specific techniques"
       ],
       "signature": "joVVlnOB/c1ETyLyvKBF1HN6B6RyVmlx7pMrMH24sF9luChgoScx8tu+/OA05FSFSUpVhGp8tnk/88wpvC7fBQ==",
-      "signed_at": "2026-12-15T01:42:54.749Z"
+      "signed_at": "2026-12-15T02:56:56.311Z"
     },
     {
       "name": "incident-response-playbook",
@@ -2376,7 +2376,7 @@
         "NYDFS 23 NYCRR 500.17 amendments tightening ransom-payment 24h disclosure operationalization"
       ],
       "signature": "nHFLth/fe17n7+yK6ELgEphQbdJeoSedKRqf0yq1iGYW+BALwIyuOZW97mDF7dM+rhBsveHI5PxGn8v+pLA0Dg==",
-      "signed_at": "2026-12-15T01:42:54.749Z"
+      "signed_at": "2026-12-15T02:56:56.311Z"
     },
     {
       "name": "ransomware-response",
@@ -2455,7 +2455,7 @@
       ],
       "last_threat_review": "2026-12-14",
       "signature": "6RkxaDvcOn9cN4+JZT0ArnRPBpdRYYPZ9ANv4Zl56SRLS+qeyD4P+b1Ec2aD0jdUCGbOxdFmzb2QHykpv3VcBQ==",
-      "signed_at": "2026-12-15T01:42:54.750Z"
+      "signed_at": "2026-12-15T02:56:56.311Z"
     },
     {
       "name": "email-security-anti-phishing",
@@ -2525,7 +2525,7 @@
       ],
       "last_threat_review": "2026-11-20",
       "signature": "1hxo5Tt2yCuEEytC+1Akp//62maZCwmn6+X7kXqFenEFObgN5o1UOcHRZM+X5fsGTA2tARmJ4f5mQxtI6FXmAQ==",
-      "signed_at": "2026-12-15T01:42:54.750Z"
+      "signed_at": "2026-12-15T02:56:56.312Z"
     },
     {
       "name": "age-gates-child-safety",
@@ -2599,7 +2599,7 @@
         "US state adult-site age-verification laws — 19+ states by mid-2026 (TX HB 1181 upheld by SCOTUS June 2025 in Free Speech Coalition v. Paxton); track ongoing challenges in remaining states"
       ],
       "signature": "487u9jEBns4KE2m3b0VD+7ioGfgfs9O3XnZDt4u4d54Yf8O5HFFEWy5b+JwZwXHl6vanz3k07nNBsTocbokSDA==",
-      "signed_at": "2026-12-15T01:42:54.750Z"
+      "signed_at": "2026-12-15T02:56:56.312Z"
     },
     {
       "name": "cloud-iam-incident",
@@ -2681,7 +2681,7 @@
       ],
       "last_threat_review": "2026-11-20",
       "signature": "PPenYIyfX4TrYh6PZ7bLqAMM7gG0zZ6N1B4NemH70fzg39jvrf8ViaiuPi1o9ahladfaBH2Z7AhXa4Exm0PoCQ==",
-      "signed_at": "2026-12-15T01:42:54.751Z",
+      "signed_at": "2026-12-15T02:56:56.313Z",
       "forward_watch": [
         "AWS IAM Identity Center session-policy refresh and step-up-on-admin enforcement (anticipated 2026-H2 release)",
         "GCP Workload Identity Federation principal-set attribute mapping tightening (post-2026 Q3 Federation hardening guide)",
@@ -2777,7 +2777,7 @@
       ],
       "last_threat_review": "2026-11-20",
       "signature": "zH+/uwG/c+D87si+M7s4pcoSFwZe2HfzfRzoUaDj94ElPi8TcovyloH7hiyfPVjeXYTOmIdWrSZhYNtRLDqnCg==",
-      "signed_at": "2026-12-15T01:42:54.751Z",
+      "signed_at": "2026-12-15T02:56:56.313Z",
       "forward_watch": [
         "Entra ID conditional access evolution post-Midnight Blizzard — Microsoft's 2025-2026 commitments on legacy-tenant MFA enforcement and OAuth-app consent gating",
         "Okta IPSIE (Interoperability Profile for Secure Identity in the Enterprise) OpenID Foundation working-group output and adoption timeline",
@@ -2849,7 +2849,7 @@
       "d3fend_refs": [],
       "last_threat_review": "2026-11-20",
       "signature": "mUk4g2OO4bQFbNkKjbR8cVcHAX96C/oHw42NSapUZF71jSpKQg3pssCK3qTvXlQSaIw9cLRVAQSJobR14z5PCA==",
-      "signed_at": "2026-12-15T01:42:54.751Z"
+      "signed_at": "2026-12-15T02:56:56.313Z"
     },
     {
       "name": "mail-server-hardening",
@@ -2908,7 +2908,7 @@
       "d3fend_refs": [],
       "last_threat_review": "2026-11-20",
       "signature": "Nr0mrfkyHEEc1Qp5AdfAZRBfemXn6Ou4eyPJmKu0m7cgFRed8d3RzpuQE5m5ZRzvHdJqsa9mKDoYvy2WUdVoBg==",
-      "signed_at": "2026-12-15T01:42:54.751Z"
+      "signed_at": "2026-12-15T02:56:56.313Z"
     },
     {
       "name": "network-trust",
@@ -2964,7 +2964,7 @@
       "d3fend_refs": [],
       "last_threat_review": "2026-11-20",
       "signature": "xSlnVCVAmkiMB0YLRrM10kIxTQO6Nez94RiLWwCGg3bhSIHRVGBT6hpkn1KUI2xb+R1atjSuWSlgmCw7iy5+Bw==",
-      "signed_at": "2026-12-15T01:42:54.752Z"
+      "signed_at": "2026-12-15T02:56:56.314Z"
     },
     {
       "name": "audit-log-integrity",
@@ -3019,7 +3019,7 @@
       "d3fend_refs": [],
       "last_threat_review": "2026-11-20",
       "signature": "y2mPAM26X/uxhmHMBq+iYP6mCzzVuPgmYeg/eHgcCZvXkI/GEuAfp5hX9/aiqheyZ/Hk+5VyZ+MbsGagfobrBw==",
-      "signed_at": "2026-12-15T01:42:54.752Z"
+      "signed_at": "2026-12-15T02:56:56.314Z"
     },
     {
       "name": "self-update-integrity",
@@ -3073,7 +3073,7 @@
       "d3fend_refs": [],
       "last_threat_review": "2026-11-20",
       "signature": "vJrKXE/8a10d5VCWC19xiDLExrcKEXDH/g6lRMSd/W4d03SSvLSrxfyGnN8YpIlOzDPyAaChEX6jUgXNGVpMCQ==",
-      "signed_at": "2026-12-15T01:42:54.752Z"
+      "signed_at": "2026-12-15T02:56:56.314Z"
     },
     {
       "name": "multitenancy-isolation",
@@ -3131,7 +3131,7 @@
       "d3fend_refs": [],
       "last_threat_review": "2026-11-20",
       "signature": "SjBIvBJQjdeRXqQk1fgGbV/HMk9jDmz+u8o37JcDD/X8p3x/zAGRPk+CqjbJdBd+vxDS0n0gk9anh4NDwSubBA==",
-      "signed_at": "2026-12-15T01:42:54.752Z"
+      "signed_at": "2026-12-15T02:56:56.314Z"
     },
     {
       "name": "decompression-dos",
@@ -3190,7 +3190,7 @@
       "d3fend_refs": [],
       "last_threat_review": "2026-11-20",
       "signature": "jt3wUfEMV53BLcOHQRyFsO9+dc5Z2HERV54KVUCF3Z71p5e900J6Ao+QnQ3OBYjNW3IPlt/vdARMNfPR3RSmDA==",
-      "signed_at": "2026-12-15T01:42:54.752Z"
+      "signed_at": "2026-12-15T02:56:56.315Z"
     },
     {
       "name": "log-injection-telemetry",
@@ -3245,7 +3245,7 @@
       "d3fend_refs": [],
       "last_threat_review": "2026-11-20",
       "signature": "Rlkp9xCQYE1dbx2emFMkOZuofUtSWC/+aS8UkfaAVpBOdEhmCyYPmMdXDl59z3zm++Bo2laiurEVBqTmVAvGBQ==",
-      "signed_at": "2026-12-15T01:42:54.752Z"
+      "signed_at": "2026-12-15T02:56:56.315Z"
     },
     {
       "name": "privacy-consent-ops",
@@ -3300,11 +3300,11 @@
       "d3fend_refs": [],
       "last_threat_review": "2026-11-20",
       "signature": "meXFTsLfWMiV+kKfJQ1ihQt1JdoQw6jpHeUudvOvbCrQsUUcZ10bNe3sO2PMexw+5NM0wWgeBNIlDv7VI8AYAA==",
-      "signed_at": "2026-12-15T01:42:54.753Z"
+      "signed_at": "2026-12-15T02:56:56.315Z"
     }
   ],
   "manifest_signature": {
     "algorithm": "Ed25519",
-    "signature_base64": "apQ6npqJFBVPgyaUR4kbLV+6HU7iqwDUsH45RnunFj1q7sD69PHPgntMe6e7WTyfqFnwzN51FzFNJVNtfvjGBg=="
+    "signature_base64": "9+MP0TDOg0jXJ/EHyscSCYt4cGPpvT4P3Al3uKS5V4J3juUrsKNX/DQZzLAHbyQT+rZfMoys/VcUwK5shsfqBQ=="
   }
 }

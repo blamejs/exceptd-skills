@@ -1043,15 +1043,27 @@ function hasReadableStdin() {
   if (typeof st.isFIFO === "function" && st.isFIFO()) return true;
   if (typeof st.isSocket === "function" && st.isSocket()) return true;
   if (typeof st.isCharacterDevice === "function" && st.isCharacterDevice()) return true;
-  // On win32 a pipe has the file type bits 0o010000 (S_IFIFO), but isFIFO()
-  // returns false and isTTY is undefined.
-  if (process.platform === "win32" && (st.mode & 0o170000) === 0o010000) return true;
   // Regular file (`exceptd run <evidence.json`); size 0 is an empty file.
   if (typeof st.size === "number" && st.size > 0) return true;
   // A win32 pipe fstats as a regular file of size 0 with bytes queued, so this
   // branch must NOT gate on size — that silently skips every `echo {} | exceptd`.
   if (process.platform === "win32" && process.stdin.isTTY === false) return true;
   return false;
+}
+
+/**
+ * The note for a result when standard input is a pipe on win32 that
+ * hasReadableStdin() does not read: its file type bits are 0o010000 (S_IFIFO),
+ * isFIFO() returns false and isTTY is undefined. Such a pipe can stay open
+ * without data, and a read of it would not return, so it is read only with
+ * `--evidence -`. Returns null for every other input.
+ */
+function unreadPipeNote(verb) {
+  if (process.platform !== "win32" || process.stdin.isTTY !== undefined) return null;
+  let st;
+  try { st = fs.fstatSync(0); } catch { return null; }
+  if ((st.mode & 0o170000) !== 0o010000) return null;
+  return `Standard input is a pipe, and ${verb} did not read it. On Windows, ${verb} reads evidence from a pipe only with --evidence -. If you piped evidence, run the command again with --evidence - and one JSON document.`;
 }
 
 /**
@@ -3274,6 +3286,8 @@ function cmdRun(runner, args, runOpts, pretty) {
 
   let result = runner.run(playbookId, directiveId, submission, runOpts);
   if (result && upstreamCheck) result.upstream_check = upstreamCheck;
+  const stdinNote = args.evidence ? null : unreadPipeNote("run");
+  if (result && stdinNote) result.stdin_not_read = stdinNote;
 
   // Hoisted to the envelope top so a consumer sees the air-gap disposition
   // without descending into phases.govern.
@@ -3376,6 +3390,7 @@ function cmdRun(runner, args, runOpts, pretty) {
         };
         if (obj.blocked_by && hints[obj.blocked_by]) lines.push(`  ${hints[obj.blocked_by]}`);
       }
+      if (obj.stdin_not_read) lines.push(`  ${obj.stdin_not_read}`);
       lines.push("  Full envelope: re-run with --json");
       return lines.join("\n");
     });
@@ -3482,6 +3497,8 @@ function cmdRun(runner, args, runOpts, pretty) {
         pretty,
       );
     }
+    // The note goes to stderr as well, so that formats without a field for it show it.
+    if (stdinNote) process.stderr.write(`[exceptd] note: ${stdinNote}\n`);
     // --format wins over --json, and says so: a script piping for JSON that adds
     // --format markdown would otherwise get non-JSON with no signal.
     if ((args.json || global.__exceptdWantJson) && requested !== "json") {
@@ -3515,12 +3532,14 @@ function cmdRun(runner, args, runOpts, pretty) {
         classification: cls, rwep, blast_radius: blast, matched_cves: cves,
         feeds_into: next, jurisdiction_clocks: clocks, evidence_hash: result.evidence_hash,
         ...(result.plugin ? { plugin: result.plugin } : {}),
+        ...(result.stdin_not_read ? { stdin_not_read: result.stdin_not_read } : {}),
       }, pretty);
       return;
     }
     if (requested === "markdown") {
       if (result.plugin) result = oneLinePluginText(result);
       const lines = result.plugin ? [pluginLine(result.plugin), `plugin-digest: ${result.plugin.digest}`, ""] : [];
+      if (result.stdin_not_read) lines.push(`> ${result.stdin_not_read}`, "");
       lines.push(`# exceptd run: ${result.playbook_id}`);
       lines.push(`session-id: ${result.session_id}`);
       lines.push(`evidence-hash: ${result.evidence_hash}`);
@@ -3614,6 +3633,7 @@ function cmdRun(runner, args, runOpts, pretty) {
         lines.push(`> plugin changed: ${dfl.prior_plugin_digest || "(no digest in the attestation)"} -> ${dfl.new_plugin_digest}`);
       }
     }
+    if (obj.stdin_not_read) lines.push(`> ${obj.stdin_not_read}`);
     // --upstream-check fired a network call; the operator who asked "am I current?"
     // gets a one-line answer without grepping the JSON envelope.
     if (obj.upstream_check) {
@@ -7220,7 +7240,12 @@ function cmdAiRun(runner, args, runOpts, pretty) {
     if (args.evidence) {
       // The shape guard `run` applies at its read boundary: without it, `null` /
       // `[]` / a scalar runs as if empty. The streaming path is unaffected.
-      try { payload = asEvidenceObject(readEvidence(args.evidence)); }
+      // An evidence-event wrapper is unwrapped as it is on piped stdin.
+      try {
+        const read = readEvidence(args.evidence);
+        const wrapped = args.evidence === "-" && read && typeof read === "object" && !Array.isArray(read) && read.event === "evidence";
+        payload = asEvidenceObject(wrapped ? read.payload : read);
+      }
       catch (e) { return emitError(`ai-run: failed to read --evidence: ${e.message}`, null, pretty); }
     } else if (hasReadableStdin()) {
       // hasReadableStdin() fstat-probes first; a wrapped-stdin harness hangs on
@@ -7275,6 +7300,11 @@ function cmdAiRun(runner, args, runOpts, pretty) {
         { playbook: playbookId, verb: "ai-run" },
         pretty
       );
+    }
+    const stdinNote = args.evidence ? null : unreadPipeNote("ai-run --no-stream");
+    if (stdinNote) {
+      process.stderr.write(`[exceptd] note: ${stdinNote}\n`);
+      if (result) result.stdin_not_read = stdinNote;
     }
     if (!result || result.ok === false) {
       // Through emit(), so the body lands on stdout beside the success path and
@@ -7340,6 +7370,7 @@ function cmdAiRun(runner, args, runOpts, pretty) {
       session_id: result.session_id,
       evidence_hash: result.evidence_hash,
       ...(result.collector_warnings ? { collector_warnings: result.collector_warnings } : {}),
+      ...(result.stdin_not_read ? { stdin_not_read: result.stdin_not_read } : {}),
       phases: {
         govern: governEvent,
         direct: directEvent,

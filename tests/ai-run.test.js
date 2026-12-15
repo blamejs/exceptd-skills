@@ -51,9 +51,8 @@ const FLAT_SECRETS = JSON.stringify({
 
 
 // The guard above only fires on `--evidence`, but --no-stream also reads piped
-// stdin. A test harness can wrap stdin so that it is not a pipe, so the tests
-// below first check that the auto-stdin path is reachable. tests/cli.test.js
-// asserts on every platform that a spawnSync pipe is read.
+// stdin on POSIX. On Windows a spawnSync pipe is read only with --evidence -, so
+// the tests below first check that the auto-stdin path is reachable.
 function autoStdinReachable() {
   const probe = cli(["ai-run", "secrets", "--no-stream", "--json"], {
     input: JSON.stringify({ signal_overrides: { "aws-secret-access-key": "hit", "github-personal-access-token": "hit" } }),
@@ -91,7 +90,7 @@ test("H2: ai-run --no-stream still accepts a well-formed object submission", () 
 
 test("H2: ai-run --no-stream rejects a bare non-object piped via stdin (no --evidence flag)", (t) => {
   if (!autoStdinReachable()) {
-    t.skip("spawnSync stdin pipe is not auto-read in this environment; the guard is exercised via --evidence above");
+    t.skip("spawnSync stdin pipe is not auto-read on win32; the guard is exercised via --evidence above");
     return;
   }
   const r = cli(["ai-run", "secrets", "--no-stream", "--json"], { input: "null" });
@@ -102,7 +101,7 @@ test("H2: ai-run --no-stream rejects a bare non-object piped via stdin (no --evi
 
 test("H2: ai-run --no-stream still reads a valid bare submission piped via stdin", (t) => {
   if (!autoStdinReachable()) {
-    t.skip("spawnSync stdin pipe is not auto-read in this environment");
+    t.skip("spawnSync stdin pipe is not auto-read on win32");
     return;
   }
   const r = cli(["ai-run", "secrets", "--no-stream", "--json"], {

@@ -342,9 +342,8 @@ const FLAT_SECRETS = JSON.stringify({
 
 
 // The guard above only fires on `--evidence`, but --no-stream also reads piped
-// stdin. A test harness can wrap stdin so that it is not a pipe, so the tests
-// below first check that the auto-stdin path is reachable. tests/cli.test.js
-// asserts on every platform that a spawnSync pipe is read.
+// stdin on POSIX. On Windows a spawnSync pipe is read only with --evidence -, so
+// the tests below first check that the auto-stdin path is reachable.
 function autoStdinReachable() {
   const probe = cli(["ai-run", "secrets", "--no-stream", "--json"], {
     input: JSON.stringify({ signal_overrides: { "aws-secret-access-key": "hit", "github-personal-access-token": "hit" } }),
