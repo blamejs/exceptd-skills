@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:0f0099dd-19c3-484a-ad8b-51b48c6275fb",
+  "serialNumber": "urn:uuid:e3dd005b-dfce-418e-b884-e1b89cc7efc8",
   "version": 1,
   "metadata": {
     "timestamp": "2026-12-15T00:00:00.000Z",
@@ -29,7 +29,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "f37dd48614cfedd0fe1e51cee9d84be9d13d28c5462ed725a7a334ea65a2be02"
+          "content": "8ea497da0bd5f4a693f1cc9df42ff3ea9d787155a09f8ab47437f934ace833d3"
         }
       ],
       "externalReferences": [
@@ -124,11 +124,11 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "c5734ef31d41a5de95867051c82b02b10b870dcb58fb18f189eb591116f80ec2"
+          "content": "58f02a12c088e5a9683e991adf047fe3a7d6e7a6e2f8f21951a34ef7042ab5ad"
         },
         {
           "alg": "SHA3-512",
-          "content": "233599e4800f2d3268d8431b20eda2218e17b6d2061e2d80093684809cef59b543a8ae84c280513c558bee0989f92abd58b7425b0901c7daf8a8a62b0cfbac5b"
+          "content": "e3ae1cd758f0274b78185f2da542754d3419b82f5e5832a2ce03ae42eeca93068e6196beae7535d879c6c8980a71a3226bd801fd17e286476d7772a3607cee95"
         }
       ]
     },
@@ -289,11 +289,11 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "901efc5cadf6aef5aa9db634abb1195effa444655c0b787ac016a6de138e2d6c"
+          "content": "8e3b9e2a327c3fff1d9bdc68254b7196e140c670ad8f3a8733fbbd92e7efea13"
         },
         {
           "alg": "SHA3-512",
-          "content": "ca05d87bba73bf92f710a0e0e00f3924b375d5ff3ba5237205d463f6789ac67b2ce78a4d1135b56ced7703b870d75c30d4ea8d3485c9d9aaa15aaf0a8d1a84f9"
+          "content": "d4465c77e930df4d59f58836b113273538b0dcbd2957c934765dc7a65bb56b9014692eae28e5843965e1830a50b49ebd1f1b30adbfadb3a28c8b2d6fb543d576"
         }
       ]
     },
@@ -2104,11 +2104,11 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "abe2f2be2b5876444c6638296aa8bb7be3cdd7b6f004dd868f6aa14ee79cdbaa"
+          "content": "ba345f1c496d727e488d5d85bfae77755c49466499b188711d2e705af1d5bce1"
         },
         {
           "alg": "SHA3-512",
-          "content": "b62d059caa9b99e4df602b1fb26f5594a5639aa71b8c39832c2654d58703ab10090462a5d226075d12f0613276f34cfdf4cf9edbb4306fe32742b61fc83f0e8b"
+          "content": "82f52f76875eec349109023cf3424ed2389f4febbf5952c60581ed3e92b9c7d2dd0f9f1cda62a3e8cdbad08883d0d44e1be04f96800f923fd7a092ca1e11659d"
         }
       ]
     },

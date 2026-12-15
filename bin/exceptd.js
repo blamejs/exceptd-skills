@@ -1051,6 +1051,9 @@ function hasReadableStdin() {
   return false;
 }
 
+/** The values `run --format` accepts. */
+const RUN_FORMATS = Object.freeze(["summary", "markdown", "csaf-2.0", "csaf", "sarif", "openvex", "json"]);
+
 /**
  * The note for a result when standard input is a pipe on win32 that
  * hasReadableStdin() does not read: its file type bits are 0o010000 (S_IFIFO),
@@ -3288,6 +3291,10 @@ function cmdRun(runner, args, runOpts, pretty) {
   if (result && upstreamCheck) result.upstream_check = upstreamCheck;
   const stdinNote = args.evidence ? null : unreadPipeNote("run");
   if (result && stdinNote) result.stdin_not_read = stdinNote;
+  // The note goes to stderr as well, so that formats without a field for it show
+  // it. A --format that is refused gets only its JSON error on stderr.
+  const formatAccepted = !args.format || RUN_FORMATS.includes([].concat(args.format)[0]);
+  if (stdinNote && formatAccepted) process.stderr.write(`[exceptd] note: ${stdinNote}\n`);
 
   // Hoisted to the envelope top so a consumer sees the air-gap disposition
   // without descending into phases.govern.
@@ -3390,7 +3397,6 @@ function cmdRun(runner, args, runOpts, pretty) {
         };
         if (obj.blocked_by && hints[obj.blocked_by]) lines.push(`  ${hints[obj.blocked_by]}`);
       }
-      if (obj.stdin_not_read) lines.push(`  ${obj.stdin_not_read}`);
       lines.push("  Full envelope: re-run with --json");
       return lines.join("\n");
     });
@@ -3487,7 +3493,7 @@ function cmdRun(runner, args, runOpts, pretty) {
   if (args.format) {
     const requestedAll = Array.isArray(args.format) ? args.format : [args.format];
     const requested = requestedAll[0];
-    const VALID = ["summary", "markdown", "csaf-2.0", "csaf", "sarif", "openvex", "json"];
+    const VALID = RUN_FORMATS;
     if (!VALID.includes(requested)) {
       const dym = suggestFlag(String(requested), VALID);
       const hint = dym ? ` Did you mean "${dym}"?` : '';
@@ -3497,8 +3503,6 @@ function cmdRun(runner, args, runOpts, pretty) {
         pretty,
       );
     }
-    // The note goes to stderr as well, so that formats without a field for it show it.
-    if (stdinNote) process.stderr.write(`[exceptd] note: ${stdinNote}\n`);
     // --format wins over --json, and says so: a script piping for JSON that adds
     // --format markdown would otherwise get non-JSON with no signal.
     if ((args.json || global.__exceptdWantJson) && requested !== "json") {
@@ -3633,7 +3637,6 @@ function cmdRun(runner, args, runOpts, pretty) {
         lines.push(`> plugin changed: ${dfl.prior_plugin_digest || "(no digest in the attestation)"} -> ${dfl.new_plugin_digest}`);
       }
     }
-    if (obj.stdin_not_read) lines.push(`> ${obj.stdin_not_read}`);
     // --upstream-check fired a network call; the operator who asked "am I current?"
     // gets a one-line answer without grepping the JSON envelope.
     if (obj.upstream_check) {

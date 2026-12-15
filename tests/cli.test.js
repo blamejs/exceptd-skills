@@ -1051,7 +1051,10 @@ test('run and ai-run --no-stream read a pipe with --evidence -, and on Windows s
       const summary = cli(['run', 'secrets', '--format', 'summary', '--json-stdout-only'], { input });
       assert.match(tryJson(summary.stdout).stdin_not_read, /--evidence -/);
       const blocked = cli(['run', 'cicd-pipeline-compromise'], { input, env: { EXCEPTD_RAW_JSON: '' } });
-      assert.match(blocked.stdout + blocked.stderr, /did not read it/);
+      assert.equal(blocked.stderr.match(/did not read it/g).length, 1, blocked.stderr);
+      assert.doesNotMatch(blocked.stdout, /did not read it/);
+      const ci = cli(['run', 'secrets', '--ci', '--format', 'summary'], { input });
+      assert.match(ci.stderr, /did not read it/);
       const refused = cli(['run', 'secrets', '--format', 'bogus', '--json'], { input });
       assert.equal(tryJson(refused.stderr).ok, false, refused.stderr);
       const quiet = cli(['run', 'secrets', '--json', '--quiet'], { input });
@@ -1071,7 +1074,7 @@ test('ai-run --no-stream --evidence - unwraps an evidence event, as it does on p
   assert.equal(body.phases.analyze._detect_classification, 'detected');
   for (const bad of [{ event: 'evidence' }, { event: 'evidence', payload: null }, { event: 'evidence', payload: 0 }]) {
     const r = cli(['ai-run', 'secrets', '--no-stream', '--json', '--evidence', '-'], { input: JSON.stringify(bad) });
-    assert.notEqual(r.status, 0, JSON.stringify(bad));
+    assert.equal(r.status, 1, JSON.stringify(bad));
     assert.match(r.stdout + r.stderr, /failed to read --evidence/, JSON.stringify(bad));
   }
 });
