@@ -1032,6 +1032,15 @@ test('run <playbook> --evidence-dir refuses loudly instead of silently running o
   assert.match(text, /--evidence\b|contract|--all|--scope/, 'message points at the correct alternative (--evidence / contract run)');
 });
 
+test('run and ai-run --no-stream read evidence piped to them without --evidence, on every platform', () => {
+  const input = JSON.stringify({ signal_overrides: { 'aws-secret-access-key': 'hit', 'github-personal-access-token': 'hit' } });
+  for (const args of [['run', 'secrets', '--json'], ['ai-run', 'secrets', '--no-stream', '--json']]) {
+    const body = tryJson(cli(args, { input }).stdout);
+    assert.ok(body, `${args.join(' ')} must emit JSON`);
+    assert.equal(body.phases.analyze._detect_classification, 'detected', `${args.join(' ')} must evaluate the piped evidence`);
+  }
+});
+
 test('empty stdin on the auto-promotion path does NOT emit the nudge (so 2>&1 | jq stays parseable in CI)', () => {
   const r = cli(['run', 'secrets', '--json'], { input: '' });
   assert.doesNotMatch(r.stderr || '', /read 0 bytes from stdin/, 'auto-promoted empty stdin must not nudge on stderr');

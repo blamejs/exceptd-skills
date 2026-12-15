@@ -1043,6 +1043,9 @@ function hasReadableStdin() {
   if (typeof st.isFIFO === "function" && st.isFIFO()) return true;
   if (typeof st.isSocket === "function" && st.isSocket()) return true;
   if (typeof st.isCharacterDevice === "function" && st.isCharacterDevice()) return true;
+  // On win32 a pipe has the file type bits 0o010000 (S_IFIFO), but isFIFO()
+  // returns false and isTTY is undefined.
+  if (process.platform === "win32" && (st.mode & 0o170000) === 0o010000) return true;
   // Regular file (`exceptd run <evidence.json`); size 0 is an empty file.
   if (typeof st.size === "number" && st.size > 0) return true;
   // A win32 pipe fstats as a regular file of size 0 with bytes queued, so this
