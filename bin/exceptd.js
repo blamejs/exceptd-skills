@@ -1051,6 +1051,24 @@ function hasReadableStdin() {
   return false;
 }
 
+/** The values `run --format` accepts. */
+const RUN_FORMATS = Object.freeze(["summary", "markdown", "csaf-2.0", "csaf", "sarif", "openvex", "json"]);
+
+/**
+ * The note for a result when standard input is a pipe on win32 that
+ * hasReadableStdin() does not read: its file type bits are 0o010000 (S_IFIFO),
+ * isFIFO() returns false and isTTY is undefined. Such a pipe can stay open
+ * without data, and a read of it would not return, so it is read only with
+ * `--evidence -`. Returns null for every other input.
+ */
+function unreadPipeNote(verb) {
+  if (process.platform !== "win32" || process.stdin.isTTY !== undefined) return null;
+  let st;
+  try { st = fs.fstatSync(0); } catch { return null; }
+  if ((st.mode & 0o170000) !== 0o010000) return null;
+  return `Standard input is a pipe, and ${verb} did not read it. On Windows, ${verb} reads evidence from a pipe only with --evidence -. If you piped evidence, run the command again with --evidence - and one JSON document.`;
+}
+
 /**
  * The shape check runs BEFORE Date.parse: bare integers like "99" coerce to
  * 1999-12-01T00:00:00Z and silently filter the wrong years. The calendar date
@@ -3271,6 +3289,12 @@ function cmdRun(runner, args, runOpts, pretty) {
 
   let result = runner.run(playbookId, directiveId, submission, runOpts);
   if (result && upstreamCheck) result.upstream_check = upstreamCheck;
+  const stdinNote = args.evidence ? null : unreadPipeNote("run");
+  if (result && stdinNote) result.stdin_not_read = stdinNote;
+  // The note goes to stderr as well, so that formats without a field for it show
+  // it. A --format that is refused gets only its JSON error on stderr.
+  const formatAccepted = !args.format || RUN_FORMATS.includes([].concat(args.format)[0]);
+  if (stdinNote && formatAccepted) process.stderr.write(`[exceptd] note: ${stdinNote}\n`);
 
   // Hoisted to the envelope top so a consumer sees the air-gap disposition
   // without descending into phases.govern.
@@ -3469,7 +3493,7 @@ function cmdRun(runner, args, runOpts, pretty) {
   if (args.format) {
     const requestedAll = Array.isArray(args.format) ? args.format : [args.format];
     const requested = requestedAll[0];
-    const VALID = ["summary", "markdown", "csaf-2.0", "csaf", "sarif", "openvex", "json"];
+    const VALID = RUN_FORMATS;
     if (!VALID.includes(requested)) {
       const dym = suggestFlag(String(requested), VALID);
       const hint = dym ? ` Did you mean "${dym}"?` : '';
@@ -3512,12 +3536,14 @@ function cmdRun(runner, args, runOpts, pretty) {
         classification: cls, rwep, blast_radius: blast, matched_cves: cves,
         feeds_into: next, jurisdiction_clocks: clocks, evidence_hash: result.evidence_hash,
         ...(result.plugin ? { plugin: result.plugin } : {}),
+        ...(result.stdin_not_read ? { stdin_not_read: result.stdin_not_read } : {}),
       }, pretty);
       return;
     }
     if (requested === "markdown") {
       if (result.plugin) result = oneLinePluginText(result);
       const lines = result.plugin ? [pluginLine(result.plugin), `plugin-digest: ${result.plugin.digest}`, ""] : [];
+      if (result.stdin_not_read) lines.push(`> ${result.stdin_not_read}`, "");
       lines.push(`# exceptd run: ${result.playbook_id}`);
       lines.push(`session-id: ${result.session_id}`);
       lines.push(`evidence-hash: ${result.evidence_hash}`);
@@ -7217,7 +7243,12 @@ function cmdAiRun(runner, args, runOpts, pretty) {
     if (args.evidence) {
       // The shape guard `run` applies at its read boundary: without it, `null` /
       // `[]` / a scalar runs as if empty. The streaming path is unaffected.
-      try { payload = asEvidenceObject(readEvidence(args.evidence)); }
+      // An evidence-event wrapper is unwrapped as it is on piped stdin.
+      try {
+        const read = readEvidence(args.evidence);
+        const wrapped = args.evidence === "-" && read && typeof read === "object" && !Array.isArray(read) && read.event === "evidence";
+        payload = asEvidenceObject(wrapped ? read.payload : read);
+      }
       catch (e) { return emitError(`ai-run: failed to read --evidence: ${e.message}`, null, pretty); }
     } else if (hasReadableStdin()) {
       // hasReadableStdin() fstat-probes first; a wrapped-stdin harness hangs on
@@ -7272,6 +7303,11 @@ function cmdAiRun(runner, args, runOpts, pretty) {
         { playbook: playbookId, verb: "ai-run" },
         pretty
       );
+    }
+    const stdinNote = args.evidence ? null : unreadPipeNote("ai-run --no-stream");
+    if (stdinNote) {
+      process.stderr.write(`[exceptd] note: ${stdinNote}\n`);
+      if (result) result.stdin_not_read = stdinNote;
     }
     if (!result || result.ok === false) {
       // Through emit(), so the body lands on stdout beside the success path and
@@ -7337,6 +7373,7 @@ function cmdAiRun(runner, args, runOpts, pretty) {
       session_id: result.session_id,
       evidence_hash: result.evidence_hash,
       ...(result.collector_warnings ? { collector_warnings: result.collector_warnings } : {}),
+      ...(result.stdin_not_read ? { stdin_not_read: result.stdin_not_read } : {}),
       phases: {
         govern: governEvent,
         direct: directEvent,

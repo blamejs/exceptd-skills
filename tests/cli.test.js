@@ -1032,6 +1032,71 @@ test('run <playbook> --evidence-dir refuses loudly instead of silently running o
   assert.match(text, /--evidence\b|contract|--all|--scope/, 'message points at the correct alternative (--evidence / contract run)');
 });
 
+test('run and ai-run --no-stream read a pipe with --evidence -, and on Windows say when they did not read one', () => {
+  const input = JSON.stringify({ signal_overrides: { 'aws-secret-access-key': 'hit', 'github-personal-access-token': 'hit' } });
+  for (const args of [['run', 'secrets', '--json'], ['ai-run', 'secrets', '--no-stream', '--json']]) {
+    const explicit = tryJson(cli([...args, '--evidence', '-'], { input }).stdout);
+    assert.ok(explicit, `${args.join(' ')} --evidence - must emit JSON`);
+    assert.equal(explicit.phases.analyze._detect_classification, 'detected', `${args.join(' ')} --evidence - must evaluate the piped evidence`);
+    assert.equal(explicit.stdin_not_read, undefined);
+    const implicit = tryJson(cli(args, { input }).stdout);
+    assert.ok(implicit, `${args.join(' ')} must emit JSON`);
+    if (process.platform === 'win32') {
+      assert.match(implicit.stdin_not_read, /--evidence -/);
+      for (const format of ['summary', 'sarif']) {
+        const formatted = cli(['run', 'secrets', '--format', format], { input });
+        assert.match(formatted.stderr, /did not read it\. .*--evidence -/, format);
+        if (format === 'sarif') assert.doesNotMatch(formatted.stdout, /did not read it/, format);
+      }
+      const summary = cli(['run', 'secrets', '--format', 'summary', '--json-stdout-only'], { input });
+      assert.match(tryJson(summary.stdout).stdin_not_read, /--evidence -/);
+      const blocked = cli(['run', 'cicd-pipeline-compromise'], { input, env: { EXCEPTD_RAW_JSON: '' } });
+      assert.equal(blocked.stderr.match(/did not read it/g).length, 1, blocked.stderr);
+      assert.doesNotMatch(blocked.stdout, /did not read it/);
+      const ci = cli(['run', 'secrets', '--ci', '--format', 'summary'], { input });
+      assert.match(ci.stderr, /did not read it/);
+      const refused = cli(['run', 'secrets', '--format', 'bogus', '--json'], { input });
+      assert.equal(tryJson(refused.stderr).ok, false, refused.stderr);
+      const quiet = cli(['run', 'secrets', '--json', '--quiet'], { input });
+      assert.doesNotMatch(quiet.stderr, /did not read it/);
+      assert.match(tryJson(quiet.stdout).stdin_not_read, /--evidence -/);
+    } else {
+      assert.equal(implicit.phases.analyze._detect_classification, 'detected', `${args.join(' ')} must evaluate the piped evidence`);
+      assert.equal(implicit.stdin_not_read, undefined);
+    }
+  }
+});
+
+test('ai-run --no-stream --evidence - unwraps an evidence event, as it does on piped stdin', () => {
+  const payload = { signal_overrides: { 'aws-secret-access-key': 'hit', 'github-personal-access-token': 'hit' } };
+  const body = tryJson(cli(['ai-run', 'secrets', '--no-stream', '--json', '--evidence', '-'], { input: JSON.stringify({ event: 'evidence', payload }) }).stdout);
+  assert.ok(body);
+  assert.equal(body.phases.analyze._detect_classification, 'detected');
+  for (const bad of [{ event: 'evidence' }, { event: 'evidence', payload: null }, { event: 'evidence', payload: 0 }]) {
+    const r = cli(['ai-run', 'secrets', '--no-stream', '--json', '--evidence', '-'], { input: JSON.stringify(bad) });
+    assert.equal(r.status, 1, JSON.stringify(bad));
+    assert.match(r.stdout + r.stderr, /failed to read --evidence/, JSON.stringify(bad));
+  }
+});
+
+test('on Windows, run and ai-run --no-stream finish when stdin is a pipe that stays open without data', { skip: process.platform !== 'win32' && 'POSIX reads a pipe on stdin' }, async () => {
+  const { spawn } = require('node:child_process');
+  for (const args of [['run', 'secrets', '--json'], ['ai-run', 'secrets', '--no-stream', '--json']]) {
+    const child = spawn(process.execPath, [CLI, ...args], {
+      stdio: ['pipe', 'pipe', 'pipe'],
+      env: { ...process.env, EXCEPTD_DEPRECATION_SHOWN: '1', EXCEPTD_UNSIGNED_WARNED: '1', EXCEPTD_RAW_JSON: '1', EXCEPTD_HOME: SUITE_HOME, EXCEPTD_LOCK_DIR: path.join(SUITE_HOME, '_locks') },
+    });
+    let out = '';
+    child.stdout.on('data', (d) => { out += d; });
+    const timer = setTimeout(() => child.kill(), 20000);
+    const code = await new Promise((resolve) => child.on('close', resolve));
+    clearTimeout(timer);
+    child.stdin.destroy();
+    assert.notEqual(code, null, `${args.join(' ')} waited on the open pipe`);
+    assert.match(tryJson(out).stdin_not_read, /--evidence -/);
+  }
+});
+
 test('empty stdin on the auto-promotion path does NOT emit the nudge (so 2>&1 | jq stays parseable in CI)', () => {
   const r = cli(['run', 'secrets', '--json'], { input: '' });
   assert.doesNotMatch(r.stderr || '', /read 0 bytes from stdin/, 'auto-promoted empty stdin must not nudge on stderr');

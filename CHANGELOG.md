@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.22.6 — 2026-12-15
+
+**Fixed: evidence piped to `run` and `ai-run --no-stream` on Windows was ignored without a warning.** On Windows, `exceptd run <playbook>` and `exceptd ai-run <playbook> --no-stream` read a pipe on standard input only when `--evidence -` is given. Without it they evaluated the playbook with no evidence and did not say that the pipe was skipped. The result, `--format summary` and `--format markdown` now carry `stdin_not_read`, and the same line is written to standard error as an `[exceptd] note:`, including for blocked runs and `--ci` (`--quiet` drops it), telling you to run the command again with `--evidence -`. `ai-run --no-stream --evidence -` now accepts an evidence event (`{"event":"evidence","payload":{...}}`), as piped standard input already did. A program that starts exceptd with an open standard input and never writes to it still gets a result instead of a command that waits. Linux and macOS behave as before.
+
 ## 0.22.5 — 2026-12-14
 
 `exceptd plugin` adds your own playbooks, skills and collectors from a local directory. Run `exceptd plugin check <directory>` to validate a plugin and `exceptd plugin enable <directory>` to turn it on. The ids in a plugin have the form `<plugin>--<name>`, so a plugin cannot replace built-in content. Every result for a plugin playbook names the plugin, its version and its digest. The Plugins section of the README describes the directory layout and the commands.

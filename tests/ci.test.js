@@ -341,11 +341,9 @@ const FLAT_SECRETS = JSON.stringify({
 
 
 
-// The bug codex flagged: the guard above only fires on `--evidence`, but
-// --no-stream ALSO auto-reads stdin. Whether a spawnSync pipe triggers the
-// auto-stdin path is platform-divergent (POSIX FIFOs report readable; win32
-// spawnSync pipes do not), so probe reachability first and only assert the
-// rejection where the path is actually live — never coincidence-pass.
+// The guard above only fires on `--evidence`, but --no-stream also reads piped
+// stdin on POSIX. On Windows a spawnSync pipe is read only with --evidence -, so
+// the tests below first check that the auto-stdin path is reachable.
 function autoStdinReachable() {
   const probe = cli(["ai-run", "secrets", "--no-stream", "--json"], {
     input: JSON.stringify({ signal_overrides: { "aws-secret-access-key": "hit", "github-personal-access-token": "hit" } }),
