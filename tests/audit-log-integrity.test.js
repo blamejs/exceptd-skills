@@ -218,6 +218,23 @@ test(`${PLAYBOOK_ID}: a duplicate indicator id is a hard error`, () => {
   assert.equal(matched[0].severity, "error");
 });
 
+test(`${PLAYBOOK_ID}: a duplicate artifact or directive id is a hard error`, () => {
+  const { ctx, ids } = ctxAndIds();
+  const duplicates = (edit) => {
+    const pb = loadPlaybook();
+    edit(pb);
+    return checkCrossRefs(pb, ctx, ids).filter((f) => /duplicate id/.test(f.message) && f.severity === "error").map((f) => f.message);
+  };
+  assert.equal(duplicates(() => {}).length, 0);
+  assert.equal(duplicates((pb) => { pb.phases.look.artifacts[1].id = pb.phases.look.artifacts[0].id; }).length, 1);
+  assert.equal(duplicates((pb) => { pb.directives.push({ ...pb.directives[0] }); }).length, 1);
+  const [art] = duplicates((pb) => {
+    const a = pb.phases.look.artifacts[0];
+    pb.directives[0].phase_overrides = { look: { artifacts: [a, { ...a, source: "another source" }] } };
+  });
+  assert.match(art, /^directives\[0\]\.phase_overrides\.look\.artifacts\[1\]: duplicate id/);
+});
+
 test(`${PLAYBOOK_ID}: an rwep_threshold ordering violation is a hard error`, () => {
   const pb = loadPlaybook();
   const { ctx, ids } = ctxAndIds();

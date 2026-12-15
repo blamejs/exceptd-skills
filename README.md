@@ -196,9 +196,11 @@ On Windows, a client that cannot start `exceptd` directly needs `node` and the f
 | `lookup_reference` | A CWE, ATT&CK or ATLAS id with its related CVEs and skills. ATT&CK and ATLAS techniques also list D3FEND countermeasures. |
 | `framework_gap` | The compliance controls that fall short for a CVE or threat, with a theater test for each control that has one. |
 | `lookup_rfc` | RFC title and status, and whether a claimed title matches. |
-| `list_skills`, `read_skill` | The analysis skills. Each skill's signature is checked before its text is returned. |
+| `list_skills`, `read_skill` | The analysis skills. The signature of a built-in skill is checked before its text is returned. |
 
-The server reads the installed package only. It does not write files, start processes or use the network, and it has no tool that refreshes the catalogs. Run `exceptd refresh` yourself to update them.
+The server reads the installed package and the [plugins](#plugins) that you turned on. It does not write files, start processes or use the network, and it has no tool that refreshes the catalogs. Run `exceptd refresh` yourself to update them.
+
+The server has no tool that turns a plugin on, and it does not run plugin collectors. Plugin playbooks and skills are listed in `plugin_playbooks` and `plugin_skills`, apart from the built-in ones. Every result for one of them names the plugin and says that exceptd did not sign it.
 
 `run_playbook` differs from `exceptd run` in these ways:
 
@@ -212,6 +214,7 @@ The server reads the installed package only. It does not write files, start proc
 - When every indicator names an artifact, an artifact that none of them names applies to every miss. `uncaptured_artifacts_for_every_miss` lists the ones that were not captured.
 - It counts a hit as inconclusive until the assistant confirms, in `<indicator-id>__fp_profile`, that it did each test in the indicator's false-positive profile. `hits_counted_as_inconclusive` lists the missing tests by position. A hit also needs `<indicator-id>__fp_checks` when the indicator lists `false_positive_checks_required`.
 - It treats an artifact left out of `artifacts` as not captured.
+- For a plugin playbook it needs `plugin_digest`, the digest from the `brief_playbook` result. It refuses the evidence when the plugin changed after that briefing.
 - It takes `operator_acknowledged` in place of `--ack`. The assistant sets it to true only after you acknowledge the jurisdiction obligations. The notification clocks that start on a completed phase or a confirmed detection then start at the time of the call.
 - It rejects a `clock_started_at_<event>` time when the date does not exist or the playbook has no such event.
 - It stops when an `exceptd run` of the same or a conflicting playbook is active in another process. It does not create a lock file, so a later `exceptd run` does not wait for it.
@@ -338,6 +341,9 @@ exceptd collect <playbook> | exceptd run <playbook> --evidence -
 exceptd doctor --collectors            # which playbooks ship one, and which do not
 ```
 
+`run` refuses the output of a `collect` that failed or that ran for another
+playbook. When `collect` ran with `--air-gap`, the run of its output is offline too.
+
 14 of the 33 playbooks ship a collector. The other 19 are deliberately without
 one: they are judgement-shaped incident, governance and pure-analyze playbooks
 where the evidence is an assessment rather than a file on disk.
@@ -356,6 +362,77 @@ Two scans sit outside the playbook contract:
   `mcp.json`, `api_key*`, `*.token`, `*.credentials` — left readable beyond mode
   0600. Windows has no equivalent bit, so findings there are raised for manual
   ACL review. Opt-in; the bare `doctor` pass does not run it.
+
+## Plugins
+
+A plugin is a local directory with your own playbooks, skills and collectors. exceptd does not load a plugin until you turn it on.
+
+```text
+acme/
+  exceptd-plugin.json
+  playbooks/acme--bucket-exposure.json
+  skills/acme--bucket-triage/skill.md
+  collectors/acme--bucket-exposure.js
+  collectors/lib/
+```
+
+A plugin needs the manifest and at least one playbook or skill. Collectors are optional, and each one needs a playbook with the same id. `collectors/lib/` holds `.js` and `.json` files that your collectors load with `require()`. The manifest is `exceptd-plugin.json`:
+
+```json
+{
+  "schema_version": 1,
+  "id": "acme",
+  "version": "1.0.0",
+  "description": "Storage bucket checks for the Acme platform."
+}
+```
+
+The plugin id has 2 to 24 characters: lowercase letters, digits and single hyphens. Every playbook, skill and collector has an id of the form `<plugin id>--<name>`, and the file name and the id inside the file must match. No built-in id contains two hyphens in a row, so a plugin cannot replace a built-in playbook, skill or collector.
+
+To start, copy a built-in playbook from `data/playbooks/` in the directory that `exceptd path` prints, and change its `_meta.id`. Plugin playbooks follow `lib/schemas/playbook.schema.json` and plugin skills follow the front matter rules of the built-in skills. An id that the catalogs do not have is a warning. A reference to a playbook or a skill that does not exist is an error. A plugin playbook cannot use the `matches` operator in a condition, and a condition can have at most 2000 characters. A quoted value can contain the word, for example `finding.state == 'no rule matches'`. A `trigger_condition` that exceptd cannot evaluate is a warning, because it is never true.
+
+### Turn a plugin on
+
+Keep the plugin outside of the project that you scan, for example in `~/exceptd-plugins`. A plugin inside the working directory does not load. Windows PowerShell 5.1 and `cmd.exe` do not expand `~`: write the full path there.
+
+```bash
+exceptd plugin check ~/exceptd-plugins/acme    # validate it and print its files and digest
+exceptd plugin enable ~/exceptd-plugins/acme   # validate it, then turn it on
+exceptd plugin list                            # each plugin, whether it loaded, and what it contains
+exceptd plugin disable acme                    # turn it off; its files stay as they are
+
+exceptd brief acme--bucket-exposure
+exceptd run acme--bucket-exposure --evidence evidence.json
+exceptd skill acme--bucket-triage
+```
+
+`plugin enable` records the directory and the SHA-256 of every file in it. When a file is added, changed or removed, the plugin stops loading, and commands that use it exit 1 and name the files. Review the change and run `exceptd plugin enable` again. Files that an editor, the operating system or a line-ending conversion changes count too. The directory cannot contain links, `.git` or `node_modules`.
+
+The record is `plugins.json` in `EXCEPTD_HOME`, or in `~/.exceptd`. exceptd does not load a plugin, or a record, from inside the directory that it scans. That is the working directory, a `--cwd` value, and every Git work tree that contains either one. A record is also refused when `EXCEPTD_HOME` is next to the scanned directory or next to a directory that contains it. For example, exceptd refuses `EXCEPTD_HOME=/job/.exceptd` in `/job/src`.
+
+Your home directory, and a directory that contains it, count only when they are a Git work tree. This is the home directory that the operating system has for your account. exceptd does not use `HOME` or `USERPROFILE` for this rule, so a job that sets `HOME` to its workspace cannot load a plugin or a record from the workspace.
+
+exceptd cannot recognize every checkout that has no `.git`. In `/job/src` it accepts `EXCEPTD_HOME=/job/config/home`. It also accepts a record from source code that is unpacked directly into the home directory of the account. In a CI job, set `EXCEPTD_HOME` to a directory outside of the job workspace, or set `EXCEPTD_PLUGINS=off`.
+
+`run --all`, `ci --all`, `--scope`, `ask` and auto-detection select built-in playbooks only. Name a plugin playbook to run it. Every result for a plugin playbook has a `plugin` field with the plugin id, version and digest, and `"signed_by_exceptd": false`.
+
+`reattest` and `run --diff-from-latest` report `plugin_changed: true` and both digests when the prior run used other files of the plugin. `attest list`, `attest verify`, `attest diff` and `attest export` read the field from the stored attestation, and report `null` for a version or a digest that is missing or not well-formed.
+
+Set `EXCEPTD_PLUGINS=off` to turn off every plugin for a command, for example in CI. Plugins stay on only when the variable is empty, `on`, `1`, `true` or `yes`.
+
+### Allow the collectors of a plugin
+
+A collector is a program. It runs with your user permissions, and exceptd does not sandbox it. It can read, change and send anything that you can. Turning a plugin on does not allow its collectors, so read their source before you allow them:
+
+```bash
+exceptd plugin allow-collectors acme                            # print what you are about to allow
+exceptd plugin allow-collectors acme --digest sha256:<digest>   # allow it
+exceptd collect acme--bucket-exposure | exceptd run acme--bucket-exposure --evidence -
+```
+
+The permission applies to the files with that digest. `exceptd plugin enable` removes it when the files changed. A plugin collector exports the same `playbook_id` and `collect({ cwd, env, args })` as a [built-in collector](lib/collectors/README.md), and can load Node.js built-in modules and the `.js` and `.json` files under `collectors/`.
+
+[SECURITY.md](SECURITY.md#plugins) describes what the hashes and the checks do not protect against.
 
 ## CLI command reference
 
@@ -660,6 +737,16 @@ exceptd watch                         Long-running forward-watch daemon. Blocks
                                       SIGHUP / SIGBREAK) to stop. For one-shot
                                       aggregation, pattern alerts, or org-scan,
                                       use `exceptd watchlist`.
+
+exceptd plugin <command>              Use your own playbooks, skills and
+                                      collectors from a local directory.
+  check <directory>                   Validate a plugin without turning it on.
+  enable <directory>                  Validate it, record its SHA-256 hashes and
+                                      turn it on.
+  allow-collectors <id>               Let its collectors run with your user
+                                      permissions. Needs --digest <sha256:...>.
+  disable <id>                        Turn it off.
+  list                                Each plugin and whether it loaded.
 
 exceptd skill <name>                  Show context for one skill.
 exceptd framework-gap <FW> <ref>      One framework + one CVE/scenario, JSON

@@ -27,14 +27,23 @@ const VALIDATOR = path.join(ROOT, "lib", "validate-playbooks.js");
 const {
   validate,
   checkCrossRefs,
+  conditionParses,
   loadContext,
   loadPlaybooks,
   obligationKey,
+  SCHEMA_PATH,
 } = require(VALIDATOR);
 
-const SCHEMA = JSON.parse(
-  fs.readFileSync(path.join(ROOT, "lib", "schemas", "playbook.schema.json"), "utf8"),
-);
+const SCHEMA = JSON.parse(fs.readFileSync(SCHEMA_PATH, "utf8"));
+
+test("conditionParses tells a condition of the runner from prose", () => {
+  for (const good of ["rwep >= 70", "leaked-token == true", "leaked-token == true AND rwep >= 50", ""]) {
+    assert.equal(conditionParses(good), true, good);
+  }
+  for (const bad of ["when the operator thinks so", "rwep >= 70 AND the host looks odd"]) {
+    assert.equal(conditionParses(bad), false, bad);
+  }
+});
 
 function runValidator(args = [], cwd = ROOT) {
   return spawnSync(process.execPath, [VALIDATOR, ...args], {
@@ -72,6 +81,28 @@ test("every shipped playbook validates without errors", () => {
         errors.map((e) => `  - ${e.message}`).join("\n"),
     );
   }
+});
+
+test("SCHEMA_PATH is the playbook schema", () => {
+  assert.equal(SCHEMA_PATH, path.join(ROOT, "lib", "schemas", "playbook.schema.json"));
+});
+
+test("the schema check reads own properties only", () => {
+  const schema = { type: "object", required: ["toString"], properties: { a: {} }, additionalProperties: false };
+  assert.deepEqual(validate({ a: 1 }, schema, "x").map((f) => f.message), ['x: missing required field "toString"']);
+  const own = validate(JSON.parse('{"toString": 1, "valueOf": 2}'), schema, "x");
+  assert.equal(own.length, 2);
+  for (const key of ["toString", "valueOf"]) assert.ok(own.some((f) => f.message.includes(`"${key}"`)), key);
+});
+
+test("only an id that a catalog does not have is marked as a catalog reference", () => {
+  const pb = structuredClone(loadPlaybooks().find((p) => p.data._meta.id === "decompression-dos").data);
+  pb.domain.cve_refs = ["CVE-1999-99999"];
+  pb._meta.feeds_into.push({ playbook_id: "not-a-playbook", condition: "a == true" });
+  const ids = new Set(loadPlaybooks().map((p) => p.data._meta.id));
+  const findings = checkCrossRefs(pb, loadContext(), ids);
+  assert.equal(findings.find((f) => f.message.includes("CVE-1999-99999")).kind, "catalog_ref");
+  assert.equal(findings.find((f) => f.message.includes("not-a-playbook")).kind, undefined);
 });
 
 test("validator emits exit code 0 against the shipped corpus", () => {

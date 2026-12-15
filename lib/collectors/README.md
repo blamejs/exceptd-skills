@@ -66,6 +66,10 @@ Exit codes:
 
 Run `exceptd doctor --exit-codes` for the full exit-code map. Code `2` is reserved for the CI escalation gate (`detected` classification), not used by `collect`.
 
+## Collectors in plugins
+
+This directory holds the built-in collectors. A [plugin](../../README.md#plugins) can supply a collector for its own playbook with the same exports. It runs in a separate process, and only after the operator allows it with `exceptd plugin allow-collectors`. It can load Node.js built-in modules and the `.js` and `.json` files under the `collectors/` directory of the plugin. `__dirname` and `__filename` are not defined in it.
+
 ## When to write a collector
 
 See `AGENTS.md § Evidence collection roadmap` for the policy. Summary: code-scope and system-scope playbooks with deterministic detect shapes are good candidates; judgement-shaped playbooks (`framework`, `ransomware`, incident playbooks) stay AI-driven.

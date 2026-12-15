@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://exceptd.com/schemas/plugin.schema.json",
+  "title": "exceptd plugin manifest",
+  "description": "Schema for exceptd-plugin.json, the file at the top of a plugin directory. exceptd reads the playbooks, skills and collectors of a plugin from the directory itself, so the manifest does not list them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "version", "description"],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "enum": [1],
+      "description": "Version of this manifest format."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^(?=.{2,24}$)[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "description": "Plugin id, 2 to 24 characters. Every playbook, skill and collector in the plugin has an id of the form <plugin id>--<name>. exceptd, blamejs and builtin are reserved, and so are ids that start with exceptd- or blamejs-."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})$",
+      "description": "Plugin version, in the form X.Y.Z."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 300,
+      "description": "One line of 10 to 300 characters that says what the plugin is for."
+    }
+  }
+}

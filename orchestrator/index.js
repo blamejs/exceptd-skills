@@ -616,7 +616,7 @@ async function runReport(format) {
 function _resolveWatchLockDir() {
   const home = process.env.EXCEPTD_HOME || pathMod.join(osMod.homedir(), '.exceptd');
   try {
-    fsMod.mkdirSync(home, { recursive: true });
+    fsMod.mkdirSync(home, { recursive: true, mode: 0o700 });
     const probe = pathMod.join(home, `.write-probe-${process.pid}`);
     fsMod.writeFileSync(probe, '');
     fsMod.unlinkSync(probe);

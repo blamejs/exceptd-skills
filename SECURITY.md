@@ -45,7 +45,9 @@ and the library code. It does not cover applications built on top of them.
 The repository has no npm runtime dependencies; `lib/` is self-contained and the
 skills and catalogs are plain text and JSON. Loaded through an AI assistant, the
 skills are instruction text: nothing here executes in your environment unless
-your assistant chooses to run it.
+your assistant chooses to run it. The collectors of a [plugin](#plugins) are the
+exception: they are programs from outside this repository, and they run only
+after you allow them.
 
 Out of scope:
 
@@ -85,6 +87,40 @@ is not installed in the same directory as that launcher, `exceptd.cmd` starts
 run exceptd from `cmd.exe` in a repository you do not trust, run
 `setx NoDefaultCurrentDirectoryInExePath 1` once and open a new window. PowerShell
 uses the `exceptd.ps1` launcher, which is not affected.
+
+## Plugins
+
+A plugin is a local directory of playbooks, skills and collectors that you turn
+on with `exceptd plugin enable`. exceptd did not write, review or sign it.
+
+- exceptd loads only the plugins named in `plugins.json` in `EXCEPTD_HOME` or
+  `~/.exceptd`. It does not load a plugin or a record from inside the directory
+  that it scans or a Git work tree around it, so a file in a scanned repository
+  cannot turn a plugin on or supply one. There are two exceptions for a checkout
+  without `.git`. The first is a checkout that contains `EXCEPTD_HOME` two or
+  more levels deep while exceptd runs in another of its directories. The second
+  is source code unpacked directly into the home directory that the operating
+  system has for the account. In a CI job, set `EXCEPTD_HOME` to a directory
+  outside of the job workspace, or set `EXCEPTD_PLUGINS=off`.
+- A plugin whose collectors you did not allow cannot change built-in playbooks,
+  skills, catalog entries, RWEP scores or signatures. Its playbooks and skills
+  are still text that an AI assistant reads and may follow. Read them before you
+  turn the plugin on.
+- A collector that you allow is an ordinary program. It runs with your user
+  permissions and is not sandboxed. It can change anything that you can change,
+  including the plugin record and the installed exceptd package.
+- The recorded SHA-256 hashes detect a changed, added or missing file. They do
+  not show that the content is safe, and they do not protect against a program
+  that can already write to your home directory.
+- On Linux and macOS, exceptd refuses a record that another user owns or that
+  other users can write. On Windows it does not check the permissions of the
+  record.
+- The MCP server has no tool that turns a plugin on or runs a plugin collector.
+  An AI assistant that can run shell commands can run `exceptd plugin enable`
+  and `exceptd plugin allow-collectors` itself. Require approval for those
+  commands in the settings of the assistant.
+
+`EXCEPTD_PLUGINS=off` turns off every plugin.
 
 ## Using the data
 
