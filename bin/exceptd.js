@@ -974,10 +974,12 @@ function asEvidenceObject(parsed) {
   return parsed;
 }
 
+// The size limit of evidence that readEvidence() reads, also applied to the output of `collect`.
+const MAX_EVIDENCE_BYTES = 32 * 1024 * 1024;
+
 function readEvidence(evidenceFlag, opts = {}) {
   if (!evidenceFlag) return {};
   // The cap binds on BOTH branches: uncapped, piped multi-GB JSON OOMs the runner.
-  const MAX_EVIDENCE_BYTES = 32 * 1024 * 1024;
   if (evidenceFlag === "-") {
     // fs.readFileSync(0) honors no maxBuffer, so the cap is enforced per chunk.
     const chunks = [];
@@ -2438,14 +2440,24 @@ function collectFromPlugin(runner, playbookId, args, runOpts, pretty) {
     emitError("collect: --resolve is not supported for the collector of a plugin.", context, pretty);
     return;
   }
-  if (args.cwd) plugins().addScanDir(cwd);
+  // A plugin or a plugin record inside the scanned directory is not loaded.
+  plugins().addScanDir(cwd);
   const { collect, oneLineText } = require(path.join(PKG_ROOT, "lib", "plugin-collector.js"));
   let playbook = null;
   try {
     playbook = runner.loadPlaybook(playbookId);
     const { submission, plugin, airGap } = collect(playbookId, { cwd, args, airGap: !!runOpts.airGap, quiet: !!args["json-stdout-only"] });
+    const body = { ...submission, verb: "collect", playbook_id: playbookId, plugin, air_gap_mode: airGap };
+    // The JSON that emit() writes: the ok field, its indentation and a newline.
+    // A terminal without --json or --pretty gets a text summary instead.
+    const wantJson = pretty || !process.stdout.isTTY || !!global.__exceptdWantJson || !!process.env.EXCEPTD_RAW_JSON;
+    const indent = pretty || (process.stdout.isTTY && !process.env.EXCEPTD_RAW_JSON);
+    const bytes = wantJson ? Buffer.byteLength(JSON.stringify({ ok: true, ...body }, null, indent ? 2 : 0)) + 1 : 0;
+    if (bytes > MAX_EVIDENCE_BYTES) {
+      throw new Error(`The collector ${playbookId} returned ${bytes} bytes of evidence, more than the ${MAX_EVIDENCE_BYTES} bytes that run --evidence reads.`);
+    }
     reportFailedPreconditions(playbookId, oneLineText(submission));
-    emitSubmission({ ...submission, verb: "collect", playbook_id: playbookId, plugin, air_gap_mode: airGap }, pretty, oneLineText);
+    emitSubmission(body, pretty, oneLineText);
   } catch (e) {
     if (playbook !== null && e.code === "EXCEPTD_PLUGIN_ITEM_NOT_FOUND") {
       emitError(`collect: ${e.message} ${ownEvidenceGuidance(playbookId)}`, { ...context, ...pluginField(playbookId), type: "collector_not_found", exit_code: 1 }, pretty);
@@ -3079,6 +3091,10 @@ function cmdRun(runner, args, runOpts, pretty) {
   const pb = runner.loadPlaybook(playbookId);
   const directiveId = args.directive || (pb.directives[0] && pb.directives[0].id);
   if (!directiveId) return refuseNoDirectives("run", playbookId, pretty);
+  // The network decisions below use this version of a plugin playbook, so the
+  // run refuses another version that was turned on while the evidence was read.
+  const loadedPlugin = pluginField(playbookId).plugin;
+  if (loadedPlugin && !runOpts.expectedPluginDigest) runOpts = { ...runOpts, expectedPluginDigest: loadedPlugin.digest };
 
   // --explain is a dry run: emits what the agent must supply, no phases 4-7.
   if (args.explain) {
@@ -3212,7 +3228,18 @@ function cmdRun(runner, args, runOpts, pretty) {
   // behind. Opt-in, bounded by an 8s timeout.
   let upstreamCheck = null;
   // The run refuses evidence with a collectedProblem, so nothing is queried for it.
-  if (args["upstream-check"] && !runner.collectedProblem(playbookId, submission)) {
+  // The run also refuses a plugin version that changed while the evidence was
+  // read, and evidence collected for another version, so nothing is queried for
+  // either.
+  const pluginUnchanged = () => {
+    if (!loadedPlugin) return true;
+    const collected = submission && submission.plugin && submission.plugin.digest;
+    if (typeof collected === "string" && collected !== loadedPlugin.digest) return false;
+    plugins().reset();
+    const now = pluginField(playbookId).plugin;
+    return !!now && now.digest === loadedPlugin.digest;
+  };
+  if (args["upstream-check"] && !runner.collectedProblem(playbookId, submission) && pluginUnchanged()) {
     // The helper has no air-gap awareness of its own, so the refusal lives here.
     // A playbook declaring _meta.air_gap_mode refuses egress without the flag too.
     if (runOpts.airGap || process.env.EXCEPTD_AIR_GAP === "1" || pb._meta?.air_gap_mode) {

@@ -46,6 +46,17 @@ test('a collector gets cwd, env and args, and its own helper files', () => {
   assert.equal(plugin.signed_by_exceptd, false);
 });
 
+test('collect() does not load a plugin inside the directory it scans, and only for that call', () => {
+  if (plugins.record().plugins.length) command({ _: ['disable', 'acme'] });
+  const scan = box.at(`scan-${++count}`);
+  const dir = box.plugin({ dir: path.relative(box.root, path.join(scan, 'acme')), collector: collectorSource({ body: 'return { signals: { ran: true } };' }) });
+  const { digest } = command({ _: ['enable', dir] });
+  command({ _: ['allow-collectors', 'acme'], digest });
+  assert.throws(() => collect(ID, { cwd: scan, quiet: true }));
+  assert.throws(() => collect(ID, { quiet: true }), /needs the directory to scan in cwd/);
+  assert.deepEqual(collect(ID, { cwd: box.work, quiet: true }).submission, { signals: { ran: true } });
+});
+
 test('a collector runs offline when its own playbook or the environment requires it', (t) => {
   const before = process.env.EXCEPTD_AIR_GAP;
   delete process.env.EXCEPTD_AIR_GAP;
@@ -149,4 +160,8 @@ test('text output of a submission is one line per field', () => {
   // An artifact value is any JSON, so it can have an `artifacts` key of its own.
   assert.deepEqual(oneLineText({ artifacts: { a: { value: { artifacts: { n: null } } } } }), { artifacts: { a: { value: '{"artifacts":{"n":null}}' } } });
   assert.throws(() => checkSubmission(ID, null), /did not return an object/);
+  for (const value of ['false', 0, null, {}]) {
+    assert.throws(() => checkSubmission(ID, { precondition_checks: { ready: value } }), /precondition "ready" with a value that is not true or false/);
+  }
+  assert.deepEqual(checkSubmission(ID, { precondition_checks: { ready: false } }), { precondition_checks: { ready: false } });
 });

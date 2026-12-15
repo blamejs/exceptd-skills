@@ -667,6 +667,9 @@ test('the output of collect is accepted only by the plugin version that collecte
   const second = run();
   assert.equal(second.status, 1);
   assert.deepEqual([second.json.blocked_by, second.json.prior_plugin_digest], ['plugin_changed', box.identity.digest]);
+  const checked = box.cli(['run', ID, '--evidence', '-', '--upstream-check'], { input: collected.stdout });
+  assert.equal(checked.json.blocked_by, 'plugin_changed');
+  assert.equal(checked.json.upstream_check ?? null, null, 'the registry was queried');
   // A replay of the first run still works and reports the change.
   const replay = box.cli(['reattest', first.json.session_id, '--force-replay']);
   assert.equal(replay.status, 0, replay.stdout + replay.stderr);

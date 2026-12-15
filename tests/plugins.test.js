@@ -1017,6 +1017,19 @@ test('a deterministic session id is the same for one plugin version and differs 
   assert.notEqual(session(), first);
 });
 
+test('withScanDir() refuses a plugin inside the directory during the call only, also when the call throws', (t) => {
+  const box = fresh(t);
+  const scan = box.at('scan');
+  enable(box.plugin({ dir: path.join('scan', 'acme') }));
+  assert.equal(plugins.withScanDir(scan, () => plugins.load('acme').ok), false);
+  assert.equal(plugins.load('acme').ok, true);
+  assert.throws(() => plugins.withScanDir(scan, () => { throw new Error('stop'); }), /stop/);
+  assert.equal(plugins.load('acme').ok, true);
+  plugins.addScanDir(scan);
+  assert.equal(plugins.withScanDir(scan, () => plugins.load('acme').ok), false);
+  assert.equal(plugins.load('acme').ok, false);
+});
+
 test('EXCEPTD_PLUGINS=off turns plugins off', (t) => {
   const box = fresh(t);
   enable(box.plugin());
