@@ -619672,8 +619672,8 @@
     "rwep": 80,
     "cvss": 9.8,
     "cisa_kev": true,
-    "epss_score": 0.60833,
-    "epss_percentile": 0.99211,
+    "epss_score": 0.66448,
+    "epss_percentile": 0.99311,
     "referencing_skills": [
       "kernel-lpe-triage",
       "ai-attack-surface",
@@ -846621,8 +846621,8 @@
     "rwep": 83,
     "cvss": 6.1,
     "cisa_kev": true,
-    "epss_score": 0.71658,
-    "epss_percentile": 0.99462,
+    "epss_score": 0.77892,
+    "epss_percentile": 0.99584,
     "referencing_skills": [
       "kernel-lpe-triage",
       "ai-attack-surface",
@@ -1120101,8 +1120101,8 @@
     "rwep": 81,
     "cvss": 5.4,
     "cisa_kev": true,
-    "epss_score": 0.58909,
-    "epss_percentile": 0.99167,
+    "epss_score": 0.4826,
+    "epss_percentile": 0.98914,
     "referencing_skills": [
       "kernel-lpe-triage",
       "attack-surface-pentest",
@@ -1137870,8 +1137870,8 @@
     "rwep": 55,
     "cvss": 5.3,
     "cisa_kev": true,
-    "epss_score": 0.35096,
-    "epss_percentile": 0.9854,
+    "epss_score": 0.4253,
+    "epss_percentile": 0.98762,
     "referencing_skills": [
       "kernel-lpe-triage",
       "ai-attack-surface",
