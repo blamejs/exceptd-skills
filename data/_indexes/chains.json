@@ -65195,8 +65195,8 @@
     "rwep": 54,
     "cvss": 9.3,
     "cisa_kev": true,
-    "epss_score": 0.34909,
-    "epss_percentile": 0.98535,
+    "epss_score": 0.66638,
+    "epss_percentile": 0.99316,
     "referencing_skills": [
       "kernel-lpe-triage",
       "attack-surface-pentest",
@@ -179953,8 +179953,8 @@
     "rwep": 68,
     "cvss": 7.2,
     "cisa_kev": true,
-    "epss_score": 0.78336,
-    "epss_percentile": 0.9961,
+    "epss_score": 0.89751,
+    "epss_percentile": 0.99793,
     "referencing_skills": [
       "kernel-lpe-triage",
       "rag-pipeline-security",
