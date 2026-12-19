@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "generated_at": "2026-12-18T11:46:48.445Z",
+  "generated_at": "2026-12-19T11:15:36.392Z",
   "generator": "scripts/build-indexes.js",
   "source_count": 64,
   "source_hashes": {
@@ -8,7 +8,7 @@
     "README.md": "7b0af276138497da3c955e2f80218a2014221741f54c4b71edd16c94af77e0d0",
     "data/atlas-ttps.json": "e4d37ba5cb8a06c06d6358aaa682c7d2f55a244e9be809f505d3545df5a13a6a",
     "data/attack-techniques.json": "3c703eaa10693eae8b341a1264dca11b6fdda798abf1de55be75118059eed24d",
-    "data/cve-catalog.json": "96dfc4671cb6b3237e467475f7cad19394c223a25da06bdb82c0019ede88b000",
+    "data/cve-catalog.json": "fbb6b1af3be3f0ffc216e559f8d71fe755eadb954c06835d0e89e9a00d30e9ca",
     "data/cwe-catalog.json": "b9b118a8940e91dad98a301ce49eb4e836137bff5968523db0b9a0de9a289ca1",
     "data/d3fend-catalog.json": "5f06145ee427188c36905417ced0288e0ae5c8375a05e58deccf1d074d10829e",
     "data/dlp-controls.json": "0dfb7dbb61c7f4c387781fd96c1aacda53d7899223d7c6860b6a8dd6d7f3bff7",
@@ -101,7 +101,7 @@
       "dlp_refs": 0
     },
     "trigger_table_entries": 691,
-    "chains_cve_entries": 1881,
+    "chains_cve_entries": 1981,
     "chains_cwe_entries": 241,
     "jurisdictions_indexed": 34,
     "handoff_dag_nodes": 51,
