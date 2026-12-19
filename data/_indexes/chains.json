@@ -964327,8 +964327,8 @@
     "rwep": 77,
     "cvss": 9.8,
     "cisa_kev": true,
-    "epss_score": 0.6363,
-    "epss_percentile": 0.9927,
+    "epss_score": 0.68764,
+    "epss_percentile": 0.99368,
     "referencing_skills": [
       "kernel-lpe-triage",
       "rag-pipeline-security",
