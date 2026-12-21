@@ -6,7 +6,7 @@
   },
   "events": [
     {
-      "date": "2026-12-20",
+      "date": "2026-12-21",
       "type": "catalog_update",
       "artifact": "data/cve-catalog.json",
       "path": "data/cve-catalog.json",
