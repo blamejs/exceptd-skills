@@ -794002,8 +794002,8 @@
     "rwep": 57,
     "cvss": 7.3,
     "cisa_kev": true,
-    "epss_score": 0.00709,
-    "epss_percentile": 0.55212,
+    "epss_score": 0.00859,
+    "epss_percentile": 0.603,
     "referencing_skills": [
       "kernel-lpe-triage",
       "mcp-agent-trust",
@@ -814438,8 +814438,8 @@
     "rwep": 55,
     "cvss": 5.5,
     "cisa_kev": true,
-    "epss_score": 0.00811,
-    "epss_percentile": 0.58651,
+    "epss_score": 0.01218,
+    "epss_percentile": 0.70238,
     "referencing_skills": [
       "kernel-lpe-triage",
       "attack-surface-pentest",
@@ -1006138,8 +1006138,8 @@
     "rwep": 57,
     "cvss": 7.8,
     "cisa_kev": true,
-    "epss_score": 0.00273,
-    "epss_percentile": 0.20754,
+    "epss_score": 0.00644,
+    "epss_percentile": 0.52524,
     "referencing_skills": [
       "kernel-lpe-triage",
       "attack-surface-pentest",
@@ -1038208,8 +1038208,8 @@
     "rwep": 77,
     "cvss": 6.5,
     "cisa_kev": true,
-    "epss_score": 0.20021,
-    "epss_percentile": 0.97599,
+    "epss_score": 0.1351,
+    "epss_percentile": 0.96637,
     "referencing_skills": [
       "kernel-lpe-triage",
       "rag-pipeline-security",
