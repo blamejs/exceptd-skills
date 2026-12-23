@@ -440849,8 +440849,8 @@
     "rwep": 72,
     "cvss": 9.9,
     "cisa_kev": true,
-    "epss_score": 0.73646,
-    "epss_percentile": 0.99509,
+    "epss_score": 0.96727,
+    "epss_percentile": 0.99885,
     "referencing_skills": [
       "kernel-lpe-triage",
       "ai-attack-surface",
