@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "generated_at": "2026-12-24T12:57:40.381Z",
+  "generated_at": "2026-12-25T12:51:08.734Z",
   "generator": "scripts/build-indexes.js",
   "source_count": 64,
   "source_hashes": {
@@ -8,7 +8,7 @@
     "README.md": "7b0af276138497da3c955e2f80218a2014221741f54c4b71edd16c94af77e0d0",
     "data/atlas-ttps.json": "e4d37ba5cb8a06c06d6358aaa682c7d2f55a244e9be809f505d3545df5a13a6a",
     "data/attack-techniques.json": "3c703eaa10693eae8b341a1264dca11b6fdda798abf1de55be75118059eed24d",
-    "data/cve-catalog.json": "a02f62e045e47ce12025f3708f55dadb0ca323786ce756f76c50cf4bfb726709",
+    "data/cve-catalog.json": "75aa706db26e7c6ab944eac9460992928ace046c248bb7819012347b3427755f",
     "data/cwe-catalog.json": "b9b118a8940e91dad98a301ce49eb4e836137bff5968523db0b9a0de9a289ca1",
     "data/d3fend-catalog.json": "5f06145ee427188c36905417ced0288e0ae5c8375a05e58deccf1d074d10829e",
     "data/dlp-controls.json": "0dfb7dbb61c7f4c387781fd96c1aacda53d7899223d7c6860b6a8dd6d7f3bff7",
