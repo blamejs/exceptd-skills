@@ -1092856,8 +1092856,8 @@
     "rwep": 29,
     "cvss": 5.3,
     "cisa_kev": false,
-    "epss_score": 0.01073,
-    "epss_percentile": 0.6651,
+    "epss_score": 0.01329,
+    "epss_percentile": 0.7273,
     "referencing_skills": [
       "kernel-lpe-triage",
       "ai-attack-surface",
@@ -1093728,8 +1093728,8 @@
     "rwep": 33,
     "cvss": 5.3,
     "cisa_kev": false,
-    "epss_score": 0.01102,
-    "epss_percentile": 0.67273,
+    "epss_score": 0.01379,
+    "epss_percentile": 0.73758,
     "referencing_skills": [
       "kernel-lpe-triage",
       "ai-attack-surface",
