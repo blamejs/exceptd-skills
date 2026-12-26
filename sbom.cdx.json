@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:79dd85f4-59d5-4fad-80a7-626a2362272e",
+  "serialNumber": "urn:uuid:c558c9c8-57fc-421e-b62c-7ac32655ff78",
   "version": 1,
   "metadata": {
     "timestamp": "2026-12-15T00:00:00.000Z",
@@ -17,7 +17,7 @@
       "type": "application",
       "name": "@blamejs/exceptd-skills",
       "version": "0.22.6",
-      "description": "AI security skills grounded in mid-2026 threat reality, not stale framework documentation. 51 skills, 11 catalogs (1894 CVEs / 241 CWEs / 793 ATT&CK + ICS / 187 ATLAS / 466 D3FEND / 8889 RFCs), 35 jurisdictions, 10-class catalog gap detector + budget gate, real XML parser + canonical-form diff + content-pattern regression detection, Ed25519-signed.",
+      "description": "AI security skills grounded in mid-2026 threat reality, not stale framework documentation. 51 skills, 11 catalogs (1994 CVEs / 241 CWEs / 793 ATT&CK + ICS / 187 ATLAS / 466 D3FEND / 8889 RFCs), 35 jurisdictions, 10-class catalog gap detector + budget gate, real XML parser + canonical-form diff + content-pattern regression detection, Ed25519-signed.",
       "licenses": [
         {
           "license": {
@@ -29,7 +29,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "cf152ad6939a5fea38ef005a574b9dbc4bf0287e787d9b07ab72b38e8d0e853d"
+          "content": "5c7c5e518241a8a2fb3c799a39fe00eb8c4f5811bb1c245b33db4811e4712956"
         }
       ],
       "externalReferences": [
@@ -334,11 +334,11 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "75aa706db26e7c6ab944eac9460992928ace046c248bb7819012347b3427755f"
+          "content": "bded999b8a294809c83906c1bd7ac1a923dd0a0ce54c5923ad097d71749a4713"
         },
         {
           "alg": "SHA3-512",
-          "content": "3a05881c829f287838de29ced989a5c29981aa7b88dad50ffb19705126fbd85e28834d167dda58a5481075987509f8efea5408319cd6377e254fb47b92bbc590"
+          "content": "a83edbd95f84baa808934ef546b02490e719cbd7c2df30d56c4ec2adfb8876fb16fa5024ce1a98702a326bd5b3d757862f0f6ec3e53d30f087f30620527a1423"
         }
       ]
     },
@@ -2224,11 +2224,11 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "578e9478d56aa9f815721e25bd1bc4ef4aff011183670c365632008c0c32ef7f"
+          "content": "3d808641d1a147b14c748e038919ec9e34d9ccff65d150a52a74f7ec3f3094cc"
         },
         {
           "alg": "SHA3-512",
-          "content": "b4b25d13424dff45be355881e7434cb8b6d216705017f9dd440886e87c4a2224ec221661f10701d38809fedd56ef903e47aa04dd772d9e6672ae75e7db9e6fe0"
+          "content": "315d964150df0446890001542eef4fe22a505bd34842ee9e750be857620aa6625ff129670819c06546045b2e7b4708cfa9d55e2c43649d58645e0360b8355f72"
         }
       ]
     },
