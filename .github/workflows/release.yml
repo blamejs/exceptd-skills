@@ -333,14 +333,14 @@ jobs:
         # minted token is per-run, repo-scoped, expires with the job, and carries
         # ONLY contents:write — so the workflow grants no write and the Scorecard
         # Token-Permissions finding clears, with the release capability unchanged.
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0
         with:
           client-id: ${{ secrets.REFRESH_APP_CLIENT_ID }}
           private-key: ${{ secrets.REFRESH_APP_PRIVATE_KEY }}
           permission-contents: write
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60  # v3.0.5
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5  # v3.1.1
         with:
           token: ${{ steps.app-token.outputs.token }}
           tag_name: ${{ needs.validate.outputs.tag }}
